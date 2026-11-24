@@ -27,7 +27,7 @@ const q4: GadgetFocus = { anchor: 'sheet/q4/cell/C2', label: 'Q4 › cell C2', c
 const lisbon: GadgetFocus = { anchor: 'trip/t_9', label: 'Lisbon', context: 'Flights booked, hotel pending' }
 
 // `anchor` is the URL's `at` for the selected gadget.
-type State = { gadget: GadgetSummary | undefined; anchor: string | undefined; pane: PaneView; singlePane: boolean }
+type State = { gadget: GadgetSummary | undefined; anchor: string | undefined; pane: PaneView; singlePane: boolean; picks?: boolean }
 
 let container: HTMLDivElement
 let root: Root
@@ -35,17 +35,19 @@ let state: State
 // What the hook last returned.
 let uiFocus: GadgetUIFocus | undefined
 let paneFocus: PaneFocus | undefined
+let latestOfferId: number
 let onFocusOpened: (focus: MessageFocus) => void
 let onWorkpieceSelected: () => void
 let onWorkspaceChange: () => void
 const urlFocusChange = vi.fn<(focus: GadgetFocus | null) => void>()
 
 const Harness = () => {
-  ({ uiFocus, paneFocus, onFocusOpened, onWorkpieceSelected, onWorkspaceChange } = usePaneFocus({
+  ({ uiFocus, paneFocus, latestOfferId, onFocusOpened, onWorkpieceSelected, onWorkspaceChange } = usePaneFocus({
     uiFocus: state.gadget && { anchor: state.anchor, navigation: 0, latestAnchor: () => state.anchor, onFocusChange: urlFocusChange },
     gadget: state.gadget,
     pane: state.pane,
     singlePane: state.singlePane,
+    picks: state.picks,
   }))
   return null
 }
@@ -95,6 +97,13 @@ describe('usePaneFocus', () => {
     expect(paneFocus).toBeUndefined()
     await render({ pane: null, gadget: budget })
     expect(paneFocus).toBeUndefined()
+  })
+
+  it('counts the offers a pane not shown makes, which a message sent with the other pane\'s turns down', async () => {
+    await render({ pane: 'activity' })
+    const before = latestOfferId
+    await report(q3)
+    expect([paneFocus, latestOfferId > before]).toStrictEqual([undefined, true])
   })
 
   describe('on a single-pane layout, where the chat tab hides the pane', () => {
@@ -311,6 +320,23 @@ describe('usePaneFocus', () => {
       }
     })
 
+    it('for another thing picked at the same spot where the reader picks, but not for one let go', async () => {
+      await render({ picks: true })
+      await report(q3)
+      let last = offerId()
+      for (const [context, isNew] of [
+        ['Rent', true],
+        ['Rent', false],
+        ['12', true],
+        [undefined, false],
+        ['12', true],
+      ] as const) {
+        await report({ ...q3, context })
+        expect(offerId() !== last).toBe(isNew)
+        last = offerId()
+      }
+    })
+
     it('not for a new frame restored to the spot', async () => {
       await render({ anchor: q3.anchor })
       await report(q3)
@@ -381,6 +407,17 @@ describe('usePaneFocus', () => {
       await render({ gadget: trips })
       await render({ gadget: budget })
       expect(offerId()).not.toBe(last)
+    })
+
+    it("numbered after every one made before it, another pane's among them", async () => {
+      await render({})
+      await report(q3)
+      const last = offerId()
+      // The hook anew, as the editor keeps one for the gadget's pane and one for a preview's.
+      await act(async () => root.unmount())
+      root = createRoot(container)
+      await render({ gadget: trips })
+      expect(offerId()).toBeGreaterThan(last)
     })
   })
 
