@@ -22,7 +22,7 @@ const DOC_ID = 7
 const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
 type Change = { id: number, type: 'replaceText' | 'appendText', oldMarkdown?: string, newMarkdown?: string, markdown?: string }
-type Doc = { changes: Change[], calls: string[], folder?: true, tabs?: string[], away?: true }
+type Doc = { changes: Change[], calls: string[], folder?: true, tabs?: string[], away?: true, name?: string }
 
 const NAMED_STYLES = ['NORMAL_TEXT', 'TITLE', 'SUBTITLE', ...Array.from({ length: 6 }, (_, level) => `HEADING_${level + 1}`)]
 /** A paragraph of `text`, as a drawing and a pending drawing both tell one. */
@@ -116,6 +116,10 @@ class FolderSession extends RpcTarget {
     if (this.doc.away) throw new Error('Google is away')
     return new DocSession(this.doc)
   }
+
+  getEntry() {
+    return { name: this.doc.name ?? 'Paul Pierce' }
+  }
 }
 
 class DocConnection extends RpcTarget {
@@ -158,7 +162,7 @@ afterEach(() => {
  */
 const renderPane = (
   pending: ActionLogEntry[], item?: string,
-  { at = item, tabs, refused, listed, away, closing, opening }: { at?: string, tabs?: string[], refused?: true, listed?: Promise<void>, away?: true, closing?: true, opening?: boolean } = {},
+  { at = item, tabs, refused, listed, away, name, closing, opening }: { at?: string, tabs?: string[], refused?: true, listed?: Promise<void>, away?: true, name?: string, closing?: true, opening?: boolean } = {},
 ) => {
   // One change is already pending when the pane opens: a bullet reworded.
   const doc: Doc = {
@@ -166,6 +170,7 @@ const renderPane = (
     calls: [],
     tabs,
     away,
+    name,
     ...(item === undefined ? {} : { folder: true }),
   }
   const said: (GadgetFocus | null)[] = []
@@ -482,8 +487,14 @@ it('hears of a spot in an item by the item\'s name, which sends the frame back t
   const { doc, said } = renderPane([], 'docs:file', { at: 'docs:file ?tab=t.1', tabs: ['t.0', 't.1'] })
 
   // Nothing of the file alone first: its host would keep that in place of the spot it is sent to.
-  await expect.poll(() => said).toEqual([{ anchor: 'docs:file ?tab=t.1', label: 'Document › Tab 2' }])
+  await expect.poll(() => said).toEqual([{ anchor: 'docs:file ?tab=t.1', label: 'Paul Pierce › Tab 2' }])
   expect(doc.calls[0]).toBe('openGoogleDoc file')
+})
+
+it('leaves a spot\'s label room after an item\'s long name', async () => {
+  const { said } = renderPane([], 'docs:file', { at: 'docs:file ?tab=t.1', tabs: ['t.0', 't.1'], name: 'Long'.repeat(40) })
+
+  await expect.poll(() => said).toEqual([{ anchor: 'docs:file ?tab=t.1', label: `${'Long'.repeat(10).slice(0, 39)}… › Tab 2` }])
 })
 
 it('keeps the spot in an item whose file could not be opened this time', async () => {
