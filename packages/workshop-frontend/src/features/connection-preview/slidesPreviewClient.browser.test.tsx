@@ -125,8 +125,13 @@ async function draw(deck: Deck, width = 1100, height = 700) {
   </script>`
   const doc = () => frame!.contentDocument!
   const all = (selector: string) => [...doc().querySelectorAll<HTMLElement>(selector)]
+  // Within a screen of the view, where the client reads and draws its slides.
+  const near = (node: HTMLElement) => {
+    const { top, bottom } = node.getBoundingClientRect()
+    return bottom > -frame!.clientHeight && top < 2 * frame!.clientHeight
+  }
   const settled = () => !!doc()?.getElementById('error') || !!doc()?.getElementById('page') && !doc().getElementById('page')!.hasAttribute('aria-busy') &&
-    all('.card:not(.listed) .sheet.wait').length === 0 && doc().querySelector('[role=status]')!.textContent === ''
+    all('.card:not(.listed) .sheet.wait').filter(near).length === 0 && doc().querySelector('[role=status]')!.textContent === ''
   await expect.poll(settled, { timeout: 10_000 }).toBe(true)
   /** Asks for a refresh of `next`, and resolves once it is being read. */
   const ask = async (next: Partial<Deck>) => {
@@ -597,13 +602,13 @@ it('steps to the last slide in a pane tall enough to show several', async () => 
   await expect.poll(() => next.disabled).toBe(true)
 })
 
-it('steps one slide at a time among slides listed by title, several of which fit at its head', async () => {
+it('steps one slide at a time through a long deck, several slides of which fit at its head', async () => {
   const { doc, card } = await draw({ saved: listed(...Array.from({ length: 64 }, (_, n) => `Slide ${n + 1}`)), drawings: {} }, 900, 550)
   const pager = doc.getElementById('pager')!
   const [previous, next] = [...pager.querySelectorAll('button')]
   const reading = () => pager.getAttribute('aria-label')
 
-  // From the last slide drawn into the ones listed, and back.
+  // From the last slide read with the deck into those read as they come near, and back.
   card('s50').scrollIntoView()
   await expect.poll(reading).toBe('Slide 50 of 64')
   for (const [button, slide] of [[next, 51], [next, 52], [previous, 51], [previous, 50]] as const) {
@@ -614,40 +619,164 @@ it('steps one slide at a time among slides listed by title, several of which fit
   }
 })
 
-it('draws 50 slides, the changed ones and their neighbours first, and lists the rest by title', async () => {
+it('reads 50 slides with the deck, the changed ones and their neighbours first, and the rest as they come near', async () => {
   const saved = listed(...Array.from({ length: 64 }, (_, n) => `Slide ${n + 1}`))
-  const { all, called, card, text } = await draw({
+  const { called, card } = await draw({
     saved,
     changes: [edit(1, 's60', 's60-title')],
     drawings: { s60: retitled('s60') },
   })
+  const read = () => called('readSlideDrawings').flatMap(([ids]) => ids as string[])
+  const waits = (id: string) => card(id).querySelector('.sheet')!.classList.contains('wait')
 
-  const batches = called('readSlideDrawings').map(([ids]) => ids as string[])
-  expect(batches.every(ids => ids.length <= 10)).toBe(true)
-  const read = batches.flat()
-  expect(read).toHaveLength(50)
-  expect(read[0]).toBe('s60')
-  expect(new Set(read)).toEqual(new Set([...saved.slice(0, 47).map(({ id }) => id), 's59', 's60', 's61']))
-  expect(all('.card.listed')).toHaveLength(14)
-  expect(card('s48').querySelector('.title')!.textContent).toBe('Slide 48')
-  expect(card('s48').querySelector<HTMLElement>('.frame')!.hidden).toBe(true)
-  expect(text('.limit')).toEqual(['50 of 64 slides are drawn, starting with the ones that change. The others are listed by title.'])
+  expect(read()[0]).toBe('s60')
+  expect(new Set(read().slice(0, 50))).toEqual(new Set([...saved.slice(0, 47).map(({ id }) => id), 's59', 's60', 's61']))
+  // Far from the change the deck opens on, a slide not read waits under its title, as large as it will be drawn.
+  expect([read().includes('s48'), waits('s48'), card('s48').querySelector('.title')!.textContent]).toEqual([false, true, 'Slide 48'])
+  expect(card('s48').querySelector<HTMLElement>('.frame')!.hidden).toBe(false)
+  // Scrolled to, it is read and drawn: ten slides a read at most, and none read twice.
+  card('s48').scrollIntoView()
+  await expect.poll(() => card('s48').querySelector('.sheet [data-id]')?.textContent).toBe('s48')
+  expect(called('readSlideDrawings').every(([ids]) => (ids as string[]).length <= 10)).toBe(true)
+  expect(new Set(read()).size).toBe(read().length)
 })
 
-it('draws a slide again in full, notes and all, once it is back among the 50', async () => {
-  const saved = listed(...Array.from({ length: 64 }, (_, n) => `Slide ${n + 1}`))
-  saved[48].hasSpeakerNotes = true
-  const deck: Deck = { saved, drawings: { s49: { drawing: slide([box('s49-title', 20, 20, 's49')], 'Mind the gap') } } }
-  const { card, refresh } = await draw(deck)
-  const notes = () => card('s49').querySelector('.notes')?.textContent
-  expect(notes()).toBe('Speaker notesMind the gap')
+it('keeps no more than 100 slides drawn, and draws one let go of again from what was read, notes and all', async () => {
+  const saved = listed(...Array.from({ length: 130 }, (_, n) => `Slide ${n + 1}`))
+  saved[0].hasSpeakerNotes = true
+  // Slides this flat come near the view many at a time.
+  const { all, card, called } = await draw({ saved, pageSize: { width: 720, height: 30 },
+    drawings: { s1: { drawing: slide([box('s1-title', 0, 0, 's1')], 'Mind the gap') } } })
+  const waits = (id: string) => card(id).querySelector('.sheet')!.classList.contains('wait')
+  for (let n = 60; n <= 130; n += 10) {
+    card(`s${n}`).scrollIntoView()
+    await expect.poll(() => waits(`s${n}`)).toBe(false)
+  }
+  await expect.poll(() => all('.sheet:not(.wait)').length).toBeLessThanOrEqual(100)
+  expect(waits('s1')).toBe(true)
 
-  // A change far down the deck takes its place among the slides drawn, and gives it back.
-  await refresh({ changes: [edit(1, 's60', 's60-title')], drawings: { ...deck.drawings, s60: retitled('s60') } })
-  expect(card('s49').classList.contains('listed')).toBe(true)
-  await refresh({ changes: [] })
-  expect(card('s49').classList.contains('listed')).toBe(false)
-  expect(notes()).toBe('Speaker notesMind the gap')
+  const reads = called('readSlideDrawings').length
+  card('s1').scrollIntoView()
+  await expect.poll(() => card('s1').querySelector('.sheet [data-id]')?.textContent).toBe('s1')
+  expect(called('readSlideDrawings')).toHaveLength(reads)
+  expect(card('s1').querySelector('.notes')?.textContent).toBe('Speaker notesMind the gap')
+})
+
+it('keeps no more than 100 slides drawn when changes touch more than that, and keeps each change a place to step to', async () => {
+  const saved = listed(...Array.from({ length: 130 }, (_, n) => `Slide ${n + 1}`))
+  const touched = saved.slice(0, 110).map(({ id }) => id)
+  const { doc, all, card, called, refresh } = await draw({ saved, pageSize: { width: 720, height: 30 },
+    changes: touched.map((id, n) => edit(n + 1, id, `${id}-title`)),
+    drawings: Object.fromEntries(touched.map(id => [id, retitled(id)])) })
+  const waits = (id: string) => card(id).querySelector('.sheet')!.classList.contains('wait')
+  for (let n = 10; n <= 130; n += 10) {
+    card(`s${n}`).scrollIntoView()
+    await expect.poll(() => waits(`s${n}`)).toBe(false)
+  }
+  await expect.poll(() => all('.sheet:not(.wait)').length).toBeLessThanOrEqual(100)
+  // Every change is a place, whether its slide was read with the deck, read as it came near, or let go of since.
+  expect(doc.getElementById('nav')!.getAttribute('aria-label')).toBe('110 changed places')
+  expect(waits('s1')).toBe(true)
+
+  // Drawn again from what was read, a change touching it still marked on it.
+  const reads = called('readSlideDrawings').length
+  card('s1').scrollIntoView()
+  await expect.poll(() => waits('s1')).toBe(false)
+  expect([called('readSlideDrawings').length, card('s1').querySelectorAll('.spot').length]).toEqual([reads, 1])
+
+  // Back up the deck, the touched slides last read are let go of: those farthest from the view.
+  for (let n = 130; n >= 10; n -= 10) {
+    card(`s${n}`).scrollIntoView()
+    await expect.poll(() => waits(`s${n}`)).toBe(false)
+  }
+  await expect.poll(() => waits('s110')).toBe(true)
+
+  // A refresh that changes nothing on one takes the reader to no change there.
+  const keeping = (ids: string[]) => ({ changes: ids.map(id => edit(Number(id.slice(1)), id, `${id}-title`)),
+    drawings: Object.fromEntries(ids.map(id => [id, retitled(id)])) })
+  await refresh(keeping(touched.slice(1)))
+  await expect.poll(() => doc.getElementById('nav')!.getAttribute('aria-label')).toBe('109 changed places')
+  expect([all('.fresh'), waits('s110')]).toEqual([[], true])
+
+  // Its change withdrawn, it is read again as it now is, and is no place to step to.
+  await refresh(keeping(touched.slice(1, 109)))
+  await expect.poll(() => doc.getElementById('nav')!.getAttribute('aria-label')).toBe('108 changed places')
+  card('s110').scrollIntoView()
+  await expect.poll(() => waits('s110')).toBe(false)
+  expect([card('s110').querySelector('.sheet')!.textContent, card('s110').querySelectorAll('.spot').length]).toEqual(['s110', 0])
+})
+
+it('moves the mark of the change stepped to from a slide still to be read onto what its drawing rings', async () => {
+  const touched = Array.from({ length: 55 }, (_, n) => `s${n + 1}`)
+  const { doc, all, card } = await draw({ saved: listed(...touched.map(id => `Slide ${id.slice(1)}`)),
+    changes: touched.map((id, n) => edit(n + 1, id, `${id}-title`)),
+    drawings: Object.fromEntries(touched.map(id => [id, retitled(id)])) })
+  const step = (label: string) => doc.querySelector<HTMLElement>(`#nav button[aria-label="${label}"]`)!.click()
+  expect(card('s55').querySelector('.sheet')!.classList.contains('wait')).toBe(true)
+
+  // From the start, a step back is to the last change, on a slide not read with the deck.
+  step('Previous change')
+  expect(all('.here')).toEqual([card('s55')])
+  await expect.poll(() => card('s55').querySelector('.spot')).not.toBeNull()
+  expect(all('.here')).toContain(card('s55').querySelector('.spot'))
+  expect(all('.here')).not.toContain(card('s55'))
+
+  // Only the change stepped to next is marked.
+  step('Next change')
+  expect(all('.here').length).toBeGreaterThan(0)
+  expect(all('.here').every(node => card('s1').contains(node))).toBe(true)
+})
+
+it('marks no slide it stepped to once a refresh takes away the change there, though the slide is still drawn', async () => {
+  const saved = listed('One', 'Two', 'Three')
+  const skip = (id: number, slideId: string) => ({ id, type: 'setSlidesSkipped', slideIds: [slideId], skipped: true })
+  const { doc, all, card, refresh } = await draw({
+    saved, slides: saved.map((info, n) => ({ ...info, skipped: n < 2 })), changes: [skip(1, 's1'), skip(2, 's2')], drawings: {},
+  })
+  const step = () => doc.querySelector<HTMLElement>('#nav button[aria-label="Next change"]')!.click()
+  step()
+  expect(all('.here')).toEqual([card('s1')])
+
+  const node = card('s1')
+  await refresh({ slides: saved.map((info, n) => ({ ...info, skipped: n === 1 })), changes: [skip(2, 's2')] })
+  expect([card('s1'), doc.getElementById('nav')!.getAttribute('aria-label'), all('.here')]).toEqual([node, '1 changed place', []])
+  step()
+  expect(all('.here')).toEqual([card('s2')])
+  await refresh({ slides: saved, changes: [] })
+  expect(all('.here')).toEqual([])
+})
+
+it('shows no notes a refresh withdrew the change to on a slide let go of, until the slide is read again', async () => {
+  const saved = listed(...Array.from({ length: 130 }, (_, n) => `Slide ${n + 1}`))
+  saved[0].hasSpeakerNotes = true
+  const title = box('s1-title', 0, 0, 's1')
+  // Every slide is touched, so those farthest from the view are the ones let go of.
+  const changes = saved.map(({ id }, n) => edit(n + 1, id, `${id}-title`))
+  const deck: Deck = { saved, pageSize: { width: 720, height: 30 }, changes,
+    drawings: { s1: { drawing: slide([title], 'Mind the gap'), saved: slide([title], 'Mind it') } } }
+  const { card, refresh } = await draw(deck)
+  const waits = (id: string) => card(id).querySelector('.sheet')!.classList.contains('wait')
+  expect(card('s1').querySelector('.notes ins')).not.toBeNull()
+  for (let n = 60; n <= 130; n += 10) {
+    card(`s${n}`).scrollIntoView()
+    await expect.poll(() => waits(`s${n}`)).toBe(false)
+  }
+  await expect.poll(() => waits('s1')).toBe(true)
+  // Folded away far from the view, it keeps its notes.
+  expect(card('s1').querySelector('.notes ins')).not.toBeNull()
+
+  // Its change withdrawn, what it wrote in the notes is gone at once.
+  await refresh({ changes: changes.slice(1), drawings: { s1: { drawing: slide([title], 'Mind it') } } })
+  expect([waits('s1'), card('s1').querySelector('.notes')]).toEqual([true, null])
+  // Read again only as it comes near, and not till the read lets it be.
+  const read = Promise.withResolvers<void>()
+  deck.hold = read.promise
+  card('s1').scrollIntoView()
+  await new Promise(done => setTimeout(done, 300))
+  expect([waits('s1'), card('s1').querySelector('.notes')]).toEqual([true, null])
+  read.resolve()
+  await expect.poll(() => card('s1').querySelector('.notes')?.textContent).toBe('Speaker notesMind it')
+  expect(card('s1').querySelector('.notes ins')).toBeNull()
 })
 
 it('reads the pictures of the slides near the view, letting go of those far from it for them', async () => {
@@ -1264,6 +1393,49 @@ it('keeps the slides as they are drawn when they cannot be read again, and says 
   await expect.poll(() => missed.hidden).toBe(false)
   await ask({ broken: false })
   await expect.poll(() => missed.hidden).toBe(true)
+})
+
+it('draws the slides it keeps as the reader comes near them after they cannot be read again', async () => {
+  const { card, ask, doc } = await draw({ saved: listed(...Array.from({ length: 64 }, (_, n) => `Slide ${n + 1}`)), drawings: {} })
+  expect(card('s64').querySelector('.sheet')!.classList.contains('wait')).toBe(true)
+  await ask({ broken: true })
+  await expect.poll(() => doc.getElementById('missed')!.hidden).toBe(false)
+
+  card('s64').scrollIntoView()
+  await expect.poll(() => card('s64').querySelector('.sheet')!.classList.contains('wait')).toBe(false)
+})
+
+it('keeps offering to read the deck again when a slide coming near cannot be read either', async () => {
+  const deck: Deck = { saved: listed(...Array.from({ length: 64 }, (_, n) => `Slide ${n + 1}`)), drawings: {} }
+  const { card, ask, doc, called } = await draw(deck)
+  const missed = doc.getElementById('missed')!
+  // The refresh after a change to the first slide fails, and so does the read of the last.
+  await ask({ broken: true, changes: [edit(1, 's1', 's1-title')], drawings: { s1: retitled('s1') }, failDrawings: () => 'Google Slides did not answer.' })
+  await expect.poll(() => missed.hidden).toBe(false)
+  card('s64').scrollIntoView()
+  await expect.poll(() => called('readSlideDrawings').some(([ids]) => (ids as string[]).includes('s64'))).toBe(true)
+  await new Promise(done => setTimeout(done, 100))
+  expect(missed.textContent).toBe('This presentation could not be updatedTry again')
+
+  // Tried again, the deck is read again, with the change, and the last slide drawn.
+  Object.assign(deck, { broken: false, failDrawings: undefined })
+  missed.querySelector('button')!.click()
+  await expect.poll(() => card('s1').querySelector('.sheet [data-id="s1-title"]')?.textContent).toBe('Edited')
+  await expect.poll(() => card('s64').querySelector('.sheet')!.classList.contains('wait')).toBe(false)
+})
+
+it('takes the reader to no change a refresh reads for the first time, there since the deck was opened', async () => {
+  const touched = Array.from({ length: 60 }, (_, n) => `s${n + 1}`)
+  const keeping = (ids: string[]) => ({ changes: ids.map(id => edit(Number(id.slice(1)), id, `${id}-title`)),
+    drawings: Object.fromEntries(ids.map(id => [id, retitled(id)])) })
+  const { doc, all, card, refresh } = await draw({ saved: listed(...touched.map(id => `Slide ${id.slice(1)}`)), ...keeping(touched) })
+  // The 51st slide touched is not read with the deck, far below the view as it is, until the
+  // change on the first is withdrawn, which brings it among the 50 read.
+  expect(card('s51').querySelector('.sheet')!.classList.contains('wait')).toBe(true)
+  const top = doc.scrollingElement!.scrollTop
+  await refresh(keeping(touched.slice(1)))
+  await expect.poll(() => card('s51').querySelector('.spot')).not.toBeNull()
+  expect([all('.fresh'), doc.scrollingElement!.scrollTop]).toEqual([[], top])
 })
 
 it('steps through the slides as they are drawn when only some could be read again', async () => {
