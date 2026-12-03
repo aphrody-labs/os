@@ -65,7 +65,7 @@ In local development, the gatekeeper is served under the path `/gatekeeper/email
 
 In local dev, wrangler exposes a `/cdn-cgi/handler/email` endpoint that simulates inbound email. You can POST raw email content to it using curl.
 
-With the dev server running (`pnpm run dev-server` from the repo root), send a test email:
+With the dev server running (`bun run dev-server` from the repo root), send a test email:
 
 ```bash
 curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \

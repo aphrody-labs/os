@@ -29,14 +29,14 @@ export default defineConfig({
       // the gatekeepers would invalidate each other. Only directory *contents* can be excluded, not
       // the directories, so a deleted output tree still costs one cold build.
       "build:app": {
-        command: "node build-app.ts",
+        command: "bun build-app.ts",
         dependsOn: ["clean:error-reporting-artifacts"],
         cache: {
           input: [
             { auto: true },
             { pattern: "!**/dist-app/**", base: "workspace" },
             { pattern: "!**/src/generated/**", base: "workspace" },
-            // Wrangler's scratch bundles are randomly named, so without this a `pnpm dev-server`
+            // Wrangler's scratch bundles are randomly named, so without this a `bun run dev-server`
             // run guarantees a miss on the next one.
             { pattern: "!**/.wrangler/**", base: "workspace" },
           ],
@@ -46,7 +46,7 @@ export default defineConfig({
           env: ["VITE_FRONTEND_ERROR_REPORTING"],
         },
       },
-      // The same build unminified, run by the `pnpm dev-server` pre-flight. The app watcher cannot
+      // The same build unminified, run by the `bun run dev-server` pre-flight. The app watcher cannot
       // skip its own initial build, so the pre-flight's output is rebuilt regardless; matching the
       // watcher's bytes lets `emitAppText` skip the write that would otherwise restart the worker
       // mid-startup. `build` and `deploy` still use `build:app`, so nothing unminified ships.
@@ -55,7 +55,7 @@ export default defineConfig({
       // rebuilds it moments later (`emptyOutDir`), so restoring it would be megabytes of writes on
       // the startup critical path.
       "build:app:dev": {
-        command: "node build-app.ts --dev",
+        command: "bun build-app.ts --dev",
         dependsOn: ["clean:error-reporting-artifacts"],
         cache: {
           input: [

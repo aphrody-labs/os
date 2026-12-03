@@ -1,5 +1,5 @@
 // Generated from cloudflare.config.ts by scripts/generate-worker-configs.ts -- do not edit.
-// Change cloudflare.config.ts and run `pnpm configs:generate`.
+// Change cloudflare.config.ts and run `bun run configs:generate`.
 {
   "name": "workshop-backend",
   "main": ".wrangler/validate/src/server.ts",
@@ -50,7 +50,7 @@
   "minify": true,
   "upload_source_maps": true,
   "build": {
-    "command": "pnpm run build:worker",
+    "command": "bun run build:worker",
     "watch_dir": "src"
   },
   "migrations": [

@@ -6,7 +6,7 @@
 // do not: child tabs, named ranges, chips, a horizontal rule, an equation, a table of contents,
 // tables in tables.
 //
-//   pnpm --filter @gadgets/google-gatekeeper check:docs-fields-mask <token-file> <document-id>...
+//   bun --filter @gadgets/google-gatekeeper check:docs-fields-mask <token-file> <document-id>...
 //
 // The token file holds an OAuth access token that may read the documents (the
 // `documents.readonly` scope is enough), alone and on one line. The check only reads, three

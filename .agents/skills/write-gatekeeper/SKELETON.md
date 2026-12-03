@@ -677,7 +677,7 @@ export const migrations: DurableObjectMigration[] = [
 ];
 ```
 
-Run `pnpm configs:generate`; the generated `wrangler.jsonc` is committed and never edited by hand.
+Run `bun run configs:generate`; the generated `wrangler.jsonc` is committed and never edited by hand.
 
 Only Durable Object classes go in `new_sqlite_classes`. `MyVerifier` and `MyHookControllerImpl` are `WorkerEntrypoint`s, so they need no `migrations` entry — but, like all entrypoints, they must be `export`ed from the worker's main module (so `ctx.exports.MyVerifier(...)` resolves). If your hook uses a dedicated event-source DO to hold the `initiator`, add that DO here too.
 
@@ -730,16 +730,16 @@ declaration here. That is a phantom dependency: it works until this package is b
 does not happen to hoist it.
 
 No `build` script: `build` is one of the shared Vite+ tasks below, and vp forbids a task and a
-script sharing a name. Build this one package with `pnpm exec vp run -F <package-name> build` —
-`pnpm --filter` cannot see a task, so `pnpm --filter <package-name> build` reports nothing to run;
-the workspace-wide `pnpm build` picks it up as usual. `deploy` goes through the task rather than
+script sharing a name. Build this one package with `bunx vp run -F <package-name> build` —
+`bun --filter` cannot see a task, so `bun --filter <package-name> build` reports nothing to run;
+the workspace-wide `bun run build` picks it up as usual. `deploy` goes through the task rather than
 calling
 `build-gatekeeper-configurator.ts` itself, so the codegen command lives in one place and cannot
 drift from the task that declares its env — `wrangler deploy` stays outside vp, since it has side
 effects and needs real credentials.
 
 Also add a `vite.config.ts` re-exporting the shared `build` and `build:configurator` Vite+ tasks —
-the latter is what the `pnpm dev-server` pre-flight builds (`vp run -r --cache build:configurator
+the latter is what the `bun run dev-server` pre-flight builds (`vp run -r --cache build:configurator
 --dev`). Both are tasks rather than package.json scripts so `VITE_FRONTEND_ERROR_REPORTING` is
 passed through and cache-fingerprinted; a `build` script running the builder with `&&` would bypass
 that and silently bake the wrong value into the shipped HTML (do not add either script back):

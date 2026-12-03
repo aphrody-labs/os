@@ -543,7 +543,7 @@ built on them**, since workerd implements `node:zlib` itself.
 - `src/git-codec.ts`: `PackReader`, `buildPackBytes`, the module header comment, and
   deleting `InflateWithInternals`.
 - `packages/workshop-backend/package.json`: remove `pako` and `@types/pako`, then update
-  `pnpm-lock.yaml`.
+  `bun.lock`.
 - Tests: `__tests__/git-codec.test.ts`, `git-cache.test.ts` and `blueprint-release.test.ts`
   switch fixture deflation to `node:zlib` (`deflateSync`).
 
@@ -1263,8 +1263,8 @@ for its size: the whole-file paths (edit tools, diffs, the code editor) just try
   but must keep the locked decisions and invariants, and should note any deviation in the
   commit message.
 - **Verification for each commit:**
-  - `pnpm --filter @gadgets/workshop-backend test:run` while iterating, then `pnpm lint`
-    and `pnpm test`.
+  - `bun --filter @gadgets/workshop-backend test:run` while iterating, then `bun run lint`
+    and `bun run test`.
   - Commit 2 also runs the gatekeeper-kit, GitHub and GitLab package tests.
   - Large-size tests should generate data deterministically (a seeded PRNG) and keep the
     default suite fast. Put the ~200 MB memory test where slow tests belong per

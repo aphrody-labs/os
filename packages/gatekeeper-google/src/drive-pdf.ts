@@ -191,7 +191,7 @@ export type PdfConverter = (
 
 /** What PDF reading goes by of the environment of the Worker it runs in. */
 export type PdfEnv = {
-  /** The Workers AI binding, which `pnpm dev-server` drops unless started with --use-workers-ai-binding. */
+  /** The Workers AI binding, which `bun run dev-server` drops unless started with --use-workers-ai-binding. */
   AI?: unknown;
   /** The AI Gateway to go through, when set. */
   CF_AI_GATEWAY?: string;

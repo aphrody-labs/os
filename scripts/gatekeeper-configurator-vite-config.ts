@@ -9,7 +9,7 @@ import { withVitestTask, type GlobWithBase } from "./vitest-task-vite-config.ts"
  *
  * `build:configurator` is a task rather than a package.json script so VITE_FRONTEND_ERROR_REPORTING
  * can be declared: `vp run --cache` runs a task with undeclared env vars stripped and absent from
- * the cache fingerprint. As a script, the `pnpm dev-server` pre-flight baked
+ * the cache fingerprint. As a script, the `bun run dev-server` pre-flight baked
  * `frontendReportingEnabled = false` into the generated HTML regardless of the shell environment,
  * the directly-spawned watcher (which inherits the shell) rewrote it moments later, and Wrangler
  * restarted the worker on the change -- and a cached artifact built under one value of the variable
@@ -31,7 +31,7 @@ import { withVitestTask, type GlobWithBase } from "./vitest-task-vite-config.ts"
  * without it a reporting-disabled deploy could keep the previous enabled build's sourcemaps.
  *
  * `build` is a task for the same reason, and declaring `build:configurator` was not enough on its
- * own: `build` was a script running the builder directly, and `pnpm build` runs `build`, not
+ * own: `build` was a script running the builder directly, and `bun run build` runs `build`, not
  * `build:configurator`, so the whole point of the declaration was bypassed for every deploy.
  * Measured on `slack-gatekeeper` with the cache primed at one value of the variable and the build
  * then run at the other: the shipped `*-configurator-ui.txt` came out byte-identical (190,967 B

@@ -26,7 +26,7 @@ it.each([
   "packages/integration-tests/fixtures/gatekeeper-test/src/test-gatekeeper.ts",
   "packages/gatekeeper-context/src/library-read.ts",
   "packages/gatekeeper-context/cloudflare.config.ts",
-  "pnpm-lock.yaml",
+  "bun.lock",
 ])("treats %s as a Worker input", path => {
   expect(isWorkerInput(inWorkspace(path))).toBe(true);
 });

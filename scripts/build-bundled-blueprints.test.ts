@@ -653,7 +653,7 @@ describe("bundled blueprint scripts", () => {
     });
     assert.equal(build.status, 1);
     assert.match(build.stderr, /example\.gadget is a version 2 archive/);
-    assert.match(build.stderr, /pnpm import:bundled-blueprint/);
+    assert.match(build.stderr, /bun run import:bundled-blueprint/);
 
     let imported = spawnSync(process.execPath,
       [importScript, archivePath, "format.example", "--out", await temporaryOutFile()], {

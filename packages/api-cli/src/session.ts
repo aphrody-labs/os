@@ -129,7 +129,7 @@ export function defaultSessionDeps(): SessionDeps {
   return { env: process.env, open: webSocketConnection, spawn: spawnSync, fetch, probe: probePlainHttp };
 }
 
-/** Where cloudflare-os's `pnpm dev-server` listens: the default instance when the environment names none. */
+/** Where cloudflare-os's `bun run dev-server` listens: the default instance when the environment names none. */
 export const DEV_SERVER_URL = "http://localhost:8787";
 
 /** The instance a run calls without `--url`, as the environment makes it. */
@@ -303,7 +303,7 @@ class CloudflaredUnreachable extends Error {
 /** The next step after `origin` could not be reached: start the dev server, or name another instance. */
 function unreachableNext(origin: string): string {
   return isLocalHost(new URL(origin).hostname)
-    ? `Start the instance (\`pnpm dev-server\` serves ${DEV_SERVER_URL}), or name another with --url <origin>.`
+    ? `Start the instance (\`bun run dev-server\` serves ${DEV_SERVER_URL}), or name another with --url <origin>.`
     : "Check that the instance is up and its origin right, or name another with --url <origin>.";
 }
 

@@ -224,7 +224,7 @@ export function failureText(caught: unknown): string {
   return ownText ? caught.message : caught.constructor.name;
 }
 
-const USAGE = "usage: pnpm --filter @gadgets/google-gatekeeper check:docs-fields-mask " +
+const USAGE = "usage: bun --filter @gadgets/google-gatekeeper check:docs-fields-mask " +
   "<token-file> <document-id>...";
 
 /** The text of the token file, trimmed, or `undefined` where there is no such file to read. */

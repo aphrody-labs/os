@@ -3,7 +3,7 @@
 // `MICROSOFT_CONTRACT_TOKENS` (default ~/.config/gadgets-microsoft-contract/tokens.json, kept 0600, whose
 // rotated tokens it writes back).
 //
-//   MICROSOFT_LIVE=1 npx vitest run __tests__/calendar-configurator.live.test.ts
+//   MICROSOFT_LIVE=1 bunx vitest run __tests__/calendar-configurator.live.test.ts
 //
 // It relies on the tenant's "Gadgets Spike Team" calendar of Phillip's. It reads only; nothing is
 // created.

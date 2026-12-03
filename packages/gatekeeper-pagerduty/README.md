@@ -99,7 +99,7 @@ which sends them through the account's SSO if it has one.
 ### Local development
 
 Export `PAGERDUTY_CLIENT_ID` and `PAGERDUTY_CLIENT_SECRET` in your shell or the root `.dev.vars`;
-`pnpm dev-server` maps them into the worker's `CLIENT_ID` and `CLIENT_SECRET`. Register
+`bun run dev-server` maps them into the worker's `CLIENT_ID` and `CLIENT_SECRET`. Register
 `http://localhost:8787/gatekeeper/pagerduty/oauth` as a redirect URL.
 
 ## Event hooks
@@ -163,7 +163,7 @@ Limits:
 For local development, PagerDuty can't reach `localhost`: run a tunnel to the dev server (e.g.
 `cloudflared tunnel --url http://localhost:8787`), point a webhook at
 `https://<tunnel host>/gatekeeper/pagerduty/webhook`, and set `PAGERDUTY_WEBHOOK_SECRET` to its
-secret in your shell or the root `.dev.vars`; `pnpm dev-server` passes it to the worker.
+secret in your shell or the root `.dev.vars`; `bun run dev-server` passes it to the worker.
 
 ## Sharing a workspace
 

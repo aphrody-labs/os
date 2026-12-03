@@ -155,7 +155,7 @@ describe("other clients, and the CLI on a local instance", () => {
   for (const [what, userAgent, options] of [
     ["a browser on a deployment", BROWSER, {}],
     ["a client sending no User-Agent", undefined, {}],
-    ["cf-os api under pnpm dev-server", CLI, { environment: "development" }],
+    ["cf-os api under bun run dev-server", CLI, { environment: "development" }],
     ["cf-os api in the integration harness", CLI, { environment: "test" }],
   ] as const) {
     it(`lets ${what} sign up, read the public API and sign in as anyone`, async () => {
@@ -173,7 +173,7 @@ describe("other clients, and the CLI on a local instance", () => {
 describe("the label on an admin's changes", () => {
   for (const [what, userAgent, options, via] of [
     ["cf-os api on a deployment", CLI, {}, "cli"],
-    ["cf-os api under pnpm dev-server", CLI, { environment: "development" }, "cli"],
+    ["cf-os api under bun run dev-server", CLI, { environment: "development" }, "cli"],
     ["a browser", BROWSER, {}, "api"],
     ["a client sending no User-Agent", undefined, {}, "api"],
   ] as const) {

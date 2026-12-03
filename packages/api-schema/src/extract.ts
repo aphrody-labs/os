@@ -54,7 +54,7 @@ export interface ExtractOptions {
 
 /**
  * capnweb and the Workers runtime types, by where a package manager installs them (TypeScript reads
- * a file at its real path, which for pnpm is inside its store, still under `node_modules/<name>/`).
+ * a file at its real path, which for bun is inside its cache, still under `node_modules/<name>/`).
  */
 export function isInstalledRuntime(fileName: string): boolean {
   return /[\\/]node_modules[\\/](capnweb|@cloudflare[\\/]workers-types)[\\/]/.test(fileName);

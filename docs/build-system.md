@@ -6,12 +6,12 @@ and watchdog configuration are in [testing](testing.md).
 ## Tasks and generated inputs
 
 Most packages define `build` and `test` as tasks in `vite.config.ts`, not package.json scripts.
-Use `pnpm exec vp run -F <package> <task>` for these. A task cannot share a name with a script.
+Use `bunx vp run -F <package> <task>` for these. A task cannot share a name with a script.
 Keep package tasks in the package config: a root-config task is instantiated for every package.
 
 Root build/test/clean commands exclude `cloudflare-os`; selecting the root recursively would
 re-enter their own launcher. Each command in an array or `&&` chain caches separately. Use
-`pnpm exec vp run --last-details` to identify actual hits and misses before changing caching.
+`bunx vp run --last-details` to identify actual hits and misses before changing caching.
 
 Codegen prerequisites must run before the consumer's fingerprint is taken, and a cache hit must
 restore any generated output another task reads (`cache.output`). Integration suites consume
@@ -21,7 +21,7 @@ config and [integration testing](integration-testing.md) before altering this bo
 
 Most packages are `noEmit`; Wrangler/Vite bundle source directly. `typed-storage` is the exception:
 its exports resolve to emitted `dist`. Scripts run as erasable TypeScript under Node and have a
-separate type-check (`pnpm types:scripts`).
+separate type-check (`bun run types:scripts`).
 
 ## Environment and cache correctness
 
@@ -46,7 +46,7 @@ read/write issue; keep the existing single-threaded type-check configuration unl
 
 ## Local dev startup
 
-`pnpm dev-server` builds gatekeeper configurators and app bundles before starting their watchers.
+`bun run dev-server` builds gatekeeper configurators and app bundles before starting their watchers.
 The two preflight task graphs share one concurrency budget. Watchers must not race codegen on the
 same outputs. App watchers start after Wrangler is listening; their initial build is unavoidable.
 

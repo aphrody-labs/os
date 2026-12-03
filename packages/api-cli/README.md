@@ -1,10 +1,10 @@
-# `@gadgets/api-cli`: `pnpm cf-os api`
+# `@gadgets/api-cli`: `bun run cf-os api`
 
-`pnpm cf-os api` calls a running instance's [Cap'n Web](https://github.com/cloudflare/capnweb) API,
+`bun run cf-os api` calls a running instance's [Cap'n Web](https://github.com/cloudflare/capnweb) API,
 the one the Workshop frontend uses, so an agent can drive workspaces, chats, actions and gatekeepers
 from the command line. Its commands are generated from `packages/workshop-shared/src/api.ts` by
 [`packages/api-schema`](../api-schema/README.md), so they always match this checkout. It is the workspace's
-`cf-os` bin, so `pnpm cf-os api ...` works from any directory of the repository, and regenerates the
+`cf-os` bin, so `bun run cf-os api ...` works from any directory of the repository, and regenerates the
 commands first when the API has changed. On a deployment only deployment
 admins may use it ([Deployment admins only](#deployment-admins-only)); on a local dev server anyone
 may.
@@ -12,9 +12,9 @@ may.
 The CLI documents itself, so this README covers only what `search`, `--help` and `types` cannot:
 
 ```sh
-pnpm cf-os api search "list chats"      # the best five command lines for a task, as JSON
-pnpm cf-os api open-workspace --help    # a command's arguments, docs and the commands after it
-pnpm cf-os api types Overseer           # one service's TypeScript declarations, with api.ts's docs
+bun run cf-os api search "list chats"      # the best five command lines for a task, as JSON
+bun run cf-os api open-workspace --help    # a command's arguments, docs and the commands after it
+bun run cf-os api types Overseer           # one service's TypeScript declarations, with api.ts's docs
 ```
 
 None of these connect to an instance. Bare `types` prints the whole API, which is too long to read at
@@ -23,12 +23,12 @@ once; name a service instead (`types --help` lists them).
 ## Getting started
 
 ```sh
-pnpm dev-server                                               # in another terminal: the default instance
+bun run dev-server                                               # in another terminal: the default instance
 export CFOS_API_PASSWORD=...
-pnpm cf-os api create-account bob                             # a password account to act as
-pnpm cf-os api --username bob whoami
-pnpm cf-os api --username bob new-workspace set-title Notes   # the new workspace's id on stderr
-pnpm cf-os api --username bob open-workspace <id> list-chats
+bun run cf-os api create-account bob                             # a password account to act as
+bun run cf-os api --username bob whoami
+bun run cf-os api --username bob new-workspace set-title Notes   # the new workspace's id on stderr
+bun run cf-os api --username bob open-workspace <id> list-chats
 ```
 
 ## Finding and chaining commands
@@ -54,13 +54,13 @@ and prints the agent's reply. `get-chat-history` then has the whole turn, its to
 included.
 
 ```sh
-pnpm cf-os api open-workspace <id> list-models                                 # the model ids
-pnpm cf-os api open-workspace <id> new-chat "Make a Counter gadget" <modelId>  # prints the chat id
-pnpm cf-os api open-workspace <id> wait-for-agent <chatId> --timeout 300       # prints the reply
-pnpm cf-os api open-workspace <id> get-chat-history <chatId>
-pnpm cf-os api open-workspace <id> list-actions --options '{"filter": "pending"}'
-pnpm cf-os api open-workspace <id> approve-action <actionId>                   # a paused turn goes on
-pnpm cf-os api open-workspace <id> merge-changes <chatId>
+bun run cf-os api open-workspace <id> list-models                                 # the model ids
+bun run cf-os api open-workspace <id> new-chat "Make a Counter gadget" <modelId>  # prints the chat id
+bun run cf-os api open-workspace <id> wait-for-agent <chatId> --timeout 300       # prints the reply
+bun run cf-os api open-workspace <id> get-chat-history <chatId>
+bun run cf-os api open-workspace <id> list-actions --options '{"filter": "pending"}'
+bun run cf-os api open-workspace <id> approve-action <actionId>                   # a paused turn goes on
+bun run cf-os api open-workspace <id> merge-changes <chatId>
 ```
 
 If `--timeout` runs out, the turn keeps going: wait again, or `stop-agent <chatId>`.
@@ -72,8 +72,8 @@ exports as `AppApi` from its `src/app-api.ts` (today `context`, for Skills, and 
 Scheduled Tasks). Both are ambient, so provision the account once first:
 
 ```sh
-pnpm cf-os api provision-ambient-account context
-pnpm cf-os api get-gatekeeper-app context ui list-enabled-context-collections
+bun run cf-os api provision-ambient-account context
+bun run cf-os api get-gatekeeper-app context ui list-enabled-context-collections
 ```
 
 Configurator UIs (`start-resource-configurator`, `start-creation-configurator`) are untyped: their
@@ -116,13 +116,13 @@ exits 2, printing what was asked and the flag to rerun with. The usual case is a
 ids are the `id`s that `subscribe-connected-accounts --timeout 5` prints):
 
 ```sh
-pnpm cf-os api open-workspace <id> get-metadata --answer 'ObserverConfigCallback.configure=[{"gatekeeperId": 3, "accountId": 7}]'
+bun run cf-os api open-workspace <id> get-metadata --answer 'ObserverConfigCallback.configure=[{"gatekeeperId": 3, "accountId": 7}]'
 ```
 
 ## The instance and signing in
 
 The instance is `--url <origin>`, else `CFOS_API_URL`, else `http://localhost:8787`, where
-`pnpm dev-server` listens. `http://` is accepted for local hosts only. The sign-in mode is
+`bun run dev-server` listens. `http://` is accepted for local hosts only. The sign-in mode is
 `--auth <mode>`, or else inferred: `password` when `--username` is given, `token` when
 `CFOS_API_TOKEN` is set or the origin is `http://`, and `access` otherwise.
 
@@ -144,15 +144,15 @@ that hold secrets (the help names them) from `@file` or `-`.
 ## Deployment admins only
 
 The CLI sends `User-Agent: cf-os-api/<version>`. Unless the backend's `WORKSHOP_ENVIRONMENT` is
-`development` (`pnpm dev-server`) or `test` (the integration harness), the Workshop lets such a
+`development` (`bun run dev-server`) or `test` (the integration harness), the Workshop lets such a
 session act only as a deployment admin named in `ADMINS`. It refuses any other sign-in, and calls
 that sign no one in, with exit 1. This is a speed bump against casual use, not a security boundary:
-the API's own checks decide what any session may do. `pnpm dev-server` sets `ADMINS` to
+the API's own checks decide what any session may do. `bun run dev-server` sets `ADMINS` to
 `["admin"]`, so to call `get-admin-api` there:
 
 ```sh
-pnpm cf-os api create-account admin
-pnpm cf-os api --username admin am-i-admin   # true
+bun run cf-os api create-account admin
+bun run cf-os api --username admin am-i-admin   # true
 ```
 
 ## Generated files and tests
@@ -161,11 +161,11 @@ pnpm cf-os api --username admin am-i-admin   # true
 `packages/api-schema/scripts/generate.ts`, rendered by `generator/emit.ts`, and not committed.
 Everything that runs the CLI or reads them regenerates first with `--if-stale`
 ([api-schema's Generating](../api-schema/README.md#generating)). An API change the CLI cannot
-represent fails generation, naming the method, so `pnpm build` and `pnpm lint` catch it.
+represent fails generation, naming the method, so `bun run build` and `bun run lint` catch it.
 
 ```sh
-pnpm exec vp run -F @gadgets/api-cli test   # cached, under the test watchdog
-pnpm --filter @gadgets/api-cli test:run     # direct
+bunx vp run -F @gadgets/api-cli test   # cached, under the test watchdog
+bun --filter @gadgets/api-cli test:run     # direct
 ```
 
 After an intentional change to the emitter, refresh the fixture table with

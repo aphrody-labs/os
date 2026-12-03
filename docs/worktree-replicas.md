@@ -1,7 +1,7 @@
 # Worktree replicas
 
 Some tools need a worktree's files on a real filesystem. The motivating case is a container
-gatekeeper that runs commands like `pnpm test` or `prettier --write .` against a repository the
+gatekeeper that runs commands like `bun run test` or `prettier --write .` against a repository the
 agent is editing, including the agent's not-yet-accepted edits. Such a gatekeeper keeps a
 *replica*: a copy of the worktree's files in a Git repository of its own.
 

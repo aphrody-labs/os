@@ -4,9 +4,9 @@
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
-    "dev": "echo \"run 'pnpm dev-server' in the root directory instead\" >&2 && exit 1",
+    "dev": "echo \"run 'bun run dev-server' in the root directory instead\" >&2 && exit 1",
     "deploy": "wrangler deploy",
-    "build:worker": "bun scripts/build-browser-runtime.ts && pnpm exec capnweb-validate build --out .wrangler/validate",
+    "build:worker": "bun scripts/build-browser-runtime.ts && bunx capnweb-validate build --out .wrangler/validate",
     "clean": "rm -rf dist",
     "test:integration": "bun scripts/build-browser-runtime.ts && bun scripts/build-bundled-blueprints.ts && vitest run --config vitest.integration.config.ts",
     "test:run": "bun scripts/build-browser-runtime.ts && bun scripts/build-bundled-blueprints.ts && vitest run && vitest run --config vitest.integration.config.ts && vitest run --config vitest.native.config.ts",

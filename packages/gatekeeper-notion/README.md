@@ -100,6 +100,6 @@ consistent. This split is hidden from the Session API.
 ## Build & test
 
 ```
-pnpm exec vp run -F @gadgets/notion-gatekeeper build   # build:configurator + tsc
-pnpm --filter @gadgets/notion-gatekeeper test:run    # vitest
+bunx vp run -F @gadgets/notion-gatekeeper build   # build:configurator + tsc
+bun --filter @gadgets/notion-gatekeeper test:run    # vitest
 ```

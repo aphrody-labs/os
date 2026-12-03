@@ -245,7 +245,7 @@ For local development, GitHub cannot reach `localhost`: run a tunnel to the dev 
 `cloudflared tunnel --url http://localhost:8787`) and set `WEBHOOK_ORIGIN` to its origin in the
 root `.dev.vars`.
 
-What this relies on GitHub for is checked against GitHub itself by `pnpm test:contract`
+What this relies on GitHub for is checked against GitHub itself by `bun run test:contract`
 (`__tests__/contract`), which the `github-contract` workflow runs weekly and on demand once the
 `CONTRACT_GITHUB_TOKEN` secret and `CONTRACT_GITHUB_REPO` variable name a disposable private
 repository (the token fine-grained, with access to that repository alone; see the workflow):

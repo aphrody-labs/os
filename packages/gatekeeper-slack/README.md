@@ -155,8 +155,8 @@ names.
 ## Build
 
 ```
-pnpm exec vp run -F @gadgets/slack-gatekeeper build
-pnpm --filter @gadgets/slack-gatekeeper test:run
+bunx vp run -F @gadgets/slack-gatekeeper build
+bun --filter @gadgets/slack-gatekeeper test:run
 ```
 
 Node regression tests cover OAuth response shapes, workspace API parameters, shared-channel/DM
@@ -166,5 +166,5 @@ dependencies. The workerd suite (`vitest.worker.config.ts`) drives the real bind
 reports, `verifyObserverAccess()` answers, caching and reconnects, and legacy history.
 Enterprise DM regressions include nonmatching shared-team metadata, membership on a later listing
 page, nonempty search validation, and denial when the conversation is absent from that workspace.
-Validate the Worker RPC schema with `pnpm exec capnweb-validate build --out .wrangler/validate`
+Validate the Worker RPC schema with `bunx capnweb-validate build --out .wrangler/validate`
 from this package before a local Wrangler dry-run.

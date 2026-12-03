@@ -71,15 +71,15 @@ shape's `propertyDocs`, and `tags`, which `capnweb-schema/1` added to `/0`: a re
 `generated/` is not committed: it is generated on demand ([Generating](#generating)), and nothing
 in it is edited by hand.
 
-The last column is who each is for. `pnpm cf-os api` renders its command table from the schema
+The last column is who each is for. `bun run cf-os api` renders its command table from the schema
 and copies the agent declarations; nothing else reads these files yet.
 
 | File | What it is | Meant for |
 | --- | --- | --- |
-| `workshop-api.schema.json` | The capnweb-schema of everything reachable from `PublicApi`. | `pnpm cf-os api` ([`packages/api-cli`](../api-cli/README.md)), whose command table, `packages/api-cli/generated/commands.ts`, `pnpm api-schema:generate` renders from it in the same step, reading its services' methods, not their properties. [cloudflare-os-starter](https://github.com/cloudflare/cloudflare-os-starter)'s `cf-os api` is to run that CLI from its submodule, in place of its own copy. |
+| `workshop-api.schema.json` | The capnweb-schema of everything reachable from `PublicApi`. | `bun run cf-os api` ([`packages/api-cli`](../api-cli/README.md)), whose command table, `packages/api-cli/generated/commands.ts`, `bun run api-schema:generate` renders from it in the same step, reading its services' methods, not their properties. [cloudflare-os-starter](https://github.com/cloudflare/cloudflare-os-starter)'s `cf-os api` is to run that CLI from its submodule, in place of its own copy. |
 | `workshop-api.agent.d.ts` | One self-contained declaration file of what a holder of an `AuthenticatedApi` stub can call, without the credential methods (`authenticate`, `login`, `changePassword`, ...). | Gatekeepers and code-mode agents, to write code against. The agent's `describeBinding` still writes its own description. It is also copied into `packages/api-cli/generated/agent-types.ts`, for `cf-os api types`. |
 | `workshop-api.fragments.json` | The same declarations split per service, each fragment readable on its own, other services referred to by name. | Agents that fetch one service at a time instead of the whole surface. Shaped like the answer a live introspection method would give ([capnweb#177](https://github.com/cloudflare/capnweb/issues/177)), but rendered from `AuthenticatedApi`'s point of view, so a shape's name or position can differ from what one stub alone would report, and without the credential methods, which such a method would list unless it left them out too. It is also copied into `packages/api-cli/generated/agent-types.ts`, for `cf-os api types <service>`. |
-| `gatekeeper-apps/<vendor>.schema.json` | The capnweb-schema of one gatekeeper's app UI: the interface its `src/app-api.ts` exports as `AppApi`, as the entry ([Gatekeeper app UIs](#gatekeeper-app-uis)). | `pnpm cf-os api`, whose command table holds it, prefixed `<vendor>:`, as the nodes `get-gatekeeper-app <vendor> ui` goes on to. |
+| `gatekeeper-apps/<vendor>.schema.json` | The capnweb-schema of one gatekeeper's app UI: the interface its `src/app-api.ts` exports as `AppApi`, as the entry ([Gatekeeper app UIs](#gatekeeper-app-uis)). | `bun run cf-os api`, whose command table holds it, prefixed `<vendor>:`, as the nodes `get-gatekeeper-app <vendor> ui` goes on to. |
 | `gatekeeper-apps/<vendor>.d.ts` | That interface as declarations, with what it reaches. | Agents writing code against the app UI. It is also copied into `packages/api-cli/generated/agent-types.ts`, for `cf-os api types <vendor>`. |
 | `workshop-api.tools.json` | **Experimental.** One tool per method callable from `AuthenticatedApi`, each with a JSON Schema for its arguments and result, `continuesOn` where the result is a capability, and the method's `deprecated` and `mutates` where it has them. A parameter's, a named type's and an object property's doc is its schema's `description`, `deprecated: true` beside it when it is deprecated. | A base for MCP and tool search; its shape may change. |
 
@@ -106,7 +106,7 @@ gatekeeper. A gatekeeper whose `ui` has a declared interface exports it as `AppA
 export type { ContextApi as AppApi } from "./context-types.js";
 ```
 
-and `pnpm api-schema:generate` extracts that interface's schema, under its own name, with the same
+and `bun run api-schema:generate` extracts that interface's schema, under its own name, with the same
 extractor, under the package's own tsconfig, so the file and what it imports must type-check there
 and should be light (types and `capnweb` only, as `context-types.ts` and the scheduler's
 `management-types.ts` are). Its vendor id is the backend's: the suffix of its
@@ -119,20 +119,20 @@ none: its methods are its vendor's `*ConfiguratorUI` class in `packages/gatekeep
 
 Whatever reads the generated files generates them first, with
 `node packages/api-schema/scripts/generate.ts --if-stale`: the `@gadgets/api-schema#generate` task,
-which `@gadgets/api-cli`'s `build` and `test` and the integration tests depend on (so `pnpm build`,
-`pnpm lint` and `pnpm test` run it), the CLI's and the integration tests' direct `test:run`, and the
-`cf-os` bin (`pnpm cf-os`). A change to `packages/workshop-shared/src/api.ts`, to a gatekeeper app UI's
+which `@gadgets/api-cli`'s `build` and `test` and the integration tests depend on (so `bun run build`,
+`bun run lint` and `bun run test` run it), the CLI's and the integration tests' direct `test:run`, and the
+`cf-os` bin (`bun run cf-os`). A change to `packages/workshop-shared/src/api.ts`, to a gatekeeper app UI's
 interface or to its `src/app-api.ts` needs no step of its own, and nothing to commit.
 
-Each generation writes this directory and `packages/api-cli/generated/`, `pnpm cf-os api`'s command
+Each generation writes this directory and `packages/api-cli/generated/`, `bun run cf-os api`'s command
 table and its copy of the agent declarations, removes the `gatekeeper-apps/` files of a gatekeeper
 that no longer declares an app UI, and records in `generated/.inputs.json` a SHA-256 of every file
 it read and wrote. `--if-stale` generates only when one of those differs or is gone, or a gatekeeper
 package is new; checking costs a read of each file, and no TypeScript is loaded unless it
-generates. It prints nothing on stdout, so `pnpm cf-os`'s stdout is the CLI's.
+generates. It prints nothing on stdout, so `bun run cf-os`'s stdout is the CLI's.
 
 ```sh
-pnpm api-schema:generate
+bun run api-schema:generate
 ```
 
 generates unconditionally and prints `{"files": [...]}` on stdout, the files written or removed;

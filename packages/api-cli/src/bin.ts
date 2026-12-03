@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// The `cf-os` bin, run as `pnpm cf-os api ...` or `pnpm exec cf-os api ...`. It brings the generated
+// The `cf-os` bin, run as `bun run cf-os api ...` or `bunx cf-os api ...`. It brings the generated
 // commands up to date with this checkout's API, then runs main.ts in this process. The generator
 // runs as a child of this process's own Node, with no shell, so each argument keeps its exact value
 // on Windows too, and the runtime's import graph stays what main.test.ts allows.

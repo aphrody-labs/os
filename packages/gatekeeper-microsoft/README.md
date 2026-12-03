@@ -52,7 +52,7 @@ agent as though already made while it waits, so the agent keeps working.
 ### Local development
 
 Put `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` and `MICROSOFT_TENANT_ID` in the root
-`.dev.vars`. `pnpm dev-server` maps the first two into the worker's `CLIENT_ID` and `CLIENT_SECRET`.
+`.dev.vars`. `bun run dev-server` maps the first two into the worker's `CLIENT_ID` and `CLIENT_SECRET`.
 It passes the tenant ID, `MICROSOFT_ALLOWED_TENANT_IDS`, `MICROSOFT_SHAREPOINT_ACCESS`,
 `MICROSOFT_SHAREPOINT_SITES`, `MICROSOFT_OUTLOOK_ACCESS` and `MICROSOFT_CALENDAR_ACCESS` through unchanged. Register
 `http://localhost:8787/gatekeeper/microsoft/oauth` as a Web redirect URI; Entra allows
@@ -443,13 +443,13 @@ the index catches up, the site list falls back to the user's home and followed s
 ## Tests
 
 ```sh
-pnpm --filter @gadgets/microsoft-gatekeeper test:run    # Node, then workerd against a fake Graph
+bun --filter @gadgets/microsoft-gatekeeper test:run    # Node, then workerd against a fake Graph
 ```
 
 These are the tests CI runs, and all a change normally needs: they cover the logic against fakes of
 Entra and Graph. The configurator frame tests (`__tests__/*-configurator-frame.test.ts`) drive the
 generated frames in Chromium through `__tests__/frame-host.ts`, so they need Chromium installed once
-with `pnpm --filter @gadgets/workshop-frontend exec playwright install chromium`.
+with `bun --filter @gadgets/workshop-frontend exec playwright install chromium`.
 
 ### Live suite (optional)
 
@@ -473,7 +473,7 @@ known to the suite as `phillip`, `sarah` and `bob`:
 **2. An app registration** in that tenant, made as the deploy wizard describes (`deploy-inputs.json`),
 with admin consent granted, plus `http://localhost:8765/callback` as a second Web redirect URI for
 signing the test users in. Its credentials go in the repository's root `.dev.vars`, the same ones
-`pnpm dev-server` uses:
+`bun run dev-server` uses:
 
 ```
 MICROSOFT_CLIENT_ID=…
@@ -484,7 +484,7 @@ MICROSOFT_TENANT_ID=…
 **3. Sign each user in once,** in a browser, so MFA and Conditional Access apply as for anyone:
 
 ```sh
-pnpm --filter @gadgets/microsoft-gatekeeper contract:sign-in phillip   # then sarah, then bob
+bun --filter @gadgets/microsoft-gatekeeper contract:sign-in phillip   # then sarah, then bob
 ```
 
 This saves each user's refresh token to `~/.config/gadgets-microsoft-contract/tokens.json` (or the
@@ -495,8 +495,8 @@ can share one tenant by sharing `.dev.vars` and the tokens file through a passwo
 **4. Run it:**
 
 ```sh
-pnpm --filter @gadgets/microsoft-gatekeeper test:contract                       # 67 tests, a few minutes
-MICROSOFT_LIVE=1 pnpm --filter @gadgets/microsoft-gatekeeper exec vitest run __tests__/outlook-configurator.live.test.ts __tests__/calendar-configurator.live.test.ts
+bun --filter @gadgets/microsoft-gatekeeper test:contract                       # 67 tests, a few minutes
+MICROSOFT_LIVE=1 bun --filter @gadgets/microsoft-gatekeeper exec vitest run __tests__/outlook-configurator.live.test.ts __tests__/calendar-configurator.live.test.ts
 ```
 
 What it does to the tenant: file writes happen in a scratch folder it creates and deletes;

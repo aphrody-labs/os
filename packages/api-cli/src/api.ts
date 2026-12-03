@@ -5,7 +5,7 @@
 //
 // Drives a running Cloudflare OS instance through its Cap'n Web API, the one the browser uses. The
 // commands are not written here: they are the generated table (generated/commands.ts), which
-// `pnpm api-schema:generate` writes from packages/workshop-shared/src/api.ts. This module reads the
+// `bun run api-schema:generate` writes from packages/workshop-shared/src/api.ts. This module reads the
 // instance's address and the sign-in to use, then hands the walk to run.ts, or, for `search`, ranks
 // the table's commands against the task, or, for `types`, prints the API's agent declarations
 // (types.ts), or, for `create-account`, makes a password account, which no generated command may,

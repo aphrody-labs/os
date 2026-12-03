@@ -1,4 +1,4 @@
-// The Vitest JSON report `pnpm evals` writes, as far as the comparator and the trajectory renderer
+// The Vitest JSON report `bun run evals` writes, as far as the comparator and the trajectory renderer
 // read it, and which reports are clean enough to store for reuse. Everything is `.loose()`: the
 // reporter adds fields freely and only these are relied on. Because it decides what is stored,
 // this file is part of every eval result's cache key (scripts/evals/eval-keys.ts).

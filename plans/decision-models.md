@@ -80,7 +80,7 @@ probe.
 | Binding | decision model passthrough, model path with Clef's body | sentinel | 401, 10000 |
 | Binding | `env.WORKERS_AI.run("@cf/cloudflare/clef", {state, questions})` | binding identity | answers, 152 tokens; `aiGatewayLogId` null |
 | Binding | the same with `{gateway: {id, metadata}}` | binding identity | answers, 152 tokens; `aiGatewayLogId` set |
-| Binding (local) | Workshop's `decide` under `pnpm dev-server -- --use-workers-ai-binding`, gateway built-ins | Wrangler's remote binding | answers from both models (personal account; the Gadgets account refuses every remote AI binding call from `wrangler dev` with 1050) |
+| Binding (local) | Workshop's `decide` under `bun run dev-server -- --use-workers-ai-binding`, gateway built-ins | Wrangler's remote binding | answers from both models (personal account; the Gadgets account refuses every remote AI binding call from `wrangler dev` with 1050) |
 | HTTPS | decision model `/workers-ai/run`, pi's body | one token with AI Gateway Run and Workers AI, in both headers or in `Authorization` alone | 401, 10000 |
 | HTTPS | decision model `/workers-ai/run`, pi's body | that token as `cf-aig-authorization`, a wrangler OAuth token as `Authorization` | 200, answers |
 | Direct | decision model `/ai/run` | that token | 200, answers |

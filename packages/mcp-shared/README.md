@@ -145,6 +145,6 @@ Fixed rather than configurable.
 ## Build & test
 
 ```
-pnpm --filter @gadgets/mcp-shared build   # tsc
-pnpm --filter @gadgets/mcp-shared test:run    # vitest
+bun --filter @gadgets/mcp-shared build   # tsc
+bun --filter @gadgets/mcp-shared test:run    # vitest
 ```

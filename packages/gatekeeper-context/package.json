@@ -4,7 +4,7 @@
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
-    "dev": "echo \"run 'pnpm dev-server' in the root directory instead\" >&2 && exit 1",
+    "dev": "echo \"run 'bun run dev-server' in the root directory instead\" >&2 && exit 1",
     "deploy": "vp run --no-cache build:app && wrangler deploy",
     "typecheck:app": "tsc -p tsconfig.app.json && tsc -p tsconfig.vite.json",
     "build": "bun run typecheck:app && vp run --cache build:app && tsc",

@@ -5,9 +5,9 @@ Single-page app for the Gadgets Workshop UI. Built with React, Kumo, and Vite.
 ## Development
 
 ```sh
-pnpm dev                # start dev server on http://localhost:3000
-pnpm exec vp run build  # type-check and build for production
-pnpm preview            # preview production build locally
+bun run dev                # start dev server on http://localhost:3000
+bunx vp run build  # type-check and build for production
+bun run preview            # preview production build locally
 ```
 
 `build` is a Vite+ task, not a package.json script, so that it can declare the `VITE_*` flags below
@@ -63,7 +63,7 @@ When the backend is deployed behind [Cloudflare Access](https://developers.cloud
 To build in CF Access mode, set `VITE_CF_ACCESS_MODE=true`:
 
 ```sh
-VITE_CF_ACCESS_MODE=true pnpm exec vp run build
+VITE_CF_ACCESS_MODE=true bunx vp run build
 ```
 
 Or add it to a `.env` file for persistent local configuration:

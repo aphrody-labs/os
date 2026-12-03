@@ -22,5 +22,5 @@ keeps the code that writes and edits Office files. The Workshop frontend uses it
 attachments (`packages/workshop-frontend/src/features/chat/attachments`).
 
 ```bash
-pnpm --filter @gadgets/office-content test:run
+bun --filter @gadgets/office-content test:run
 ```

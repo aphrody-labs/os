@@ -18,7 +18,7 @@ first `/api` request, and offers them as the deployment's standard output format
 `scripts/build-bundled-blueprints.ts` generates the gitignored `src/generated/bundled-blueprints.ts`
 they are installed from, which holds each blueprint's manifest and built files
 (`BUNDLED_BLUEPRINTS_DIR` overrides the source directory), so `build` and `test` both run the
-generator first; `pnpm import:bundled-blueprint` updates or adds a blueprint from a Workshop export,
+generator first; `bun run import:bundled-blueprint` updates or adds a blueprint from a Workshop export,
 of either `.gadget` version.
 
 Installing one (`src/bundled-blueprints.ts`) stores it as any published blueprint is stored: a git

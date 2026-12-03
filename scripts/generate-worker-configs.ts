@@ -6,7 +6,7 @@
 // dev/build/deploy/versions and rejects `--config`, which rules out the multi-worker `wrangler dev`
 // in run-dev-server.ts, `wrangler types`, the vitest pool and the integration harness. So the
 // TypeScript file is the source of truth and wrangler.jsonc a generated artifact every existing
-// consumer keeps reading; `pnpm configs:check` (CI's lint job) keeps the two in step.
+// consumer keeps reading; `bun run configs:check` (CI's lint job) keeps the two in step.
 //
 // Usage: node scripts/generate-worker-configs.ts [--check]
 
@@ -23,7 +23,7 @@ const SOURCE_NAME = "cloudflare.config.ts";
 const GENERATED_NAME = "wrangler.jsonc";
 const HEADER =
   "// Generated from cloudflare.config.ts by scripts/generate-worker-configs.ts -- do not edit.\n" +
-  "// Change cloudflare.config.ts and run `pnpm configs:generate`.\n";
+  "// Change cloudflare.config.ts and run `bun run configs:generate`.\n";
 
 /** Named exports a cloudflare.config.ts may have; anything else is a typo the generator rejects. */
 const READ_EXPORTS = ["default", "wrangler", "migrations"];
@@ -119,7 +119,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const check = process.argv.includes("--check");
   const stale = await generateWorkerConfigs({ check });
   if (check && stale.length > 0) {
-    console.error(`worker configs out of date (run \`pnpm configs:generate\`):\n  ${stale.join("\n  ")}`);
+    console.error(`worker configs out of date (run \`bun run configs:generate\`):\n  ${stale.join("\n  ")}`);
     process.exitCode = 1;
   }
 }

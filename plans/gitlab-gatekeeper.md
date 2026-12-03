@@ -1357,8 +1357,8 @@ kernel bar doesn't apply — no `workshop-backend`/`workshop-shared` lines chang
 
 **PR B — internal repo** (companion plan there has the specifics)
 
-1. **submodule bump** past PR A's merge, `pnpm-workspace.yaml`/lockfile as the bump requires,
-   `pnpm --dir public install`, generated configs regenerated.
+1. **submodule bump** past PR A's merge, `package.json `workspaces``/lockfile as the bump requires,
+   `bun --cwd public install`, generated configs regenerated.
 2. **cutover** — delete `packages/gatekeeper-gitlab`; `PACKAGE_OVERRIDES["gatekeeper-gitlab"]`
    with the two instance vars; replace the two `wrangler-secret` component jobs with a
    `deploy-gatekeeper-gitlab` job (zoominfo pattern) pushing all four secrets from Vault (the

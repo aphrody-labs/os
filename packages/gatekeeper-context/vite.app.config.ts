@@ -9,12 +9,12 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 const pkgDir = dirname(fileURLToPath(import.meta.url))
 
-// `--watch` drives the `pnpm dev-server` hot loop (via build-app.ts); one-shot build otherwise.
+// `--watch` drives the `bun run dev-server` hot loop (via build-app.ts); one-shot build otherwise.
 const isWatch = process.argv.includes('--watch')
 
 // Minification is the only thing that differs between the watch build and the one-shot build, so
 // it is the only reason their `src/generated/app.txt` bytes differ -- and that difference is what
-// makes `pnpm dev-server` rebuild the app twice and restart Wrangler mid-startup: the cached
+// makes `bun run dev-server` rebuild the app twice and restart Wrangler mid-startup: the cached
 // one-shot build lands first, then the watcher's initial build overwrites it. `build:app:dev` sets
 // this so the pre-flight produces exactly what the watcher will, letting the write be skipped.
 const unminified = isWatch || process.env.GATEKEEPER_APP_UNMINIFIED === 'true'

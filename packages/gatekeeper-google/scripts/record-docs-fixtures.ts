@@ -3,7 +3,7 @@
 // holds the model of `documents.batchUpdate` to. The scenarios, and what the hand-made template
 // document must hold, are in `__tests__/docs-live-recorder.ts`.
 //
-//   pnpm --filter @gadgets/google-gatekeeper record:docs-fixtures <token-file> [--only name] [--check] [--template <docId>]
+//   bun --filter @gadgets/google-gatekeeper record:docs-fixtures <token-file> [--only name] [--check] [--template <docId>]
 //
 // The token file holds an OAuth access token that may create and edit Google Docs and, through
 // Drive, copy the template and move a document to the trash (the `drive` scope covers all of

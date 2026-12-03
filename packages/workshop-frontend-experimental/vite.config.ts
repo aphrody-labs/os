@@ -46,7 +46,7 @@ const runConfig = {
       // The old app's build with this one's page beside it as `next.html`, for a backend that serves
       // the Workshop's pages itself and picks between them by cookie (see the script).
       'build:workshop-assets': {
-        command: 'node scripts/workshop-assets.ts',
+        command: 'bun scripts/workshop-assets.ts',
         dependsOn: ['build', '@gadgets/workshop-frontend#build'],
         cache: {
           env: ['VITE_*'],

@@ -59,7 +59,7 @@ const MAX_CAPTURED_OUTPUT = 32 * 1024 * 1024;
 const FORCE_KILL_GRACE_MS = 10_000;
 
 // The commands running right now, so a shutdown signal can reach their whole trees. Same reason
-// run-dev-server.ts keeps `preflightBuilds`: these are `pnpm exec` wrappers, so the ChildProcess
+// run-dev-server.ts keeps `preflightBuilds`: these are `bunx` wrappers, so the ChildProcess
 // handle alone is not enough to stop the work.
 const running = new Set<ChildProcess>();
 
@@ -133,7 +133,7 @@ function run(
 
     // `signal` is deliberately *not* forwarded to execFile, and is cleared so a caller's cannot
     // reach it through the spread. Node's own implementation is wrong for these commands twice
-    // over: it kills only the direct child -- here `pnpm`, a wrapper, leaving the `wrangler`/`vp`
+    // over: it kills only the direct child -- here `bun`, a wrapper, leaving the `wrangler`/`vp`
     // and esbuild descendants that do the actual work running and writing -- and it settles this
     // promise the moment the signal fires rather than when the child exits, so awaiting it would
     // return while the build is still live. Both are what the abort handler below fixes.
@@ -163,10 +163,10 @@ function run(
     running.add(child);
 
     // Reaches the descendants execFile's own `signal` would leave behind, and escalates to SIGKILL
-    // because `pnpm` -- the direct child here -- ignores SIGTERM while a child of its own is still
+    // because `bun` -- the direct child here -- ignores SIGTERM while a child of its own is still
     // alive: signalled on its own it sits there with no exit code, and the callback above fires on
     // `close`, so a polite signal alone would leave this promise pending indefinitely.
-    // Signalling the whole tree is also what makes `pnpm` itself go down promptly.
+    // Signalling the whole tree is also what makes `bun` itself go down promptly.
     function onAbort() {
       killedByUs = true;
       // Undefined when the spawn itself failed; the callback is already on its way with the error.
@@ -276,7 +276,7 @@ async function buildAll(packages: DeployablePackage[], concurrency: number): Pro
   // way the descendants get stopped and the scratch directory below gets removed. Installing these
   // also disables Node's default exit-on-signal, and that default is the whole problem: a *targeted*
   // signal (CI cancelling a job, an IDE stop button, `kill <pid>`) reaches only this process, so
-  // dying on the spot leaves every `pnpm exec wrangler` tree running and skips the `finally`. A
+  // dying on the spot leaves every `bunx wrangler` tree running and skips the `finally`. A
   // terminal Ctrl-C is delivered to the process group and would have taken the descendants with it
   // anyway; nothing else is that kind.
   const bundleDir = mkdtempSync(join(tmpdir(), "gadgets-release-"));

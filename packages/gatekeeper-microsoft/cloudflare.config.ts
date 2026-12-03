@@ -18,7 +18,7 @@ export default defineGadgetsWorker({
   observability: OBSERVABILITY,
   env: {
     // Workers AI's `toMarkdown()`, which turns PDFs into text. Optional: without it a PDF is
-    // described rather than read. It always runs remotely, so `pnpm dev-server` keeps it only with
+    // described rather than read. It always runs remotely, so `bun run dev-server` keeps it only with
     // --use-workers-ai-binding.
     AI: bindings.ai(),
   },

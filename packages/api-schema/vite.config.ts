@@ -14,7 +14,7 @@ export default withVitestTask({
        * list and keep in step.
        */
       generate: {
-        command: 'node scripts/generate.ts --if-stale',
+        command: 'bun scripts/generate.ts --if-stale',
         cache: false,
       },
     },

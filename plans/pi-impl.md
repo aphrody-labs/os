@@ -69,7 +69,7 @@ These are settled; do not re-litigate during implementation.
 10. **BYOK unified billing:** the user's default gateway `/compat` endpoint with compound
     `{provider}/{model}` ids over `openai-completions` — functionally what
     `createUnified()` does today.
-11. **Testing:** `pnpm build` + `pnpm lint` + `pnpm test` must pass; verification beyond
+11. **Testing:** `bun run build` + `bun run lint` + `bun run test` must pass; verification beyond
     that is a manual smoke checklist (§7). No parity harness, no new automated test
     suites. However, `workshop-backend/__tests__/` now has real unit tests:
     `ai-models.test.ts` mocks `ai-gateway-provider`/`workers-ai-provider` (packages this
@@ -113,8 +113,8 @@ These are settled; do not re-litigate during implementation.
   `ai-gateway-provider`, `workers-ai-provider`, `ollama-ai-provider-v2`, and `zod`
   (verify zod has no remaining uses after the tool rewrite).
 - Already added (exact pins, 0.83.0): `@earendil-works/pi-ai`,
-  `@earendil-works/pi-agent-core`. (Note: pnpm reported ignored build scripts for
-  `@google/genai`/`protobufjs` — expected; do not `pnpm approve-builds` unless something
+  `@earendil-works/pi-agent-core`. (Note: bun run reported ignored build scripts for
+  `@google/genai`/`protobufjs` — expected; do not `bun run approve-builds` unless something
   actually breaks at runtime.)
 - Import only from: `@earendil-works/pi-ai` (core), specific
   `@earendil-works/pi-ai/providers/*` modules if used, `@earendil-works/pi-ai/api/*`
@@ -145,7 +145,7 @@ tightens this (update env.d.ts comments, README/docs, and
   `CLOUDFLARE_API_TOKEN` env vars, falling back to the `CF_AI_GATEWAY_*` pair. If neither
   is available, `getModel` throws a clear "Workers AI now requires API credentials" error.
 
-Bundling check: after `pnpm install`, confirm the worker bundles without pulling pi's
+Bundling check: after `bun install`, confirm the worker bundles without pulling pi's
 Bedrock module (its Node-only deps sit behind a variable-specifier dynamic import that
 bundlers can't follow — expect at most a warning). If esbuild chokes on the dynamic import,
 mark it external or alias it out.
@@ -427,8 +427,8 @@ door; replay degradation (§4.3) covers pre-existing logs.
 
 ### 4.7 Cleanup sweep
 
-- Remove now-unused imports/files; `pnpm lint` treats unused imports as errors.
-- `pnpm build` (tsc across packages) must pass; `packages/workshop-shared` and the
+- Remove now-unused imports/files; `bun run lint` treats unused imports as errors.
+- `bun run build` (tsc across packages) must pass; `packages/workshop-shared` and the
   frontend must have zero diff.
 - Confirm the bundle excludes Bedrock/Node-only modules (§3).
 
@@ -457,7 +457,7 @@ Guidance for spots where behavior can't match exactly:
 
 ## 7. Verification
 
-1. `pnpm build && pnpm lint && pnpm test` clean — including the rewritten
+1. `bun run build && bun run lint && bun run test` clean — including the rewritten
    `__tests__/ai-models.test.ts` (see decision 11) and the untouched
    `ai-gateway`/`ai-gateway-cost`/`web-fetch` suites.
 2. Manual smoke, dev server, at least one Anthropic model plus one other provider:

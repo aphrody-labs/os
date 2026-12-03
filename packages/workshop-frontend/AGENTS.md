@@ -250,12 +250,12 @@ or component boundary now exists.
 Useful commands from the public workspace root:
 
 ```bash
-pnpm --filter @gadgets/workshop-frontend test:run
-pnpm --filter @gadgets/workshop-frontend test:run:browser
-pnpm exec tsc -p packages/workshop-frontend/tsconfig.json
-pnpm exec tsc -p packages/workshop-frontend/tsconfig.vite.json
-pnpm exec vp run -F @gadgets/workshop-frontend build
+bun --filter @gadgets/workshop-frontend test:run
+bun --filter @gadgets/workshop-frontend test:run:browser
+bunx tsc -p packages/workshop-frontend/tsconfig.json
+bunx tsc -p packages/workshop-frontend/tsconfig.vite.json
+bunx vp run -F @gadgets/workshop-frontend build
 ```
 
-Run `pnpm lint` from the public workspace root before pushing when the broader workspace state
+Run `bun run lint` from the public workspace root before pushing when the broader workspace state
 allows it.

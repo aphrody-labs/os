@@ -4,7 +4,7 @@
 // `exports` map points straight at the `.ts` sources: there is no build output to point at, and
 // consumers (vite, and `node` for the task graph) both handle TS.
 //
-// Checked by `pnpm types:scripts` in CI's lint job, deliberately NOT by `pnpm build` (hot-path and no need)
+// Checked by `bun run types:scripts` in CI's lint job, deliberately NOT by `bun run build` (hot-path and no need)
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {

@@ -25,11 +25,11 @@ export default {
        * the script here is the command line around it, because the module it writes is this package's.
        */
       'build:bundled-blueprints': {
-        command: 'node scripts/build-bundled-blueprints.ts',
+        command: 'bun scripts/build-bundled-blueprints.ts',
         cache: false,
       },
       'build:browser-runtime': {
-        command: withTestTimeout('node scripts/build-browser-runtime.ts'),
+        command: withTestTimeout('bun scripts/build-browser-runtime.ts'),
         cache: false,
       },
       /**

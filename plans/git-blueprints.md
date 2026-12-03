@@ -259,7 +259,7 @@ Load the `frontend-conventions` skill before starting.
 
 This lands as one PR made of the commits below, in order. Kernel commits (`workshop-backend`, `workshop-shared`) come first and stay separate from UI commits, so each can be reviewed on its own.
 
-**Each commit must pass the tests of the packages it modifies, and only those.** A package that depends on a changed one may be broken until the later commit that is slated to update it. Do not add stubs, shims or placeholder implementations to keep the build green in between. In particular, an API change that breaks the frontend is fixed in the frontend commits, not papered over when the API changes. Use `pnpm --filter <package> test:run` per commit; `pnpm build`, `pnpm test` and `pnpm lint` must pass at the end of the series.
+**Each commit must pass the tests of the packages it modifies, and only those.** A package that depends on a changed one may be broken until the later commit that is slated to update it. Do not add stubs, shims or placeholder implementations to keep the build green in between. In particular, an API change that breaks the frontend is fixed in the frontend commits, not papered over when the API changes. Use `bun --filter <package> test:run` per commit; `bun run build`, `bun run test` and `bun run lint` must pass at the end of the series.
 
 Commits 4, 6 and 7 fix commit shapes permanently, so they deserve the closest review.
 

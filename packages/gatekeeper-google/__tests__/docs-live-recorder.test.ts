@@ -996,7 +996,7 @@ describe("the command line", () => {
       line.lines.length = 0;
       expect(await line.run(...argv), argv.join(" ")).toBe(2);
       expect(line.lines).toEqual([
-        "usage: pnpm --filter @gadgets/google-gatekeeper record:docs-fixtures <token-file> " +
+        "usage: bun --filter @gadgets/google-gatekeeper record:docs-fixtures <token-file> " +
         "[--only name] [--check] [--template <docId>]",
         `scenarios: ${SCENARIOS.map(scenario => scenario.name).join(", ")}`,
       ]);

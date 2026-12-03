@@ -846,7 +846,7 @@ export function urlHelp(instance: DefaultInstance, column: number): string[] {
     ? `the instance; http:// only for a local dev server. No default here: ${instance.reason}`
     : instance.from === "CFOS_API_URL"
     ? `the instance (${shownOrigin(instance.url)}); http:// only for a local dev server`
-    : `the instance (default: ${DEV_SERVER_URL}, where \`pnpm dev-server\` listens; CFOS_API_URL names another); ` +
+    : `the instance (default: ${DEV_SERVER_URL}, where \`bun run dev-server\` listens; CFOS_API_URL names another); ` +
       "http:// only for a local dev server";
   const indent = " ".repeat(column);
   const [first, ...rest] = wrap(text, indent);
@@ -1256,7 +1256,7 @@ const BUILT_INS: { command: string; words: string; phrase?: string; summary: str
     command: `cf-os api --url ${DEV_SERVER_URL} --username <username> <command>`,
     words: "sign-in log-in login act-as user local dev server localhost",
     summary: "Runs <command> signed in as <username>, the password from CFOS_API_PASSWORD, here on a local dev server " +
-      "(cloudflare-os's `pnpm dev-server`).",
+      "(cloudflare-os's `bun run dev-server`).",
   },
 ];
 

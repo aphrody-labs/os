@@ -24,7 +24,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: "24.19.0"
 
 jobs:
   contract:
@@ -51,21 +50,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enable Corepack
+      - name: Set up Bun
         if: steps.contract.outputs.configured == 'true'
-        run: corepack enable
+        uses: oven-sh/setup-bun@v2
 
-      - name: Set up Vite+, Node.js and dependencies
+      - name: Install dependencies
         if: steps.contract.outputs.configured == 'true'
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+        run: bun install --frozen-lockfile
 
       - name: Check GitHub's contract
         if: steps.contract.outputs.configured == 'true'
-        run: pnpm --filter @gadgets/github-gatekeeper test:contract
+        run: bun --filter @gadgets/github-gatekeeper test:contract
         env:
           CONTRACT_GITHUB_TOKEN: ${{ secrets.CONTRACT_GITHUB_TOKEN }}
           CONTRACT_GITHUB_REPO: ${{ vars.CONTRACT_GITHUB_REPO }}

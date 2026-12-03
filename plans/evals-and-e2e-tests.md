@@ -164,7 +164,7 @@ For every eval, we capture metrics such as duration, tokens, llm steps, tool cal
 
 ## Intended Use
 
-The current PR adds the abstraction of AgentSession, and Functional Trajectory Evals on top of that. **The intended use of this PR and the value is to run it locally on our (developers) laptops via `pnpm run evals` and get a report, failures/errors, and agent trace.**
+The current PR adds the abstraction of AgentSession, and Functional Trajectory Evals on top of that. **The intended use of this PR and the value is to run it locally on our (developers) laptops via `bun run evals` and get a report, failures/errors, and agent trace.**
 The PR does not intend to add stuff like braintrust/static evals
 
 The idea is that this should still serve as ‘A’ **Net**, giving us much value. But eventually, we should invest in building E2E testing harness to test against the production-like environment with real services as well.

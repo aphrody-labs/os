@@ -544,9 +544,9 @@ still runs.
 
 All three are variables of the backend Worker (`workshop-backend`):
 
-- **Locally** (`pnpm run-local`, `pnpm dev-server`): set them in the shell or in the root
+- **Locally** (`bun run-local`, `bun run dev-server`): set them in the shell or in the root
   `.dev.vars`; `scripts/run-dev-server.ts` passes all three through to the backend, for example
-  `ADMIN_WORKSPACE_ACCESS_MAX=off pnpm dev-server` or `ADMIN_WORKSPACE_WRITES=on pnpm dev-server`.
+  `ADMIN_WORKSPACE_ACCESS_MAX=off bun run dev-server` or `ADMIN_WORKSPACE_WRITES=on bun run dev-server`.
 - **Your own `wrangler deploy` or workerd config**: the backend Worker's `vars`.
 - **Deploy tools that write the backend's variables themselves** (the online deploy flow and the
   deployment starter's `cf-os deploy`, both linked from the [README](../README.md#get-started)):

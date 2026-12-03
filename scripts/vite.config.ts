@@ -5,7 +5,7 @@
  *
  * A task rather than the `node --test` line the root `test` script used to run ahead of `vp run`,
  * so these suites cache and are watchdogged like every other package's. They are the slowest
- * uncached thing in `pnpm test` despite changing rarely.
+ * uncached thing in `bun run test` despite changing rarely.
  *
  * `node --test`, not vitest, so this cannot use the shared `vitestTask()` -- only the watchdog part
  * of it. The suites here deliberately run on the platform test runner (they assert on build tooling,

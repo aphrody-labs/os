@@ -81,7 +81,7 @@ through logs and errors, then everything else.
   audit log only bounded: clamped to `MAX_DIRECTORY_TEXT_LENGTH`, or cut by `cutAdminAuditText()`.
   Flag a new copy of such text into either store without a bound.
 - `cf-os api` sends `User-Agent: cf-os-api/<version>`, and except on a local instance
-  (`WORKSHOP_ENVIRONMENT` `development` or `test`, set only by `pnpm dev-server` and the integration
+  (`WORKSHOP_ENVIRONMENT` `development` or `test`, set only by `bun run dev-server` and the integration
   harness) the Workshop lets such a session act only as a deployment admin. That is a speed bump
   against casual use: a client can send any User-Agent, so never rely on it for authorization; the
   API's own checks are the boundary. Flag code that grants anything by User-Agent, and any
@@ -153,9 +153,9 @@ These break silently rather than loudly, so they are worth flagging even when th
   vitest/wrangler scratch paths from `input`; exclusions for the gatekeeper SPA builds have to be
   workspace-wide or the gatekeepers invalidate each other.
 - Do not add `incremental` to a tsconfig, do not reintroduce a root script calling
-  `pnpm run --recursive`, and do not remove `scripts/assert-workerd.ts` from a package's
+  `bun run --recursive`, and do not remove `scripts/assert-workerd.ts` from a package's
   `setupFiles` to make a suite green.
-- `pnpm test`'s `--filter=!cloudflare-os` hardcodes the root package name; renaming the root
+- `bun run test`'s `--filter=!cloudflare-os` hardcodes the root package name; renaming the root
   silently doubles the scripts suite. Keep it spelled with `=` and unquoted: `cmd.exe` keeps single
   quotes literal, so a quoted filter matches nothing on Windows and the script exits 0 having run
   nothing.
@@ -176,7 +176,7 @@ contributor to broaden scope, add refactors, or take on adjacent cleanup.
 - Unawaited RPC promises (see above).
 - Preview deployments skipped on fork PRs — GitHub withholds secrets from those runs by design.
 - `test:run` as a script name; a Vite+ task may not share a name with a package.json script, which
-  is also why `pnpm --filter <pkg> build`/`test` do not work here.
+  is also why `bun --filter <pkg> build`/`test` do not work here.
 - oxlint warnings such as `no-shadow`, which are kept for incremental cleanup and do not block CI,
   and the absence of type-aware lint rules.
 - `"singleThreaded": true` in tsconfig — measured as both the fastest and smallest configuration.
@@ -186,9 +186,9 @@ contributor to broaden scope, add refactors, or take on adjacent cleanup.
 
 - Generated files, which are gitignored and rebuilt: `packages/*/src/generated/**` (`app.txt`,
   `*-configurator-ui.*`, `bundled-blueprints.ts`, `browser-export-runtime.txt`) and any `dist/`.
-- `pnpm-lock.yaml`, unless the change is itself a dependency change — then check it against the
-  `minimumReleaseAge` supply-chain policy in `pnpm-workspace.yaml`.
+- `bun.lock`, unless the change is itself a dependency change — then check it against the
+  `minimumReleaseAge` supply-chain policy in `package.json `workspaces``.
 - Committed `*.gadget` archives in a blueprint directory, which are opaque data.
 - `packages/*/wrangler.jsonc`, generated from the `cloudflare.config.ts` beside it and checked by
-  `pnpm configs:check`; review the config instead.
+  `bun run configs:check`; review the config instead.
 - `packages/*/worker-configuration.d.ts`, which is `wrangler types` output.

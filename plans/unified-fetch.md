@@ -387,7 +387,7 @@ the requests `FetchLoopback` sends through the interceptor, and assert that none
   - Each allowed request the workspace decides appears in the action log. A request a
     gatekeeper's snapshot allows does not, by design (see Implementation notes); the tests assert
     both.
-- **End to end:** one agent turn through `pnpm cf-os api` against `pnpm dev-server`, fetching from
+- **End to end:** one agent turn through `bun run cf-os api` against `bun run dev-server`, fetching from
   `executeCode`.
 
 ## Known limitations

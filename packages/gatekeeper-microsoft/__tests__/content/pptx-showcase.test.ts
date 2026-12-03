@@ -1,5 +1,5 @@
 // Writes showcase decks for looking at in PowerPoint and Microsoft 365, when M365_SHOWCASE_OUT names a
-// directory: `M365_SHOWCASE_OUT=/tmp/m365-out/powerpoint npx vitest run __tests__/content/pptx-showcase.test.ts`.
+// directory: `M365_SHOWCASE_OUT=/tmp/m365-out/powerpoint bunx vitest run __tests__/content/pptx-showcase.test.ts`.
 // M365_SHOWCASE_TEMPLATE may name a PowerPoint-made deck to use as a template and edit too.
 // Every deck it writes must also pass the structural checks.
 

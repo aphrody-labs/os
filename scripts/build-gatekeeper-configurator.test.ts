@@ -172,7 +172,7 @@ describe("generated configurator error reporting", () => {
     await assertNoReportingArtifacts(disabledFixtureDir);
   });
 
-  // `--dev` is what the `pnpm dev-server` pre-flight passes so its one-shot build resolves the same
+  // `--dev` is what the `bun run dev-server` pre-flight passes so its one-shot build resolves the same
   // env mode the watchers do. If these two ever agreed, the pre-flight's output would differ from the
   // watcher's and Wrangler would restart every gatekeeper worker mid-startup.
   it("reads .env.development when built with --dev", async () => {
@@ -327,7 +327,7 @@ const SHARED_CONFIGURATOR_SPECIFIER = "@gadgets/scripts/gatekeeper-configurator"
  * `env-passthrough.test.ts` cannot see that: it discovers reads per directory, and these packages
  * contain none -- the read lives in the shared builder under `scripts/`.
  *
- * Without the task there is no `env`, so `pnpm build` (`vp run -r --cache build`) runs a plain
+ * Without the task there is no `env`, so `bun run build` (`vp run -r --cache build`) runs a plain
  * script in vp's clean environment and bakes the wrong flag in, exit 0. Verified on
  * `gatekeeper-slack`: a local `vp run -F <pkg> build` still looks right, which is the trap.
  */
@@ -365,7 +365,7 @@ describe("configurator task wiring", () => {
         config?.includes(SHARED_CONFIGURATOR_SPECIFIER),
         `packages/${name} has configurator UI sources but no vite.config.ts re-exporting ` +
           `${SHARED_CONFIGURATOR_SPECIFIER}, so it declares no \`build:configurator\` task ` +
-          "and `pnpm build` would strip VITE_FRONTEND_ERROR_REPORTING from the builder. Re-export " +
+          "and `bun run build` would strip VITE_FRONTEND_ERROR_REPORTING from the builder. Re-export " +
           "the shared config (or declare the task with its own `env` and widen this assertion).");
     }
   });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// `cf-os` in cloudflare-os, which has only `api`: `pnpm cf-os api ...` calls a running instance's
+// `cf-os` in cloudflare-os, which has only `api`: `bun run cf-os api ...` calls a running instance's
 // API (api.ts). The `cf-os` bin (bin.ts) runs this file, and cloudflare-os-starter's `cf-os api`
 // is to run it from its submodule (packages/api-cli/README.md, "Running it from another repository").
 // cf-os's other commands (init, check, deploy, update, ...) are the starter's, so here any other
@@ -61,10 +61,10 @@ export async function cli(argv: string[], deps: CliDeps): Promise<number> {
     return 0;
   }
   if (name.startsWith("-")) {
-    deps.out.log(`cf-os takes its command first: \`pnpm cf-os api [options]\` (\`pnpm cf-os api --help\`); got "${name}".`);
+    deps.out.log(`cf-os takes its command first: \`bun run cf-os api [options]\` (\`bun run cf-os api --help\`); got "${name}".`);
     return 1;
   }
-  deps.out.log(`cf-os has no command "${name}" here: in cloudflare-os it has only \`api\` (\`pnpm cf-os api --help\`). ` +
+  deps.out.log(`cf-os has no command "${name}" here: in cloudflare-os it has only \`api\` (\`bun run cf-os api --help\`). ` +
     "Its other commands (init, check, deploy, update, ...) are cloudflare-os-starter's: " +
     "https://github.com/cloudflare/cloudflare-os-starter.");
   return 1;

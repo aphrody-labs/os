@@ -6,5 +6,5 @@
 # output.
 * text=auto eol=lf
 
-# Written by `pnpm types:generate` (`wrangler types`) and checked by `types:generate --check`.
+# Written by `bun run types:generate` (`wrangler types`) and checked by `types:generate --check`.
 **/worker-configuration.d.ts linguist-generated

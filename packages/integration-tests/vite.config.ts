@@ -22,10 +22,10 @@ export default {
       /**
        * gatekeeper-google as the release before the hook delivery queue moved, for the suite that
        * upgrades it in place (`scripts/build-upgrade-base.ts`). Uncached: the script reads git and
-       * the pnpm store, which no fingerprint covers, and returns at once when its output is current.
+       * the bun run store, which no fingerprint covers, and returns at once when its output is current.
        */
       'build:upgrade-base': {
-        command: withTestTimeout('node scripts/build-upgrade-base.ts'),
+        command: withTestTimeout('bun scripts/build-upgrade-base.ts'),
         cache: false,
       },
       /**

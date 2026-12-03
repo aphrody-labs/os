@@ -69,7 +69,7 @@ describe("killProcessTree", { concurrency: true }, () => {
 const IGNORES_SIGTERM = "process.on('SIGTERM', () => {}); setTimeout(() => {}, 60_000)";
 const IDLE = "setTimeout(() => {}, 60_000)";
 
-// A `pnpm exec`-shaped tree: a wrapper whose child does the real work. The grandchild's pid comes
+// A `bunx`-shaped tree: a wrapper whose child does the real work. The grandchild's pid comes
 // back over the wrapper's stdout, since that is the only handle a caller would have on it.
 async function spawnWrapper(grandchildBody: string): Promise<{
   wrapperPid: number;

@@ -1,5 +1,5 @@
 // The contract between the command-table emitter (`generator/emit.ts`) and the `cf-os api` runtime
-// beside this file. `pnpm api-schema:generate` renders `packages/api-schema`'s schema of the
+// beside this file. `bun run api-schema:generate` renders `packages/api-schema`'s schema of the
 // Workshop API, and the schemas of the gatekeeper app UIs, into one `ApiTable`
 // (`generated/commands.ts`); the runtime walks argv against it. The table holds the CLI's decisions
 // only -- names, argument encodings, what each return does to the chain -- and no logic, so an API

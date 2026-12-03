@@ -43,31 +43,31 @@
       "scripts"
     ],
     "catalog": {
-      "@cloudflare/vitest-plugin": "^1.8.2",
-      "@cloudflare/workers-types": "^5.20261113.1",
-      "capnweb": "^0.12.0",
+      "@cloudflare/vitest-plugin": "^1.9.1",
+      "@cloudflare/workers-types": "^5.20261124.1",
+      "capnweb": "^0.13.1",
       "diff": "^9.0.0",
-      "fast-check": "^4.10.2",
-      "capnweb-validate": "0.3.0",
-      "miniflare": "5.20261113.0-beta",
+      "fast-check": "^4.11.0",
+      "capnweb-validate": "0.3.2",
+      "miniflare": "5.20261123.0-beta",
       "typescript": "7.0.2",
       "typescript6": "npm:typescript@6.0.3",
       "vite": "7.3.6",
-      "vite-plus": "^1.5.1",
-      "vitest": "^5.1.0",
-      "@vitest/browser-playwright": "^5.1.0",
-      "playwright": "^1.65.0",
-      "wrangler": "^4.162.0",
+      "vite-plus": "^1.8.0",
+      "vitest": "^5.1.1",
+      "@vitest/browser-playwright": "^5.1.1",
+      "playwright": "^1.65.1",
+      "wrangler": "^4.167.0",
       "zod": "^4.6.7"
     }
   },
   "overrides": {
     "@cloudflare/vitest-plugin>miniflare": "catalog:",
-    "@cloudflare/vitest-plugin>wrangler": "catalog:",
     "vite@*": "catalog:",
     "@types/node": "26.1.0",
     "@lezer/markdown": "1.6.4",
-    "@earendil-works/pi-agent-core>@earendil-works/pi-ai": "1.5.2"
+    "@earendil-works/pi-agent-core>@earendil-works/pi-ai": "1.6.0",
+    "micromark-util-types": "2.0.3"
   },
   "trustedDependencies": [
     "@google/genai",

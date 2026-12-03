@@ -9,7 +9,7 @@ export default defineGadgetsWorker({
   entrypoint: ".wrangler/validate/src/worker.ts",
   observability: OBSERVABILITY,
   env: {
-    // Workers AI's `websearch()`. It always runs remotely, so `pnpm dev-server` keeps it only with
+    // Workers AI's `websearch()`. It always runs remotely, so `bun run dev-server` keeps it only with
     // --use-workers-ai-binding.
     AI: bindings.ai(),
   },

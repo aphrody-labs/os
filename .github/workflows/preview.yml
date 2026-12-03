@@ -28,7 +28,7 @@ name: Preview
 # pushing a branch into this repository already requires write access, and the first step of each
 # job re-checks the author's permission against the API and fails closed.
 #
-# The setup-vp `cache: true` below is deliberate and is not a poisoning path: a fork PR's Actions
+# The Bun install cache below is deliberate and is not a poisoning path: a fork PR's Actions
 # cache is scoped to `refs/pull/<n>/merge` and cannot be read from another PR or from `main`.
 
 on:
@@ -44,7 +44,6 @@ on:
 permissions: {}
 
 env:
-  NODE_VERSION: "24.19.0"
 
 jobs:
   deploy:
@@ -87,20 +86,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # Vite+ downloads its own pnpm for `vp install` and exposes no shim, so this is what puts
-      # `pnpm` on PATH — for the steps below, and for the bare `pnpm` preview.ts spawns.
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      # Vite+ resolves its own version from the `vite-plus` catalog entry, and installs the pnpm
-      # named in `packageManager` (integrity hash checked as Corepack does), so setup-node is not
-      # needed.
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Deploy preview
         env:
@@ -151,7 +141,7 @@ jobs:
           # matches a live preview back to its pull request. The cleanup job below passes both too.
           PREVIEW_NAME: ${{ github.head_ref }}
           PREVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node scripts/preview/preview.ts deploy
+        run: bun scripts/preview/preview.ts deploy
 
       # In this same job, deliberately: handing the comment to a privileged second workflow is
       # the pattern workers-sdk deleted, because the privileged half read the PR number out of an
@@ -224,20 +214,11 @@ jobs:
           ref: refs/pull/${{ github.event.pull_request.number }}/head
           persist-credentials: false
 
-      # Vite+ downloads its own pnpm for `vp install` and exposes no shim, so this is what puts
-      # `pnpm` on PATH — for the steps below, and for the bare `pnpm` preview.ts spawns.
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      # Vite+ resolves its own version from the `vite-plus` catalog entry, and installs the pnpm
-      # named in `packageManager` (integrity hash checked as Corepack does), so setup-node is not
-      # needed.
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Delete preview
         env:
@@ -248,7 +229,7 @@ jobs:
           # the closed event too. No admin or Access secret is needed to tear one down.
           PREVIEW_NAME: ${{ github.head_ref }}
           PREVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node scripts/preview/preview.ts delete
+        run: bun scripts/preview/preview.ts delete
 
   sweep:
     name: Sweep abandoned previews
@@ -269,20 +250,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # Vite+ downloads its own pnpm for `vp install` and exposes no shim, so this is what puts
-      # `pnpm` on PATH — for the steps below, and for the bare `pnpm` preview.ts spawns.
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      # Vite+ resolves its own version from the `vite-plus` catalog entry, and installs the pnpm
-      # named in `packageManager` (integrity hash checked as Corepack does), so setup-node is not
-      # needed.
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Sweep previews whose PR is closed, or older than 7 days
         env:
@@ -291,4 +263,4 @@ jobs:
           PREVIEW_WORKERS_DEV_HOST: ${{ vars.PREVIEW_WORKERS_DEV_HOST }}
           # Reads one pull request per number parsed out of a live preview's name.
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/preview/preview.ts sweep
+        run: bun scripts/preview/preview.ts sweep

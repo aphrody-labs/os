@@ -5,12 +5,12 @@ cross-Worker harness and its isolation rules, see [integration testing](integrat
 
 ## Entry points
 
-- `pnpm --filter <package> test:run`: the direct route, useful while iterating: Vitest, or `node --test`
+- `bun --filter <package> test:run`: the direct route, useful while iterating: Vitest, or `node --test`
   for `packages/api-cli`.
-- `pnpm exec vp run -F <package> test`: cached task route; unchanged results may replay.
-- `pnpm test`: workspace verification, including the `scripts/` and `packages/api-cli` suites, which
+- `bunx vp run -F <package> test`: cached task route; unchanged results may replay.
+- `bun run test`: workspace verification, including the `scripts/` and `packages/api-cli` suites, which
   run under `node --test` rather than Vitest.
-- `pnpm lint`: lint, script types, generated-config checks, and workspace build/type-checks.
+- `bun run lint`: lint, script types, generated-config checks, and workspace build/type-checks.
 
 A direct `test:run` script does not execute a task's `dependsOn`. When tests import generated files,
 both entrypoints must request codegen; verify without a root prebuild or prepared snapshot.
@@ -31,9 +31,9 @@ seeding credentials and counters. Advancing from the wall clock can cross midnig
 reset the budget; test that rollover separately from cache expiry or limit enforcement.
 
 Workshop's browser tests need Chromium installed once with
-`pnpm --filter @gadgets/workshop-frontend exec playwright install chromium` (CI adds
+`bun --filter @gadgets/workshop-frontend exec playwright install chromium` (CI adds
 `--with-deps` for the system libraries). Run them separately with
-`pnpm --filter @gadgets/workshop-frontend test:run:browser`. The `workshop-evals` unit tests run
+`bun --filter @gadgets/workshop-frontend test:run:browser`. The `workshop-evals` unit tests run
 views in that Chromium too, through Playwright, so they need the same install. So does `gatekeeper-kit`'s
 connect-form test (`connect-form-browser.test.ts`), which submits the pasted-key form from a real
 page, because what a browser sends as `Origin` depends on the page's `Referrer-Policy`.
@@ -53,7 +53,7 @@ Linux Container execution deadlines. Google test projects allow 15 seconds per t
 For a run that needs more time than these defaults, explicitly override the relevant bounds:
 
 ```sh
-TESTS_WITH_TIMEOUT_IDLE_SECONDS=1800 TESTS_WITH_TIMEOUT_MAX_SECONDS=1800 pnpm test
+TESTS_WITH_TIMEOUT_IDLE_SECONDS=1800 TESTS_WITH_TIMEOUT_MAX_SECONDS=1800 bun run test
 ```
 
 Each override accepts positive, finite seconds and supersedes its corresponding command-line
@@ -79,12 +79,12 @@ pool from appearing to pass under Node. On a Mac, prevent idle sleep for the dur
 
 ## Local instances
 
-- `pnpm run-local --port <n>` serves the built frontend from the backend's own origin, so it runs
+- `bun run-local --port <n>` serves the built frontend from the backend's own origin, so it runs
   beside another checkout's servers with nothing on :3000, and connect handoffs follow the port.
   It builds the frontend first and has no hot reload. For UI work, run
-  `PUBLIC_BASE_URL=http://localhost:<m> pnpm dev-server --port <n>` and
-  `VITE_BACKEND_HOST=localhost:<n> pnpm --filter @gadgets/workshop-frontend exec vite --port <m> --strictPort`.
-- Point `pnpm cf-os api` at it with `CFOS_API_URL=http://localhost:<n>`; it defaults to :8787.
+  `PUBLIC_BASE_URL=http://localhost:<m> bun run dev-server --port <n>` and
+  `VITE_BACKEND_HOST=localhost:<n> bun --filter @gadgets/workshop-frontend exec vite --port <m> --strictPort`.
+- Point `bun run cf-os api` at it with `CFOS_API_URL=http://localhost:<n>`; it defaults to :8787.
 - A repo-root `.dev.vars` is loaded automatically; values already in the shell win.
 - AI Gateway mode needs `CF_AI_GATEWAY`, `CF_AI_GATEWAY_ACCOUNT_ID`, `CF_AI_GATEWAY_PROVIDERS`
   (`cloudflare` for `@cf/*` models) and a transport: `--use-workers-ai-binding`, which needs a
@@ -93,6 +93,6 @@ pool from appearing to pass under Node. On a Mac, prevent idle sleep for the dur
   admin model settings send nothing to the gateway, so placeholder values are enough for them.
 - workshop-backend's `test:run` runs Vitest twice, unit then integration, so a file argument only
   reaches the integration run. For one unit file, run the script's two build steps, then
-  `pnpm exec vitest run <file>` in `packages/workshop-backend`.
+  `bunx vitest run <file>` in `packages/workshop-backend`.
 - To see what a request sent to a model, read the AI Gateway logs, or add a temporary log in the
   payload hook (`onPayload` in `ai-models.ts`) and revert it before committing.

@@ -1,0 +1,4 @@
+[install]
+# Reject dependency versions published within the last 24h (supply-chain policy CI enforces).
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = ["capnweb", "capnweb-validate", "workerd", "@cloudflare/workerd-linux-64", "@cloudflare/workerd-linux-arm64", "@cloudflare/workerd-darwin-64", "@cloudflare/workerd-darwin-arm64", "@cloudflare/workerd-windows-64"]

@@ -67,7 +67,7 @@ export default defineGadgetsWorker({
 });
 
 export const wrangler = {
-  build: { command: "pnpm run build:worker", watch_dir: "src" },
+  build: { command: "bun run build:worker", watch_dir: "src" },
   kvPreviewIds: { BLUEPRINTS: "gadgets-blueprint-metadata", AVATARS: "gadgets-avatars" },
 } satisfies WranglerExtras;
 

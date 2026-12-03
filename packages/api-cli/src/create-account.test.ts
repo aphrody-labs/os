@@ -85,7 +85,7 @@ test("its help says it is for a local or test instance, where the password comes
   assert.match(help, /on a local or test instance/);
   assert.match(help, /The password comes from CFOS_API_PASSWORD, never the command line/);
   assert.match(help, /cf-os api whoami --url http:\/\/localhost:8787 --username bob/);
-  assert.ok(flat(help).includes("--url <origin> the instance (default: http://localhost:8787, where `pnpm dev-server` listens; " +
+  assert.ok(flat(help).includes("--url <origin> the instance (default: http://localhost:8787, where `bun run dev-server` listens; " +
     "CFOS_API_URL names another); http:// only for a local dev server"));
   // In a starter with no deployment origin, its --url line gives the reason instead of a default.
   const none = flat(createAccountHelp({ kind: "unavailable", reason: REASON }));

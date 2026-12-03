@@ -132,8 +132,8 @@ There are no component tests in this package; test the plain parts.
   `settings/search/settingEntry.test.ts` (vitest, no DOM). Cover the rules you added: fallbacks,
   what `set` is called with, that a `remote` change is refused while disconnected and a local one is
   not.
-- Run from `packages/workshop-frontend-experimental`: `npx tsc --noEmit -p tsconfig.json`, `npx vitest run`, and from
-  `public/`: `pnpm exec vp lint packages/workshop-frontend-experimental/src`.
+- Run from `packages/workshop-frontend-experimental`: `bunx tsc --noEmit -p tsconfig.json`, `bunx vitest run`, and from
+  `public/`: `bunx vp lint packages/workshop-frontend-experimental/src`.
 - UI that needs the running app (the page row, the palette flow) is checked in a browser; the
   gallery's Search section runs the palette without a backend. Say what you did not check.
 - Update `packages/workshop-frontend-experimental/AGENTS.md` ("The Settings page" / "Settings from search") when the

@@ -144,7 +144,7 @@ export async function generateBundledBlueprintsModule(
       if (archive.version !== 1) {
         throw new Error(`${name}.gadget is a version ${archive.version} archive, which the ` +
             `${name}.gadget plus ${name}.json layout cannot hold. Import it instead, with ` +
-            `pnpm import:bundled-blueprint, which rewrites ${name} as a directory.`);
+            `bun run import:bundled-blueprint, which rewrites ${name} as a directory.`);
       }
       // The archive supplies what the blueprint does -- its code, its bindings and the dates from
       // the workspace it was exported from. How it is presented comes from the file beside it.

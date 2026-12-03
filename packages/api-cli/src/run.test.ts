@@ -636,7 +636,7 @@ test("the root help's --url line says what the default instance is where the CLI
   const root = nodeHelp(realTable, realTable.root, []);
   assert.match(root, /\n {2}--answer <Callback\.method>=<json\|@file\|->\n/);
   assert.doesNotMatch(root, /--config/);
-  assert.ok(flat(root).includes("--url <origin> the instance (default: http://localhost:8787, where `pnpm dev-server` listens; " +
+  assert.ok(flat(root).includes("--url <origin> the instance (default: http://localhost:8787, where `bun run dev-server` listens; " +
     "CFOS_API_URL names another); http:// only for a local dev server"));
   const named = nodeHelp(realTable, realTable.root, [], { kind: "url", url: "https://os.example.com", from: "CFOS_API_URL" });
   assert.ok(flat(named).includes("--url <origin> the instance (default: https://os.example.com, from CFOS_API_URL); " +

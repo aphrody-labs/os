@@ -20,7 +20,6 @@ import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveBinEntry } from "./bin-entry.ts";
-import { pnpmCommand } from "./pnpm-command.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packagesDir = join(root, "packages");
@@ -128,12 +127,12 @@ async function generateOne(pkgDir: string): Promise<void> {
     if (runtimeOnlyConfig) {
       args.push("--config", runtimeOnlyConfig, "--include-env", "false");
     }
-    // Reached directly where wrangler resolves, which also avoids `pnpm exec` being unspawnable on
-    // Windows; packages without their own copy (mcp-shared) fall back through pnpm-command.ts.
+    // Reached directly where wrangler resolves, which also avoids `bunx` being unspawnable on
+    // Windows; packages without their own copy (mcp-shared) fall back to bunx.
     const wranglerEntry = resolveBinEntry(pkgDir, "wrangler");
     const [command, argv]: [string, string[]] = wranglerEntry
       ? [process.execPath, [wranglerEntry, ...args]]
-      : pnpmCommand(["exec", "wrangler", ...args]);
+      : ["bunx", ["wrangler", ...args]];
     const result = spawnSync(
       command,
       argv,
@@ -155,7 +154,7 @@ async function generateOne(pkgDir: string): Promise<void> {
 
     if (checkOnly) {
       if (before === null || before !== next) {
-        throw new Error(`${rel}/worker-configuration.d.ts is out of date (run pnpm types:generate)`);
+        throw new Error(`${rel}/worker-configuration.d.ts is out of date (run bun run types:generate)`);
       }
       console.log(`ok  ${rel}`);
       return;

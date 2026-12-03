@@ -84,9 +84,9 @@ Frontend tests cover subscription/retry lifecycle, history navigation, unread ac
 state. Chromium tests cover actual viewport geometry, focus, pointer input and badge layout.
 
 ```sh
-pnpm --filter @gadgets/workshop-frontend test:run
-pnpm --filter @gadgets/workshop-frontend exec playwright install chromium --only-shell
-pnpm --filter @gadgets/workshop-frontend test:run:browser
+bun --filter @gadgets/workshop-frontend test:run
+bun --filter @gadgets/workshop-frontend exec playwright install chromium --only-shell
+bun --filter @gadgets/workshop-frontend test:run:browser
 ```
 
 On Node versions that expose experimental global Web Storage without a backing file, run jsdom

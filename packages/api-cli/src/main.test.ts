@@ -28,7 +28,7 @@ test("a command other than api is refused, saying cf-os's other commands are clo
   const deploy = cfOs(["deploy"]);
   assert.equal(deploy.status, 1);
   assert.equal(deploy.stdout, "");
-  assert.match(deploy.stderr, /cf-os has no command "deploy" here: in cloudflare-os it has only `api` \(`pnpm cf-os api --help`\)\. .*cloudflare-os-starter's: https:\/\/github\.com\/cloudflare\/cloudflare-os-starter\./);
+  assert.match(deploy.stderr, /cf-os has no command "deploy" here: in cloudflare-os it has only `api` \(`bun run cf-os api --help`\)\. .*cloudflare-os-starter's: https:\/\/github\.com\/cloudflare\/cloudflare-os-starter\./);
 });
 
 test("no command prints the usage on stderr, --help on stdout; an option before the command is refused", () => {
@@ -136,7 +136,7 @@ test("the runtime loads node builtins, capnweb, hash-wasm and its own src/ and g
 });
 
 test("the cf-os bin is bin.ts, which Node runs on every platform, and it runs main.ts once the commands are generated", () => {
-  // pnpm's shims (sh, and on Windows .cmd and .ps1) run the program the bin's shebang names.
+  // bun's shims (sh, and on Windows .cmd and .ps1) run the program the bin's shebang names.
   const manifest = JSON.parse(readFileSync(join(PACKAGE, "package.json"), "utf8"));
   assert.deepEqual(manifest.bin, { "cf-os": "./src/bin.ts" });
   assert.ok(readFileSync(BIN, "utf8").startsWith("#!/usr/bin/env node\n"));

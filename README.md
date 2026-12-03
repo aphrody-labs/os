@@ -19,9 +19,9 @@ We are making Cloudflare OS open source so that others can copy it and customize
 
 ## Quick Start
 
-To quickly run Cloudflare OS locally, [install pnpm](https://pnpm.io/), then do:
+To quickly run Cloudflare OS locally, [install Bun](https://bun.sh/), then do:
 
-    pnpm run-local
+    bun run-local
 
 Then visit: http://localhost:8787
 
@@ -183,9 +183,9 @@ https://github.com/cloudflare/cloudflare-os-starter
 
 ### Run locally
 
-To quickly run Cloudflare OS locally, [install pnpm](https://pnpm.io/), then do:
+To quickly run Cloudflare OS locally, [install Bun](https://bun.sh/), then do:
 
-    pnpm run-local
+    bun run-local
 
 Then visit: http://localhost:8787
 
@@ -224,8 +224,8 @@ Each gatekeeper package contains instructions for how to set it up:
 
 When developing, you'll want to run the front-end and back-end as two separate commands in two terminals:
 
-    pnpm dev-server
-    pnpm dev-client
+    bun run dev-server
+    bun run dev-client
 
 Then visit: http://localhost:3000
 

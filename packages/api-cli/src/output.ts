@@ -1,7 +1,7 @@
 // Where `cf-os api` writes, and the failure that means the command itself must change.
 //
 // The machine-readable result is JSON on stdout, and everything meant for a person -- progress,
-// hints, failures -- goes to stderr, so `pnpm cf-os api ... | jq` works.
+// hints, failures -- goes to stderr, so `bun run cf-os api ... | jq` works.
 
 /** Where a command writes. */
 export interface Output {

@@ -61,7 +61,7 @@ minute), so a gadget polling one page pays at most once a minute.
 
 ### Local development
 
-Export `X_CLIENT_ID` and `X_CLIENT_SECRET` in your shell or the root `.dev.vars`; `pnpm dev-server`
+Export `X_CLIENT_ID` and `X_CLIENT_SECRET` in your shell or the root `.dev.vars`; `bun run dev-server`
 maps them into the worker's `CLIENT_ID` and `CLIENT_SECRET`, and passes `X_DAILY_READ_LIMIT`
 through when it is set.
 

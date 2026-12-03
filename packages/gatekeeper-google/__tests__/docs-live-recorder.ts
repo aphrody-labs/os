@@ -1374,7 +1374,7 @@ export function googleTransport(token: string): DocsTransport {
 // The command line
 // ---------------------------------------------------------------------------
 
-const USAGE = "usage: pnpm --filter @gadgets/google-gatekeeper record:docs-fixtures " +
+const USAGE = "usage: bun --filter @gadgets/google-gatekeeper record:docs-fixtures " +
   "<token-file> [--only name] [--check] [--template <docId>]";
 
 type Arguments = { tokenFile: string; only?: string; check: boolean; templateId?: string };

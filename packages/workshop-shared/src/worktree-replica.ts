@@ -3,7 +3,7 @@
 // A worktree is a file tree, rooted at a Git commit, that an agent creates in a chat (for example
 // by checking out a connected repository) and edits with its file tools. Some tools need those
 // files on a real filesystem. The motivating case is a container gatekeeper that runs shell
-// commands like `pnpm test` or `prettier --write .` against a repository, including the agent's
+// commands like `bun run test` or `prettier --write .` against a repository, including the agent's
 // not-yet-accepted edits. Such a gatekeeper keeps a *replica*: a copy of the worktree's files on
 // its own disk, in a Git repository it owns.
 //

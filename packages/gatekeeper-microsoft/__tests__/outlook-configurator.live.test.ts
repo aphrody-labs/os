@@ -3,7 +3,7 @@
 // `MICROSOFT_CONTRACT_TOKENS` (default ~/.config/gadgets-microsoft-contract/tokens.json, kept 0600, whose
 // rotated tokens it writes back).
 //
-//   MICROSOFT_LIVE=1 npx vitest run __tests__/outlook-configurator.live.test.ts
+//   MICROSOFT_LIVE=1 bunx vitest run __tests__/outlook-configurator.live.test.ts
 //
 // It sends tagged mail between the users and deletes what it sent. With OUTLOOK_FIXTURES=<file> it
 // also saves what the capability answered, for rendering the frame.

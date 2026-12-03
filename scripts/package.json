@@ -29,10 +29,7 @@
       "types": "./bin-entry.ts",
       "import": "./bin-entry.ts"
     },
-    "./pnpm-command": {
-      "types": "./pnpm-command.ts",
-      "import": "./pnpm-command.ts"
-    },
+    "./oxlint-plugin": "./oxlint-plugin.ts",
     "./kill-process-tree": {
       "types": "./kill-process-tree.ts",
       "import": "./kill-process-tree.ts"
@@ -48,8 +45,7 @@
     "./property-runs": {
       "types": "./property-runs.ts",
       "import": "./property-runs.ts"
-    },
-    "./oxlint-plugin": "./oxlint-plugin.ts"
+    }
   },
   "dependencies": {
     "@cloudflare/config": "0.32.1",

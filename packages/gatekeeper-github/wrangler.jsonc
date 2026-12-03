@@ -1,5 +1,5 @@
 // Generated from cloudflare.config.ts by scripts/generate-worker-configs.ts -- do not edit.
-// Change cloudflare.config.ts and run `pnpm configs:generate`.
+// Change cloudflare.config.ts and run `bun run configs:generate`.
 {
   "name": "gatekeeper-github",
   "main": ".wrangler/validate/src/github.ts",

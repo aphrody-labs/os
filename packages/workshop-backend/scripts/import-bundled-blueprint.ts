@@ -219,8 +219,8 @@ const newName = newAt === -1 ? undefined : args.splice(newAt, 2)[1];
 const [archivePath, blueprintId] = args;
 
 if (!archivePath || (!blueprintId && !newName)) {
-  console.error("usage: pnpm import:bundled-blueprint <export.gadget> <blueprintId>");
-  console.error("       pnpm import:bundled-blueprint <export.gadget> --new <name>");
+  console.error("usage: bun run import:bundled-blueprint <export.gadget> <blueprintId>");
+  console.error("       bun run import:bundled-blueprint <export.gadget> --new <name>");
   console.error("");
   console.error(`formats in ${sourceDir}:`);
   for (const entry of manifests) {

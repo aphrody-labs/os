@@ -1,10 +1,10 @@
 # integration-tests
 
 End-to-end tests that drive the real Workshop and a real gatekeeper over the actual RPC API, plus the
-toolkit those tests are built from. Part of `pnpm test`, so CI runs it like any other package.
+toolkit those tests are built from. Part of `bun run test`, so CI runs it like any other package.
 
 ```bash
-pnpm --filter @gadgets/integration-tests test:run
+bun --filter @gadgets/integration-tests test:run
 ```
 
 ## The toolkit
@@ -19,7 +19,7 @@ vendor this one as a submodule:
   `Harness.redeployWorkshop()` deploys another build of the Workshop over the running one, keeping
   its storage, and resolves once every Worker runs it (`deploy()` does the same for any options);
   `bundleBlueprints()` is a patch that changes which blueprints a build ships with.
-  Like `pnpm dev-server`, it boots the Workshop as a local instance (`WORKSHOP_ENVIRONMENT: "test"`),
+  Like `bun run dev-server`, it boots the Workshop as a local instance (`WORKSHOP_ENVIRONMENT: "test"`),
   where `cf-os api` may act as anyone; deleting that var in a patch runs it as a deployment, where the
   CLI is for deployment admins only (`__tests__/cli-admins-only.test.ts`).
 - **`src/network-interceptor.ts`** — `NetworkInterceptor`, mechanism only. It patches
@@ -63,7 +63,7 @@ refresh and reconnect.
 
 `FAST_CHECK_SEED` pins the seed of every property, so the same cases run each time. CI sets it, so
 a pull request's result depends only on its code. Without it, each run draws a fresh seed, but a
-cached `pnpm test` replays its last result: run vitest directly (`test:run`) or
+cached `bun run test` replays its last result: run vitest directly (`test:run`) or
 `vp run --no-cache` to explore a new one. A failure prints `{ seed, path }`: rerun with
 `FAST_CHECK_SEED=<seed>` to reproduce it, or pass both to that property's `fc.assert()` options to
 replay the shrunk counterexample directly.

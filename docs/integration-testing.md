@@ -6,13 +6,13 @@ There are two kinds of suite:
 
 | | this repo's `packages/integration-tests` | a consumer repo's per-vendor suite |
 |---|---|---|
-| Runs | `pnpm test` (part of CI's normal test job) | its own CI step |
+| Runs | `bun run test` (part of CI's normal test job) | its own CI step |
 | Gatekeeper | a fixture Worker whose verification outcome the tests set | a real vendor gatekeeper, unmodified |
 | Covers | the overseer's observer logic | a genuinely expired credential, end to end |
 | Owns | the harness, interceptor, and RPC client | that vendor's handlers and token minting |
 
 A consumer repo is one that vendors this repo as a `public/` submodule and consumes the toolkit as a
-workspace dependency (`public/packages/integration-tests` in its `pnpm-workspace.yaml`).
+workspace dependency (`public/packages/integration-tests` in its `package.json `workspaces``).
 
 The second column is what the toolkit is parameterised *for*: the harness takes a list of
 gatekeepers and the interceptor takes pluggable handler modules precisely so a suite can be added
@@ -90,7 +90,7 @@ Both test entrypoints build `@gadgets/gatekeeper-context#build:integration-worke
 management SPA) before files start. The suite disables per-boot rebuilding, and `src/worker-inputs.ts`
 tracks Context source/config edits for watch reruns while excluding its generated outputs.
 
-Run just these cases with `pnpm --filter @gadgets/integration-tests test:run __tests__/context-sharing.test.ts`.
+Run just these cases with `bun --filter @gadgets/integration-tests test:run __tests__/context-sharing.test.ts`.
 
 ### Storage isolation is by convention, because the alternative is worse
 
@@ -172,14 +172,14 @@ gives every Worker's config a mark unique to the update, and waits until each re
 ### wrangler and miniflare versions are coupled
 
 Nothing pins `workerd` directly: `wrangler` and `miniflare` each depend on an exact `workerd`. The
-catalog in `pnpm-workspace.yaml` pins `miniflare` exactly, to the prerelease the catalog `wrangler`
+catalog in `package.json `workspaces`` pins `miniflare` exactly, to the prerelease the catalog `wrangler`
 depends on, and its `overrides` point `@cloudflare/vitest-plugin` at those same catalog
 versions, so the lockfile resolves one Wrangler/Miniflare/workerd stack. Bump `wrangler` and
 `miniflare` together; letting them drift installs a second stack.
 
 ### A consumer in another repo can end up with two copies of capnweb
 
-A consumer repo installs its own workspace *and* the `public/` submodule's, as two separate pnpm
+A consumer repo installs its own workspace *and* the `public/` submodule's, as two separate bun
 stores. So `capnweb` resolves to two different copies: the toolkit's `rpc-client` gets the
 submodule's, while anything importing `capnweb` from one of the consumer's own packages gets the
 other. A stub is only serialisable by the instance that owns the session, so mixing them fails:
@@ -188,8 +188,8 @@ other. A stub is only serialisable by the instance that owns the session, so mix
 TypeError: Cannot serialize value: [object RpcStub]
 ```
 
-The trap is that a dev machine where a single `pnpm install` deduped both will not show this. It first
-appeared in CI, which runs `pnpm install` and `pnpm --dir public install` separately. To reproduce
+The trap is that a dev machine where a single `bun install` deduped both will not show this. It first
+appeared in CI, which runs `bun install` and `bun --cwd public install` separately. To reproduce
 locally, do the same.
 
 The toolkit therefore owns the capnweb boundary: mint callback stubs with `stubFor()` from

@@ -3,7 +3,6 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { TestProject } from "vitest/node";
-import { pnpmCommand } from "@gadgets/scripts/pnpm-command";
 import { isWorkerInput } from "./worker-inputs.js";
 
 const PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -14,8 +13,7 @@ const VALIDATED_ENTRIES = [
 ];
 
 function rebuildWorkshopForWatch(): void {
-  const [command, args] = pnpmCommand(["run", "test:prebuild"]);
-  execFileSync(command, args, { cwd: PACKAGE_DIR, stdio: "inherit" });
+  execFileSync("bun", ["run", "test:prebuild"], { cwd: PACKAGE_DIR, stdio: "inherit" });
 }
 
 /** Share validated Worker builds across isolated test-file processes. */

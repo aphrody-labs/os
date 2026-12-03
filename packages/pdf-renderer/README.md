@@ -6,7 +6,7 @@ reach it through a service binding to its `PdfRenderer` entrypoint. It is not a 
 has no route, no storage and no bindings of its own, and anything but a call of its entrypoint is
 answered with a 404. A Worker that binds it is deployed after it: an upload whose service binding
 names a Worker that does not exist is refused, so a deploy by hand begins with
-`pnpm --filter @gadgets/pdf-renderer run deploy`.
+`bun --filter @gadgets/pdf-renderer run deploy`.
 
 It is a Worker of its own so that PDFium's memory, and the PDFs it is given, are in an isolate
 that holds nothing else: a file that makes PDFium use all the memory it may costs no other
@@ -123,7 +123,7 @@ Worker's bundle: `src/worker.ts` imports `vendor/pdfium/NOTICES.txt` for that al
 
 ## Tests
 
-`pnpm --filter @gadgets/pdf-renderer test:run` runs two suites. The Node suite
+`bun --filter @gadgets/pdf-renderer test:run` runs two suites. The Node suite
 (`vitest.config.ts`) holds the renderer to its limits over modules compiled from the vendored
 files' bytes, and the vendored files to their hashes. The workerd suite
 (`vitest.worker.config.ts`) imports the build as the Worker does and calls the entrypoint over a

@@ -52,7 +52,7 @@ the exported subpath is the only door.
 ## Tests
 
 ```
-pnpm --filter @gadgets/bundled-blueprints test:run   # the libraries' suites, with the blueprints'
+bun --filter @gadgets/bundled-blueprints test:run   # the libraries' suites, with the blueprints'
 vp run -F @gadgets/bundled-blueprints build          # the type-check programs
 ```
 

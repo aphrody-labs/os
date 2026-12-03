@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun test packages/api-cli scripts/pnpm-command.test.ts scripts/registry-policy.test.ts scripts/vp/concurrency.test.ts
+      - run: bun test packages/api-cli scripts/registry-policy.test.ts scripts/vp/concurrency.test.ts
 
   build-and-test:
     name: Build and test

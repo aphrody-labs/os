@@ -16,7 +16,6 @@ import { execFileSync, spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getDevServerConfig } from "./dev-server-config.ts";
-import { pnpmCommand } from "./pnpm-command.ts";
 import { relayTermination } from "./relay-termination.ts";
 import { vpRunEnv } from "./vp/concurrency.ts";
 
@@ -37,15 +36,14 @@ try {
 }
 
 
-function runPnpm(args: string[]): void {
-  console.log(`\n> pnpm ${args.join(" ")}`);
-  const [command, argv] = pnpmCommand(args);
-  execFileSync(command, argv, { stdio: "inherit", cwd: ROOT, env });
+function runBun(args: string[]): void {
+  console.log(`\n> bun ${args.join(" ")}`);
+  execFileSync("bun", args, { stdio: "inherit", cwd: ROOT, env });
 }
 
-runPnpm(["install"]);
-runPnpm(["exec", "vp", "run", "--cache", "@gadgets/typed-storage#build"]);
-runPnpm(["exec", "vp", "run", "--cache", "@gadgets/workshop-frontend#build:assets"]);
+runBun(["install"]);
+runBun(["exec", "vp", "run", "--cache", "@gadgets/typed-storage#build"]);
+runBun(["exec", "vp", "run", "--cache", "@gadgets/workshop-frontend#build:assets"]);
 
 // ---------------------------------------------------------------------------
 // Launch the local server (serves the built frontend as static assets).
@@ -59,6 +57,6 @@ const server = spawn(
 
 // Signals reach the whole server tree, not just run-dev-server itself (relay-termination.ts).
 // Known limitation, not worth the restructuring to fix: the pre-flight steps above are
-// `execFileSync`, which blocks the event loop, so a signal arriving during `pnpm install` is not
+// `execFileSync`, which blocks the event loop, so a signal arriving during `bun install` is not
 // forwarded until that call returns.
 relayTermination(server);

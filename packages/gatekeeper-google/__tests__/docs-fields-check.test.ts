@@ -15,7 +15,7 @@ const TOKEN = "recognisable-token";
 const DOCUMENT_ID = "recognisable-document-id";
 const LIST_ID = "recognisable-list-id";
 const OTHER_LIST_ID = "recognisable-other-list-id";
-const USAGE = "usage: pnpm --filter @gadgets/google-gatekeeper check:docs-fields-mask " +
+const USAGE = "usage: bun --filter @gadgets/google-gatekeeper check:docs-fields-mask " +
   "<token-file> <document-id>...";
 
 /**

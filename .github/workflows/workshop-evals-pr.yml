@@ -55,7 +55,6 @@ concurrency:
   cancel-in-progress: ${{ github.event.action == 'closed' }}
 
 env:
-  NODE_VERSION: "24.19.0"
   EVAL_TRIALS: "10"
   # Per-task models and trials, as WORKSHOP_EVAL_TASK_OVERRIDES (packages/workshop-evals/src/config.ts).
   # Compaction runs one trial on each provider's model: enough to show it pass or fail on each path,
@@ -122,11 +121,8 @@ jobs:
           # Brings the merge commit's first parent, the baseline.
           fetch-depth: 2
 
-      - name: Set up Node.js
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          run-install: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Plan the runs
         id: plan
@@ -136,9 +132,9 @@ jobs:
         # Baseline first. A push measures its own commit, as the baseline later pull requests use.
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            node scripts/evals/workflow.ts plan "$(git rev-parse HEAD^1)" "$GITHUB_SHA"
+            bun scripts/evals/workflow.ts plan "$(git rev-parse HEAD^1)" "$GITHUB_SHA"
           else
-            node scripts/evals/workflow.ts plan "$GITHUB_SHA"
+            bun scripts/evals/workflow.ts plan "$GITHUB_SHA"
           fi
 
   # Measures one revision's tasks that no stored result covers, on one runner: each eval file's
@@ -162,20 +158,16 @@ jobs:
           ref: ${{ matrix.sha }}
           persist-credentials: false
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       # Tasks that check an `<inline-html>` view run it in Chromium (src/view-host.ts). The frontend
       # pins the same catalog `playwright` and has it on both revisions, so it does the install.
       - name: Install Chromium for view checks
-        run: pnpm --filter @gadgets/workshop-frontend exec playwright install --with-deps chromium
+        run: bun --filter @gadgets/workshop-frontend exec playwright install --with-deps chromium
 
       - name: Run ${{ join(matrix.tasks, ', ') }}
         continue-on-error: true
@@ -191,7 +183,7 @@ jobs:
         run: |
           files=()
           for task in $TASKS; do files+=("evals/$task.eval.ts"); done
-          pnpm evals "${files[@]}"
+          bun run evals "${files[@]}"
 
       # One file per task, and the list of tasks complete and infrastructure-clean enough to store.
       - name: Split the results per task
@@ -213,7 +205,7 @@ jobs:
               packages/workshop-evals/.wrangler/evals/results.json > "$file"; then
               echo "::error::No results for $task"
               rm -f "$file"
-            elif node scripts/evals/validate-results.ts "$file" "$(jq -r --arg task "$task" \
+            elif bun scripts/evals/validate-results.ts "$file" "$(jq -r --arg task "$task" \
               --arg trials "$EVAL_TRIALS" '.[$task].trials // $trials' <<< "$EVAL_TASK_OVERRIDES")"; then
               clean+=("$task")
             fi
@@ -297,15 +289,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       # Each leg's files sit under its revision, so merging gives one layout for one leg or two.
       - name: Download this run's results
@@ -323,7 +311,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOURCES: ${{ needs.plan.outputs.sources }}
-        run: node scripts/evals/workflow.ts join runs artifacts
+        run: bun scripts/evals/workflow.ts join runs artifacts
 
       - name: Upload baseline trajectories
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -351,7 +339,7 @@ jobs:
           KEYS: ${{ needs.plan.outputs.keys }}
         run: |
           printf '%s\n' "$KEYS" > "$RUNNER_TEMP/keys.json"
-          node scripts/evals/compare-results.ts "$RUNNER_TEMP/keys.json" \
+          bun scripts/evals/compare-results.ts "$RUNNER_TEMP/keys.json" \
             artifacts/baseline/results.json \
             artifacts/candidate/results.json \
             artifacts/comparison/comparison.json \
@@ -373,7 +361,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPORT_KEY: ${{ fromJSON(needs.plan.outputs.keys).report }}
           COMPLETE: ${{ steps.join.outputs.complete }}
-        run: node scripts/evals/workflow.ts post artifacts/comparison/comparison.md
+        run: bun scripts/evals/workflow.ts post artifacts/comparison/comparison.md
 
   trajectory-review:
     name: Review eval trajectories
@@ -425,23 +413,19 @@ jobs:
           name: workshop-evals-comparison
           path: artifacts/comparison
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       # Rendered by the trusted base checkout. The reviewer reads files and cuts a line off after
       # 2,000 characters, which in the raw JSON is exactly where the agent's code was.
       - name: Render trajectories for review
         run: |
-          node scripts/evals/render-trajectories.ts \
+          bun scripts/evals/render-trajectories.ts \
             artifacts/baseline/results.json artifacts/baseline/trajectories.md
-          node scripts/evals/render-trajectories.ts \
+          bun scripts/evals/render-trajectories.ts \
             artifacts/candidate/results.json artifacts/candidate/trajectories.md
 
       - name: Prepare the read-only pull request diff

@@ -11,14 +11,14 @@
 # last. Group identifiers may contain only letters, `|`, `_` and `-`; no digits or dots.
 #
 # Grouping by `dependency-type` is deliberately not used: Dependabot reports every
-# pnpm catalog entry as a production dependency (dependabot-core#14824), which would drag the
+# bun run catalog entry as a production dependency (dependabot-core#14824), which would drag the
 # whole toolchain into the production pull request. The groups match on name patterns only.
 version: 2
 
 updates:
-  # ── npm, via pnpm ─────────────────────────────────────────────────────────────────────────
+  # ── npm, via bun ─────────────────────────────────────────────────────────────────────────
   # One entry at "/": the workspace has a single root lockfile, and Dependabot discovers every
-  # packages/* manifest plus the pnpm-workspace.yaml catalog from there. Don't add
+  # packages/* manifest plus the package.json `workspaces` catalog from there. Don't add
   # `directories: ["/packages/*"]` -- the sub-packages have no lockfile of their own, and
   # entries for one ecosystem may not overlap.
   - package-ecosystem: "npm"
@@ -29,7 +29,7 @@ updates:
       timezone: "Etc/UTC" # must be its own key; a cron string may not carry a zone
     open-pull-requests-limit: 10
     versioning-strategy: "increase"
-    # Keep this above `minimumReleaseAge` in pnpm-workspace.yaml (1440 minutes). pnpm refuses to
+    # Keep this above `minimumReleaseAge` in package.json `workspaces` (1440 minutes). bun run refuses to
     # resolve a version younger than that gate, and Dependabot's update then fails outright with
     # ERR_PNPM_NO_MATCHING_VERSION rather than degrading (dependabot-core#13165).
     cooldown:
@@ -46,7 +46,7 @@ updates:
       # capnweb-validate is pinned in lockstep with capnweb, so neither moves without the other.
       - dependency-name: "capnweb"
       - dependency-name: "capnweb-validate"
-      # Pinned in pnpm `overrides` for release-age maturity, since minimumReleaseAge does not
+      # Pinned in package.json `overrides` for release-age maturity, since minimumReleaseAge does not
       # gate them. Dependabot would bump the manifests and leave the override behind, so the
       # pin has to be lifted by hand. `@types/node` is declared directly by four packages;
       # `@lezer/markdown` is a deep transitive of `@codemirror/lang-markdown`, so its entry only

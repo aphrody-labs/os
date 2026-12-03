@@ -5,7 +5,7 @@
 // keys, so installing a gatekeeper only requires re-deploying this worker with one more service
 // binding — no code or config changes here.
 //
-// The same worker doubles as the dev router (`pnpm dev-server` at the repo root): dev has no
+// The same worker doubles as the dev router (`bun run dev-server` at the repo root): dev has no
 // `ASSETS` binding, so frontend requests fall through to the backend instead.
 
 // gatekeeper-email's entrypoint: a WorkerEntrypoint whose optional email() handler is present.
@@ -105,7 +105,7 @@ export default {
     // In `run-local` mode the backend has a static `assets` binding configured (with
     // `run_worker_first` for the API routes), so it serves the pre-built single-page app for these
     // frontend requests. In normal dev mode the backend has no assets and frontend requests aren't
-    // expected here -- run the Vite dev server with `pnpm dev-client` and open localhost:3000
+    // expected here -- run the Vite dev server with `bun run dev-client` and open localhost:3000
     // directly instead. (We don't try to forward to localhost:3000 becaues it doesn't work well:
     // Vite's HMR socket gets disconnected every time wrangler restarts workerd.)
     return forwardToBackend(req, env);

@@ -152,8 +152,8 @@ test("cloudflared's timeout reaching a listening origin is not told to start it:
     `could not reach https://localhost:8787 (${timeout}): something is listening at localhost:8787 but did not answer as an ` +
     "instance does. It may be slow or hung, or another server: check it, or name another with --url <origin>.");
   // Nothing listening, by the probe or by what cloudflared says (unprobed), is still to start the instance.
-  assert.match(await reasonFor(timeout, { kind: "closed" }), /\. Start the instance \(`pnpm dev-server` serves/);
-  assert.match(await reasonFor("dial tcp [::1]:8787: connect: connection refused", undefined), /\. Start the instance \(`pnpm dev-server` serves/);
+  assert.match(await reasonFor(timeout, { kind: "closed" }), /\. Start the instance \(`bun run dev-server` serves/);
+  assert.match(await reasonFor("dial tcp [::1]:8787: connect: connection refused", undefined), /\. Start the instance \(`bun run dev-server` serves/);
 
   // A TLS failure from a server that answered is no missing login (exit 1, not 2): a plain-HTTP server, whatever its
   // status, a certificate cloudflared refuses (unprobed), or another failed handshake.
@@ -364,7 +364,7 @@ test("an instance that cannot be reached is named with the cause, and the next s
   // localhost has two addresses, so its refusal is an AggregateError with no message of its own.
   assert.equal(await unreachable("http://localhost:8799", new AggregateError([refused], "")),
     "could not reach ws://localhost:8799/api (connect ECONNREFUSED ::1:8799): nothing is listening there. " +
-    "Start the instance (`pnpm dev-server` serves http://localhost:8787), or name another with --url <origin>.");
+    "Start the instance (`bun run dev-server` serves http://localhost:8787), or name another with --url <origin>.");
   assert.equal(await unreachable("https://os.example.com", notFound),
     "could not reach wss://os.example.com/api (getaddrinfo ENOTFOUND os.example.com). " +
     "Check that the instance is up and its origin right, or name another with --url <origin>.");
@@ -436,7 +436,7 @@ test("an instance that is up but does not answer is not told to be started: the 
   // Nothing accepting a connection is nothing there: then starting the instance is the next step.
   assert.equal(await explanation("http://localhost:8787", timedOut, probing({ kind: "closed" })),
     "could not reach ws://localhost:8787/api (no answer in 10 s): nothing answered at localhost:8787. " +
-    "Start the instance (`pnpm dev-server` serves http://localhost:8787), or name another with --url <origin>.");
+    "Start the instance (`bun run dev-server` serves http://localhost:8787), or name another with --url <origin>.");
 });
 
 test("a port that answers TLS with something else is said to speak no TLS, its cause on one line", async () => {

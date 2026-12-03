@@ -2,7 +2,7 @@
 // `__fixtures__/schema.json`) and against this repository's own `workshop-shared/src/api.ts`.
 //
 // After changing the fixture or the extractor on purpose, rewrite the expected schema with
-// `API_SCHEMA_UPDATE_FIXTURES=1 pnpm --filter @gadgets/api-schema test:run`, and read the diff.
+// `API_SCHEMA_UPDATE_FIXTURES=1 bun --filter @gadgets/api-schema test:run`, and read the diff.
 
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -217,6 +217,6 @@ must enable the scope before this version is deployed**, or new connections fail
 
 ## Development
 
-- `pnpm exec vp run -F @gadgets/confluence-gatekeeper build` — build the configurator UI (`build:configurator`, which this task depends on) and type-check (`tsc`). A Vite+ task rather than a script, so `pnpm --filter` cannot see it.
-- `pnpm --filter @gadgets/confluence-gatekeeper test:run` — build the configurator frame, then run the unit tests (URL/CQL parsing, Markdown conversion, v2 converters, icon redirect and byte-limit enforcement, action simulation, the configurator against a fake Confluence, observer subresource reporting and access checks against a fake Atlassian) and the frame's journeys in Chromium (`__tests__/configurator-frame.test.ts`, through `__tests__/frame-host.ts`).
-- The Worker is run via the root `pnpm dev-server`, not directly.
+- `bunx vp run -F @gadgets/confluence-gatekeeper build` — build the configurator UI (`build:configurator`, which this task depends on) and type-check (`tsc`). A Vite+ task rather than a script, so `bun --filter` cannot see it.
+- `bun --filter @gadgets/confluence-gatekeeper test:run` — build the configurator frame, then run the unit tests (URL/CQL parsing, Markdown conversion, v2 converters, icon redirect and byte-limit enforcement, action simulation, the configurator against a fake Confluence, observer subresource reporting and access checks against a fake Atlassian) and the frame's journeys in Chromium (`__tests__/configurator-frame.test.ts`, through `__tests__/frame-host.ts`).
+- The Worker is run via the root `bun run dev-server`, not directly.

@@ -3475,7 +3475,7 @@ Each step leaves the tree building; tests land with the module they cover. Nothi
    checked-in `worker-configuration.d.ts` to drift — and no `capnweb`, `capnweb-validate`, or
    `@types/node`, since Layer 1 has no capnweb runtime path; those arrive when the Layer-2
    fixture needs them. `vite.config.ts` uses `withVitestTask` for the two Vitest commands and adds
-   the Vite+ `build`/`clean` tasks above. Run `pnpm install`.
+   the Vite+ `build`/`clean` tasks above. Run `bun install`.
 2. **`connect-nonce`, `connect-handshake`, `connect-pages`, `endpoint` (§4.1–4.3, §4.14).** workerd
    tests: nonce round-trip and TTL expiry; stage transitions; exactly one concurrent
    `advanceToOAuth` succeeds per attempt; a wrong initiation nonce does not consume the attempt;
@@ -3785,7 +3785,7 @@ Each step leaves the tree building; tests land with the module they cover. Nothi
 
 All commands from the repo root.
 
-1. `pnpm install`, then `pnpm --filter @gadgets/gatekeeper-kit test:run`. Both suites green. The
+1. `bun install`, then `bun --filter @gadgets/gatekeeper-kit test:run`. Both suites green. The
    checks that define success: the fixture OAuth round trip delivers a usable `GatekeeperUser` stub;
    concurrent `beginAuth` advances exactly once; `completeAuth` after a concurrent `revoke` leaves
    the account empty; a mocked-500 refresh leaves stored credentials intact while a mocked-400
@@ -3793,17 +3793,17 @@ All commands from the repo root.
    data is withheld until `authorizeObservation` resolves; a staged action is absent after
    `submitAction`-failure rollback — `journal.get(id)` is `undefined` and `listPending()` is empty;
    tracked-set exclusion lists exactly the denied observer.
-2. `pnpm --filter @gadgets/mcp-shared test:run` plus type-checking the two MCP connectors — the
+2. `bun --filter @gadgets/mcp-shared test:run` plus type-checking the two MCP connectors — the
    step-12 regression gate.
-3. `pnpm --filter <supabase package name> test:run` (the `name` field in
+3. `bun --filter <supabase package name> test:run` (the `name` field in
    `packages/gatekeeper-supabase/package.json`) — legacy-storage upgrades and the workerd connect
    flow.
-4. `pnpm build` and `pnpm lint`.
+4. `bun run build` and `bun run lint`.
 5. `git diff --stat main...HEAD -- packages/gatekeeper-supabase/wrangler.jsonc` is empty (bare
    `git diff` compares the worktree, so it goes empty once the change is committed), and
    `node --test scripts/release/manifest-lib.test.ts` leaves the golden manifest unchanged (the
    kit is non-deployable and the supabase worker config is untouched).
-6. Dev smoke, no provider credentials needed: `pnpm dev-server`, then
+6. Dev smoke, no provider credentials needed: `bun run dev-server`, then
    - `curl -sS -i "http://localhost:8787/gatekeeper/supabase/oauth?error=denied"` → HTTP 400 with
      "authorization failed" in the body;
    - `curl -sS http://localhost:8787/gatekeeper/supabase/$(printf 'a%.0s' {1..64})/$(printf 'b%.0s' {1..64})`
@@ -3821,7 +3821,7 @@ All commands from the repo root.
   `@gadgets/mcp-shared/*` during `capnweb-validate build`. If kit imports resolve differently,
   add the same `paths` mappings `gatekeeper-mcp/tsconfig.json` uses.
 - **`ctx.exports` typing**: if supabase's checked-in `worker-configuration.d.ts` lacks entries
-  for the kit-based classes after the port, regenerate it with `pnpm exec wrangler types` in that
+  for the kit-based classes after the port, regenerate it with `bunx wrangler types` in that
   package and commit the diff.
 - **In-flight connects during a deploy** of the ported supabase: the stored nonce shape is a
   superset of the old one, so live initiation links keep working; a flow whose state was minted

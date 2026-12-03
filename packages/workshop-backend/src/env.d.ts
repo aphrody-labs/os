@@ -15,7 +15,7 @@ declare global {
       // string (a secret's form). See effectiveAdminConfig() in admin-config.ts.
       ADMIN_CONFIG_SEED?: object | string;
 
-      // Where this Workshop runs: "development" under `pnpm dev-server` (scripts/run-dev-server.ts),
+      // Where this Workshop runs: "development" under `bun run dev-server` (scripts/run-dev-server.ts),
       // "test" in the integration harness. A deployment never sets it, and must not: an absent or
       // any other value is a deployment. A local instance lifts the limit on what `cf-os api` may do
       // (see the /api route in server.ts).

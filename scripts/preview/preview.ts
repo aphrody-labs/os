@@ -145,7 +145,7 @@ const API_CONCURRENCY = 8;
 // https://github.com/cloudflare/workers-sdk/pull/14416 instead, installed into a tmpdir. It pulls
 // matching workers-sdk workspace packages from pkg.pr.new, hence the exotic-subdeps opt-out.
 //
-// Drop all of this — and set PREVIEW_WRANGLER=pnpm-exec-wrangler in the meantime to check — once
+// Drop all of this — and set PREVIEW_WRANGLER=node_modules/.bin/wrangler in the meantime to check — once
 // both features ship: `preview_id` appearing in a released `config-schema.json` under
 // `PreviewsConfig.properties.services.items.properties` is the signal.
 const WRANGLER_PACKAGE = "https://pkg.pr.new/wrangler@14416";
@@ -230,8 +230,8 @@ function describe(error: unknown): string {
 // `build` task already declares `cache: { env: ['VITE_*'] }`.
 async function buildWorkspace(): Promise<void> {
   const env = { ...process.env, VITE_CF_ACCESS_MODE: "true" };
-  await runAsync("pnpm", ["run", "build"], { cwd: ROOT, env });
-  await runAsync("pnpm", ["exec", "vp", "run", "-F", "@gadgets/workshop-frontend-experimental", "build:workshop-assets"],
+  await runAsync("bun", ["run", "build"], { cwd: ROOT, env });
+  await runAsync("bunx", ["vp", "run", "-F", "@gadgets/workshop-frontend-experimental", "build:workshop-assets"],
       { cwd: ROOT, env });
 }
 
@@ -246,9 +246,8 @@ function preparePreviewWrangler(): PreviewWrangler {
     writeFileSync(join(installDir, "package.json"), JSON.stringify({
       private: true,
       dependencies: { wrangler: WRANGLER_PACKAGE },
+      trustedDependencies: ["esbuild", "sharp", "workerd"],
     }));
-    writeFileSync(join(installDir, "pnpm-workspace.yaml"),
-        "allowBuilds:\n  esbuild: true\n  sharp: true\n  workerd: true\n");
   } catch (error) {
     rmSync(installDir, { recursive: true, force: true });
     throw error;
@@ -256,8 +255,7 @@ function preparePreviewWrangler(): PreviewWrangler {
 
   return {
     command: join(installDir, "node_modules", ".bin", "wrangler"),
-    ready: runAsync("pnpm",
-        ["--config.blockExoticSubdeps=false", "--dir", installDir, "install"]),
+    ready: runAsync("bun", ["install", "--cwd", installDir]),
     cleanup: () => rmSync(installDir, { recursive: true, force: true }),
   };
 }

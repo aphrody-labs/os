@@ -37,7 +37,7 @@ Decided with Kenton on 2026-11-14.
 - **Restricted-data mode is unaffected.** Focus text gets no special handling there.
 - **`newChat()` and `sendChatMessage()` take an options struct**, refactored in its own commit
   before the feature. Backwards compatibility of these two signatures is not a concern, and the
-  experimental `pnpm cf-os api` commands derived from them may change shape.
+  experimental `bun run cf-os api` commands derived from them may change shape.
 - **The bundled blueprints are not touched.**
 - **One PR, several commits**, grouped so the kernel lines read apart from the frontend.
 

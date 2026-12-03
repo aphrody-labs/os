@@ -92,7 +92,7 @@ function rendered(comparison: EvalComparison): string {
   return renderEvalComparison(comparison).replaceAll("\u00a0", " ");
 }
 
-/** A report as `pnpm evals` writes it: one file per task, named after the task. */
+/** A report as `bun run evals` writes it: one file per task, named after the task. */
 function report(
     assertions: ReturnType<typeof trial>[],
     ...emptyFiles: { name: string; message: string }[]): string {

@@ -24,7 +24,6 @@ import { resolveBinEntry } from "./bin-entry.ts";
 import { getDevServerConfig } from "./dev-server-config.ts";
 import { generateWorkerConfigs } from "./generate-worker-configs.ts";
 import { killProcessTree } from "./kill-process-tree.ts";
-import { pnpmCommand } from "./pnpm-command.ts";
 import type { ServiceBinding, WranglerBuild } from "./release/manifest-lib.ts";
 import { vpRunEnv } from "./vp/concurrency.ts";
 
@@ -117,7 +116,7 @@ function findGatekeepers(parentDir: string): Gatekeeper[] {
 }
 
 // The committed wrangler.jsonc files are generated from cloudflare.config.ts; regenerate them so a
-// TypeScript edit reaches `pnpm dev-server` without a separate step.
+// TypeScript edit reaches `bun run dev-server` without a separate step.
 await generateWorkerConfigs({ check: false });
 
 const gatekeepers = findGatekeepers(PACKAGES_DIR);
@@ -183,7 +182,7 @@ function stopDevWatchers(): void {
 
 process.on("exit", stopDevWatchers);
 
-// Reaches each app watcher's `pnpm exec vite build --watch` grandchild, which a bare kill() on the
+// Reaches each app watcher's `bunx vite build --watch` grandchild, which a bare kill() on the
 // `node build-app.ts --watch` wrapper leaves holding CPU and file watches after we are gone. Must
 // not call stopDevWatchers() first: killing a wrapper reparents its children away from it, and the
 // tree walk can no longer find them.
@@ -286,7 +285,7 @@ process.on("SIGTERM", () => onShutdownSignal("SIGTERM", 143));
 const preflightBuilds = new Set<ChildProcess>();
 let stoppingPreflightBuilds = false;
 
-// Two of the three builds are `pnpm exec vp run ...`, so this has to reach each one's `vp`/`vite`
+// Two of the three builds are `bunx vp run ...`, so this has to reach each one's `vp`/`vite`
 // descendants -- a bare kill() would signal only the wrapper and leave them writing. Awaited by
 // callers: process.exit() would cut the tree walk short.
 async function stopPreflightBuilds(): Promise<void> {
@@ -339,9 +338,9 @@ function runBuild(
 const VP_PREFLIGHT_BUILDS = [
   {
     label: "configurator UIs",
-    args: ["exec", "vp", "run", "-r", "--cache", "build:configurator", "--dev"],
+    args: ["vp", "run", "-r", "--cache", "build:configurator", "--dev"],
   },
-  { label: "gatekeeper app UIs", args: ["exec", "vp", "run", "-r", "--cache", "build:app:dev"] },
+  { label: "gatekeeper app UIs", args: ["vp", "run", "-r", "--cache", "build:app:dev"] },
 ];
 const vpEnv = vpRunEnv({ concurrentRuns: VP_PREFLIGHT_BUILDS.length });
 try {
@@ -353,7 +352,7 @@ try {
       WORKSHOP_BACKEND_DIR,
     ),
     ...VP_PREFLIGHT_BUILDS.map(({ label, args }) =>
-        runBuild(label, ...pnpmCommand(args), ROOT, vpEnv)),
+        runBuild(label, "bunx", args, ROOT, vpEnv)),
   ]);
 } catch (err) {
   // The SIGTERM handler killing the builds also lands here, as the rejection of whichever build
@@ -409,7 +408,7 @@ function bindingName(gk: Gatekeeper): string {
 // Speed up wrangler's per-worker `build.command`.
 //
 // Wrangler runs it twice per worker at startup (cloudflare/workers-sdk#7934) and again on every
-// watch_dir event, and reaching the binary through `pnpm exec` costs ~0.33s of process startup each
+// watch_dir event, and reaching the binary through `bunx` costs ~0.33s of process startup each
 // time -- for most of these workers longer than the build itself, and all of it on the startup
 // critical path.
 //
@@ -422,16 +421,16 @@ function bindingName(gk: Gatekeeper): string {
 // Whether wrapping `path` in plain double quotes is safe in the shell that runs the rewritten
 // command: inside them POSIX shells still expand `$` and backticks and collapse `\\`, cmd still
 // expands `%`, and an embedded quote or a trailing backslash would break the quoting itself.
-// Unsafe paths keep the committed `pnpm exec` form -- slower, but correct for any path.
+// Unsafe paths keep the committed `bunx` form -- slower, but correct for any path.
 function shellSafe(path: string): boolean {
   return !/[$`%"]|\\\\|\\$/.test(path);
 }
 
-// `pnpm run <script>` is expanded to the script body (so any `pnpm exec` inside it is rewritten
-// too), then each `pnpm exec <bin>` becomes a direct `node <entry>`. Wrangler runs the result
+// `bun run <script>` is expanded to the script body (so any `bunx` inside it is rewritten
+// too), then each `bunx <bin>` becomes a direct `node <entry>`. Wrangler runs the result
 // through a shell, so a body chained with `&&` stays valid.
 function withoutPnpmIndirection(pkgDir: string, command: string, depth = 0): string {
-  const runScript = /^(?:pnpm|bun) run ([\w:.@-]+)$/.exec(command.trim())?.[1];
+  const runScript = /^bun run ([\w:.@-]+)$/.exec(command.trim())?.[1];
   if (runScript && depth < 2) {
     try {
       const { scripts } = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
@@ -441,7 +440,7 @@ function withoutPnpmIndirection(pkgDir: string, command: string, depth = 0): str
       // Fall through and return the command untouched.
     }
   }
-  return command.replaceAll(/\b(?:pnpm exec|bunx) ([\w@/.-]+)/g, (original, bin) => {
+  return command.replaceAll(/\bbunx ([\w@/.-]+)/g, (original, bin) => {
     const entry = resolveBinEntry(pkgDir, bin);
     return entry && shellSafe(process.execPath) && shellSafe(entry)
         ? `"${process.execPath}" "${entry}"` : original;
@@ -604,7 +603,7 @@ for (const gk of gatekeepers) {
 
   // Pass through the optional OAuth sign-in / AI Gateway billing env vars from the shell
   // environment, so you can run e.g.
-  //   ENABLE_CLOUDFLARE_LIMITS=true DAILY_LLM_CALL_LIMIT=1 pnpm dev-server
+  //   ENABLE_CLOUDFLARE_LIMITS=true DAILY_LLM_CALL_LIMIT=1 bun run dev-server
   // without editing any config files.
   const OPTIONAL_FEATURE_VARS = [
     "DISABLE_PASSWORD_AUTH", "AUTH_GATEKEEPERS", "ENABLE_CLOUDFLARE_LIMITS", "PUBLIC_BASE_URL",
@@ -617,8 +616,8 @@ for (const gk of gatekeepers) {
     "CF_AI_GATEWAY", "CF_AI_GATEWAY_PROVIDERS", "CF_AI_GATEWAY_ACCOUNT_ID",
     "CF_AI_GATEWAY_API_TOKEN", "CF_AI_GATEWAY_USE_BINDING",
     // The bounds on admin access to workspaces (see docs/admin-access.md), e.g.
-    // `ADMIN_WORKSPACE_ACCESS_MAX=off pnpm dev-server` turns the dev admin's inspection off, and
-    // `ADMIN_WORKSPACE_WRITES=on pnpm dev-server` lets the dev admin write to workspaces.
+    // `ADMIN_WORKSPACE_ACCESS_MAX=off bun run dev-server` turns the dev admin's inspection off, and
+    // `ADMIN_WORKSPACE_WRITES=on bun run dev-server` lets the dev admin write to workspaces.
     "ADMIN_WORKSPACE_ACCESS_MAX", "ADMIN_AUDIT_RETENTION_MIN_DAYS", "ADMIN_WORKSPACE_WRITES",
   ];
   // OAuth app credentials (GOOGLE_/GITHUB_/CLOUDFLARE_OAUTH_*) are NOT passed to the backend anymore;
@@ -694,12 +693,12 @@ if (wranglerPort) {
 }
 console.log(`\nStarting: wrangler dev ${args.join(" ")}\n`);
 
-// Reached directly for the same reason the generated custom builds are; falls back to `pnpm exec` if
+// Reached directly for the same reason the generated custom builds are; falls back to `bunx` if
 // it cannot be resolved.
 const wranglerEntry = resolveBinEntry(ROOT, "wrangler");
 const [wranglerCommand, wranglerArgv]: [string, string[]] = wranglerEntry
   ? [process.execPath, [wranglerEntry, "dev", ...args]]
-  : pnpmCommand(["exec", "wrangler", "dev", ...args]);
+  : ["bunx", ["wrangler", "dev", ...args]];
 
 // `spawn`, not `execFileSync`, so the deferred watchers can start once the server is up. It stays in
 // this process group with the terminal attached, so Ctrl-C reaches it as before.

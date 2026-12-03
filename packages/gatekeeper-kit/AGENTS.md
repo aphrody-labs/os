@@ -33,11 +33,11 @@ gatekeeper deployment.
 Use Node tests for pure logic. Use the workerd project for persisted RPC stubs, `RpcTarget`,
 Durable Object behavior, and `crypto.subtle.timingSafeEqual`. One Node test,
 `connect-form-browser.test.ts`, drives Chromium through Playwright and fails without it: install
-it once with `pnpm --filter @gadgets/workshop-frontend exec playwright install chromium`.
+it once with `bun --filter @gadgets/workshop-frontend exec playwright install chromium`.
 
 From the repository root:
 
 ```sh
-pnpm --filter @gadgets/gatekeeper-kit test:run
+bun --filter @gadgets/gatekeeper-kit test:run
 vp run -F @gadgets/gatekeeper-kit build
 ```

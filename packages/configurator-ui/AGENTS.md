@@ -11,5 +11,5 @@ and the build that bundles both into each configurator's frame (`build/`).
 - Kumo and Base UI support only React, so the browser suite (`vitest.browser.config.ts`, Chromium) is
   what catches an upgrade that stops working on Preact; `build/frame.test.ts` drives a generated
   frame over the real Cap'n Web host protocol.
-- `pnpm dev-server` rebuilds a gatekeeper's frames when its `src/configurator/` or the runtime's
+- `bun run dev-server` rebuilds a gatekeeper's frames when its `src/configurator/` or the runtime's
   `src/runtime/` changes; restart it after editing `build/`, which the watcher has already loaded.

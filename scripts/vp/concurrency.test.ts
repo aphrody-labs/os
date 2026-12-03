@@ -345,7 +345,7 @@ describe("concurrencyEnv", () => {
   });
 
   // Precedence: the environment is the more specific, more immediate statement of intent, so
-  // `VP_RUN_CONCURRENCY_LIMIT=2 pnpm test` still works on a machine whose `.env` says otherwise.
+  // `VP_RUN_CONCURRENCY_LIMIT=2 bun run test` still works on a machine whose `.env` says otherwise.
   it("lets a real environment value beat .env, silently", () => {
     const { env, note } = concurrencyEnv({ [VP_RUN_CONCURRENCY_LIMIT]: "3" }, machine, "8");
     assert.equal(env[VP_RUN_CONCURRENCY_LIMIT], "3");
@@ -391,7 +391,7 @@ describe("overridesConcurrency", () => {
     [["--concurrency-limit", "2"], true],
     [["--concurrency-limit=2"], true],
     [["--parallel"], true],
-    // Among other arguments, and after the task specifier -- where pnpm appends a forwarded flag.
+    // Among other arguments, and after the task specifier -- where bun run appends a forwarded flag.
     [["--filter=!cloudflare-os", "--cache", "build", "--concurrency-limit", "2"], true],
     [["--parallel", "--filter=@gadgets/typed-storage", "build"], true],
     [["--concurrency-limit"], true],       // value omitted; vp reports that itself

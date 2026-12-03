@@ -6,7 +6,7 @@
 //
 // Spawns `node_modules/vite-plus/bin/vp` under the current `node` directly: `vite-plus` is a root
 // devDependency, so it is always there, and this is shell-free (Windows-safe) and skips the ~0.33s of
-// `pnpm exec` startup the repo avoids elsewhere (bin-entry.ts). `resolveBinEntry` can't be used for
+// `bunx` startup the repo avoids elsewhere (bin-entry.ts). `resolveBinEntry` can't be used for
 // it because it keys the `bin` map on the package name, and `vite-plus`'s has no `vite-plus` entry.
 //
 // Arguments are forwarded verbatim -- they are inspected only for flags, never to alter what

@@ -9,7 +9,7 @@ a bundled blueprint can be taken out of the formats menu, and an unbundled one p
 
 Nothing here is deployed on its own. The Workshop backend's `scripts/build-bundled-blueprints.ts`
 imports `src/` to generate the gitignored `src/generated/bundled-blueprints.ts` it compiles the
-blueprints into, and `pnpm import:bundled-blueprint` (the same package) writes into `blueprints/`.
+blueprints into, and `bun run import:bundled-blueprint` (the same package) writes into `blueprints/`.
 
 ## Layout
 
@@ -104,12 +104,12 @@ TypeScript compiler, so a comment or a string can neither masquerade as one nor 
 ### Type checks and tests
 
 ```
-pnpm exec vp run -F @gadgets/bundled-blueprints build   # the five type-check programs
-pnpm --filter @gadgets/bundled-blueprints test:run      # the blueprints', libraries' and build's tests
-pnpm --filter @gadgets/bundled-blueprints test:watch
+bunx vp run -F @gadgets/bundled-blueprints build   # the five type-check programs
+bun --filter @gadgets/bundled-blueprints test:run      # the blueprints', libraries' and build's tests
+bun --filter @gadgets/bundled-blueprints test:watch
 ```
 
-`pnpm build` type-checks all of it, through one config per set of globals -- the sets must not see
+`bun run build` type-checks all of it, through one config per set of globals -- the sets must not see
 each other, since a Durable Object has no `document`, iframe code cannot import
 `cloudflare:workers`, and neither has Node's `fs`:
 
@@ -146,7 +146,7 @@ subpath -- and stay inside these limits, which the build does not enforce:
   rewritten with it.
 
 Unit tests of a blueprint's `lib/` modules, or of its server, live in the blueprint's `__tests__/`
-and run under `pnpm test` (jsdom by default; a pure module's or a server's test declares
+and run under `bun run test` (jsdom by default; a pure module's or a server's test declares
 `// @vitest-environment node`). They import the module under test by on-disk name, e.g.
 `../files/lib/protocol.ts`, and load a fixture with `readFileSync`. A test of the server side is
 named `server.test.ts` or `<topic>.server.test.ts`, which is what puts it under the Workers types
@@ -174,7 +174,7 @@ the install fingerprint and do not need a `revision` bump.
 Build the blueprint in a Workshop, export it, then import the export, from `packages/workshop-backend`:
 
 ```
-pnpm import:bundled-blueprint ~/Downloads/Gadgets-Doc-v4.gadget format.document
+bun run import:bundled-blueprint ~/Downloads/Gadgets-Doc-v4.gadget format.document
 ```
 
 The importer replaces `files/` and leaves anything beside `blueprint.json` and `files/` alone,
@@ -196,7 +196,7 @@ and use the Workshop only to try the result.
 ## Adding a format
 
 ```
-pnpm import:bundled-blueprint ~/Downloads/Brief.gadget --new acme-brief
+bun run import:bundled-blueprint ~/Downloads/Brief.gadget --new acme-brief
 ```
 
 This extracts the files and writes a valid scaffolded `blueprint.json`. Before deploying, replace
@@ -211,7 +211,7 @@ resolved against `packages/workshop-backend`, where the build runs (the variable
 set instead):
 
 ```
-BUNDLED_BLUEPRINTS_DIR=../../acme-formats pnpm exec vp run build
+BUNDLED_BLUEPRINTS_DIR=../../acme-formats bunx vp run build
 ```
 
 The named directory replaces this set rather than extending it. It can be empty to ship no bundled

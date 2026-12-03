@@ -114,12 +114,12 @@ outside AI Gateway.
   for models do not cover searches, and there is no per-user limit. On a public server, set the
   mode to Disabled unless you accept that: under the default, Optional, every new user who leaves
   it on in onboarding gets it.
-- **Local dev.** Start with `pnpm dev-server -- --use-workers-ai-binding`, which needs a Cloudflare
+- **Local dev.** Start with `bun run dev-server -- --use-workers-ai-binding`, which needs a Cloudflare
   login. Without the flag the Worker has no `AI` binding and every search fails.
 
 ## Testing
 
-`pnpm --filter @gadgets/gatekeeper-websearch test:run` runs search and observer-access tests in
+`bun --filter @gadgets/gatekeeper-websearch test:run` runs search and observer-access tests in
 workerd with RPC validation enabled. No live provider calls or Cloudflare login are needed.
 
 ## Known limits

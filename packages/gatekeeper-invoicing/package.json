@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "echo \"run 'pnpm dev-server' in the root directory instead\" >&2 && exit 1",
+    "dev": "echo \"run 'bun run dev-server' in the root directory instead\" >&2 && exit 1",
     "deploy": "wrangler deploy",
     "build": "tsc",
     "test:run": "vitest run"

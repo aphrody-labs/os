@@ -14,7 +14,6 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileS
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { pnpmCommand } from "@gadgets/scripts/pnpm-command";
 
 /**
  * main as it was before the hook delivery queue moved into gatekeeper-kit. Move it forward when the
@@ -34,11 +33,6 @@ function run(command: string, args: string[], cwd: string): void {
   execFileSync(command, args, { cwd, stdio: "inherit" });
 }
 
-function pnpm(args: string[], cwd: string): void {
-  const [command, argv] = pnpmCommand(args);
-  run(command, argv, cwd);
-}
-
 export function buildUpgradeBase(): void {
   const marker = join(UPGRADE_BASE_DIR, "built-by");
   const builtBy = createHash("sha256").update(readFileSync(SCRIPT)).digest("hex");
@@ -52,11 +46,11 @@ export function buildUpgradeBase(): void {
   const tree = mkdtempSync(join(tmpdir(), "gadgets-upgrade-base-"));
   run("git", ["worktree", "add", "--detach", tree, UPGRADE_BASE], WORKSPACE_DIR);
   try {
-    pnpm(["install", "--frozen-lockfile", "--prefer-offline", "--filter", "@gadgets/google-gatekeeper..."], tree);
+    run("bun", ["install", "--frozen-lockfile", "--prefer-offline", "--filter", "@gadgets/google-gatekeeper"], tree);
     const gatekeeper = join(tree, "packages/gatekeeper-google");
-    pnpm(["exec", "gadgets-build-configurator", "."], gatekeeper);
+    run("bunx", ["gadgets-build-configurator", "."], gatekeeper);
     rmSync(UPGRADE_BASE_DIR, { recursive: true, force: true });
-    pnpm(["exec", "wrangler", "deploy", "--dry-run", "--outdir", join(UPGRADE_BASE_DIR, "bundle")], gatekeeper);
+    run("bunx", ["wrangler", "deploy", "--dry-run", "--outdir", join(UPGRADE_BASE_DIR, "bundle")], gatekeeper);
     copyFileSync(join(gatekeeper, "wrangler.jsonc"), join(UPGRADE_BASE_DIR, "wrangler.jsonc"));
     writeFileSync(marker, builtBy);
   } finally {

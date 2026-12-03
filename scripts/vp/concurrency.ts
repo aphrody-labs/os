@@ -5,8 +5,8 @@
 // `crates/vt_plan/src/execution_graph.rs`) unless `--concurrency-limit N` or
 // `VP_RUN_CONCURRENCY_LIMIT=N` says otherwise; it has no CPU or memory awareness of its own, and
 // `defineConfig`'s `run` block has no setting for it, so a `vite.config.ts` cannot change it either.
-// Almost nobody knows the env var exists, so on a 10-core / 32 GiB laptop `pnpm build` and
-// `pnpm test` leave most of the machine idle. The flag and the env var are the only levers, which is
+// Almost nobody knows the env var exists, so on a 10-core / 32 GiB laptop `bun run build` and
+// `bun run test` leave most of the machine idle. The flag and the env var are the only levers, which is
 // why this is a wrapper around the repo's own invocations (root scripts via `run.ts`; the dev
 // server, run-local and the release build set `env` on their spawns) rather than configuration. A
 // bare `vp run -F <pkg> …` typed by hand still gets Vite+'s default. The dev server spawns two
@@ -443,7 +443,7 @@ export function withVitestWorkerBudget(
   { cpus = availableParallelism(), vpArgs = [] }: VitestWorkerBudgetOptions = {},
 ): NodeJS.ProcessEnv {
   const tasksPerRun = flagConcurrencyLimit(vpArgs) ?? Number(env[VP_RUN_CONCURRENCY_LIMIT]);
-  // vp appends whatever follows the task name to each task's command, so `pnpm test --maxWorkers=4`
+  // vp appends whatever follows the task name to each task's command, so `bun run test --maxWorkers=4`
   // reaches every `vitest run` as a flag the variable would override.
   if (env[VITEST_MAX_WORKERS] !== undefined || pinsVitestWorkerCount(vpArgs.join(" ")) ||
       !isTaskLimit(tasksPerRun)) {

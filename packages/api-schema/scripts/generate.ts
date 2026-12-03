@@ -3,7 +3,7 @@
 // Generates `packages/api-schema/generated/` from the Workshop API,
 // `packages/workshop-shared/src/api.ts`: its capnweb-schema, and the declarations and tool catalog
 // an agent holding an `AuthenticatedApi` stub is given. From the same schema and declarations it
-// also renders `pnpm cf-os api`'s command table and its copy of the agent declarations, in
+// also renders `bun run cf-os api`'s command table and its copy of the agent declarations, in
 // `packages/api-cli/generated/` (rendered by `packages/api-cli/generator/emit.ts`). The extractor and
 // emitters know nothing of this repository; this script is the one place that names the API's file,
 // its entry interface, its constants and the agent's root, and the only part that writes to disk.
@@ -24,12 +24,12 @@
 // With --if-stale it generates only when something it would write has changed. Each generation
 // records, in `generated/.inputs.json`, a SHA-256 of every file it read (the tsconfigs, with what they
 // extend, and the sources the extractions read outside `node_modules`, gatekeepers' `src/app-api.ts`
-// among them, this script's own modules, and `pnpm-lock.yaml` for everything installed) and of every
+// among them, this script's own modules, and `bun.lock` for everything installed) and of every
 // file it wrote. --if-stale generates when one of them differs or is gone, or a gatekeeper has a new
 // `src/app-api.ts`; reading the hashes loads no TypeScript, so a current checkout pays only for that.
 //
 // stdout is one JSON object for scripts, `{"files": [...]}`: the repo-relative paths written or
-// removed. With --if-stale stdout stays empty, so `pnpm cf-os`'s is the CLI's alone. Everything
+// removed. With --if-stale stdout stays empty, so `bun run cf-os`'s is the CLI's alone. Everything
 // else goes to stderr.
 //
 // Usage: node packages/api-schema/scripts/generate.ts [--if-stale]
@@ -71,7 +71,7 @@ export const AGENT_OMIT = ["authenticate", "authenticateFromCfAccess", "createAc
 const DTS_HEADER =
   "Generated from packages/workshop-shared/src/api.ts by packages/api-schema/scripts/generate.ts -- do not edit.\n" +
   `The Workshop API as an agent holding an ${AGENT_ROOT} stub sees it, without the credential methods.\n` +
-  "Change api.ts and run `pnpm api-schema:generate`.";
+  "Change api.ts and run `bun run api-schema:generate`.";
 
 /** Where the gatekeeper app UIs' files go, from the repository root. */
 export const GATEKEEPER_APPS_DIR = "packages/api-schema/generated/gatekeeper-apps";
@@ -140,7 +140,7 @@ export function renderApiSchema(schema: Schema, apps: GatekeeperApp[] = []): Gen
     header: `Generated from ${app.file} (${app.schema.entry}, exported as ${APP_API_EXPORT}) by\n` +
       "packages/api-schema/scripts/generate.ts -- do not edit.\n" +
       `The app UI of the ${app.vendor} gatekeeper: the \`ui\` of getGatekeeperApp("${app.vendor}").\n` +
-      "Change that file and run `pnpm api-schema:generate`.",
+      "Change that file and run `bun run api-schema:generate`.",
   }).full]));
   const cliApps: AppApi[] = apps.map(({ vendor, schema: appSchema }) => ({ vendor, schema: appSchema }));
   return [
@@ -184,7 +184,7 @@ function gatekeeperAppFiles(): string[] {
 
 /**
  * This script and every module it imports by relative path, from the repository root: the code
- * that decides what a generation writes. Packages it imports are `pnpm-lock.yaml`'s.
+ * that decides what a generation writes. Packages it imports are `bun.lock`'s.
  */
 function generatorModules(): string[] {
   const seen = new Set<string>();
@@ -262,7 +262,7 @@ export async function generateApiSchema(): Promise<string[]> {
   }
   // Recorded last, so a generation that fails or is interrupted leaves the next --if-stale to run.
   const read = [...sources].map(fromRoot).filter((path) => !path.startsWith("../") && !path.split("/").includes("node_modules"));
-  const inputs = Object.fromEntries([...new Set([...read, ...generatorModules(), "pnpm-lock.yaml"])]
+  const inputs = Object.fromEntries([...new Set([...read, ...generatorModules(), "bun.lock"])]
     .toSorted().map((path) => [path, hashFile(path)!]));
   const outputs = Object.fromEntries(files.map(({ path, contents }) => [path, sha256(contents)]));
   writeFileSync(join(ROOT, INPUTS_PATH), json({ inputs, outputs } satisfies Inputs));

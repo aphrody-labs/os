@@ -1067,10 +1067,10 @@ carry keep-compiling stubs the next commit deletes.
 **The frontend is expected to be broken (not even compiling) after commit 1** — do
 not spend any effort keeping it building or limping along, since commit 2 rewrites
 the affected paths anyway; transitional frontend shims are pure waste. Verify commit
-1 by filtering to the non-frontend packages, e.g. `pnpm --filter
-'!@gadgets/workshop-frontend' build` (and the workshop-backend test suite via `pnpm
---filter @gadgets/workshop-backend test:run`); `pnpm lint` may likewise need the
-frontend excluded at that point. The full `pnpm build` / `pnpm test` / `pnpm lint`
+1 by filtering to the non-frontend packages, e.g. `bun --filter
+'!@gadgets/workshop-frontend' build` (and the workshop-backend test suite via `bun
+--filter @gadgets/workshop-backend test:run`); `bun run lint` may likewise need the
+frontend excluded at that point. The full `bun run build` / `bun run test` / `bun run lint`
 gate applies after commit 2.
 
 1. **Kernel** (workshop-shared + workshop-backend, including migration):
@@ -1858,12 +1858,12 @@ false), and the Part 2 suite re-based onto the new pin shape.
 Kernel commits first, frontend last, with a **deliberately relaxed green policy**
 (Part 3's API rework is too invasive for backend-green stubs to be worth their
 cost): commit 1 leaves everything green; **after commit 2 only workshop-shared is
-required green** (`pnpm --filter @gadgets/workshop-shared build`) — workshop-backend
+required green** (`bun --filter @gadgets/workshop-shared build`) — workshop-backend
 and workshop-frontend are both expected broken; **backend green again from commit
-4** (commits 3+4 are verified as a pair with `pnpm --filter '!@gadgets/
-workshop-frontend' build` and `pnpm --filter @gadgets/workshop-backend test:run`;
+4** (commits 3+4 are verified as a pair with `bun --filter '!@gadgets/
+workshop-frontend' build` and `bun --filter @gadgets/workshop-backend test:run`;
 commit 3 alone need not build); frontend green from commit 5, and the full
-`pnpm build` / `pnpm test` / `pnpm lint` gate applies at the end.
+`bun run build` / `bun run test` / `bun run lint` gate applies at the end.
 
 1. **ot-core** (workshop-shared): `@codemirror/state` + `fast-diff` dependencies;
    `code-change.ts` (wire types, apply/compose/transform/diff, two-stage validation,
@@ -1914,5 +1914,5 @@ commit 3 alone need not build); frontend green from commit 5, and the full
 6. **Diff view rebuild**: `diff/diffModel.ts` re-sourced onto `@codemirror/merge`'s
    diff, `diff/diffRenderer.ts` rebuilt on CM decorations/block widgets/gutters,
    full current UX restored (stacked/split, deletion zones, expansion, scroll
-   sync, layout preference). The full `pnpm build` / `pnpm test` / `pnpm lint`
+   sync, layout preference). The full `bun run build` / `bun run test` / `bun run lint`
    gate applies here.

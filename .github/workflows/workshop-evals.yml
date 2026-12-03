@@ -29,20 +29,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
-      - name: Set up Vite+, Node.js and dependencies
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
-        with:
-          node-version: "24.19.0"
-          cache: true
-          run-install: true
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       # Tasks that check an `<inline-html>` view run it in Chromium (src/view-host.ts). The frontend
       # pins the same catalog `playwright`, as workshop-evals-pr.yml explains.
       - name: Install Chromium for view checks
-        run: pnpm --filter @gadgets/workshop-frontend exec playwright install --with-deps chromium
+        run: bun --filter @gadgets/workshop-frontend exec playwright install --with-deps chromium
 
       - name: Run local workerd evals
         continue-on-error: true
@@ -53,7 +49,7 @@ jobs:
           WORKSHOP_EVAL_MODELS: ${{ inputs.models }}
           WORKSHOP_EVAL_TRIALS: ${{ inputs.trials }}
           WORKSHOP_EVAL_COMMIT: ${{ github.sha }}
-        run: pnpm evals
+        run: bun run evals
 
       - name: Require eval results
         run: test -f packages/workshop-evals/.wrangler/evals/results.json

@@ -19,7 +19,7 @@
  * and then reads back can be kept out of the fingerprint: vp declines to cache a task that reads a
  * path it also wrote, and without these exclusions almost nothing cached. vp forbids a task and a
  * script sharing a name, so the packages have no `test` script any more and
- * `vp run -F <package> test` is what replaces `pnpm --filter <package> test`.
+ * `vp run -F <package> test` is what replaces `bun --filter <package> test`.
  */
 
 /** A glob paired with the directory its pattern resolves against. */
@@ -181,7 +181,7 @@ export const VITEST_MAX_WORKERS = 'VITEST_MAX_WORKERS'
 
 /**
  * Forwards the worker budget to cached runs. Untracked: it changes the schedule, not the result,
- * and fingerprinting it would stop `pnpm test` and a hand-typed `vp run -F <package> test` from
+ * and fingerprinting it would stop `bun run test` and a hand-typed `vp run -F <package> test` from
  * sharing cache entries.
  */
 export const VITEST_WORKERS_ENV: string[] = [VITEST_MAX_WORKERS]
