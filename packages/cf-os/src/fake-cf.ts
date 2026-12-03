@@ -41,7 +41,7 @@ function isFailure(reply: unknown): reply is FakeFailure {
   return typeof reply === "object" && reply !== null && "fail" in reply;
 }
 
-/** `cf`'s arguments, whichever way `cfJson` spawned it (`node <entry>` or `pnpm exec cf`), minus `--profile`. */
+/** `cf`'s arguments, whichever way `cfJson` spawned it (`node <entry>` or `bunx cf`), minus `--profile`. */
 function cfArgs(command: string, argv: string[]): string[] {
   const args = command === "pnpm" && argv[0] === "exec" && argv[1] === "cf" ? argv.slice(2) : argv.slice(1);
   const profile = args.indexOf("--profile");

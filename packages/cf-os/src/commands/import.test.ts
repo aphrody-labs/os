@@ -106,7 +106,7 @@ test("prints the fragment as JSON on stdout and the report on stderr, writing no
   assert.equal(fragment.accountId, FAKE_ACCOUNT);
   assert.equal(fragment.workers.workshop.name, "acme-backend");
   assert.match(stderr(), /found {4}Workshop Worker/);
-  assert.match(stderr(), /pnpm cf-os import acme --account [0-9a-f]{32} --out deployment\.jsonc/);
+  assert.match(stderr(), /bun run cf-os import acme --account [0-9a-f]{32} --out deployment\.jsonc/);
   assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
 });
 
@@ -308,7 +308,7 @@ test("without an account, lists the ones cf can reach and stops", async (t) => {
   assert.deepEqual(moves, []);
   assert.equal(code, 1);
   assert.match(stderr(), new RegExp(`${FAKE_ACCOUNT}  Acme\\n`));
-  assert.match(stderr(), /Then: pnpm cf-os import acme --account <id>/);
+  assert.match(stderr(), /Then: bun run cf-os import acme --account <id>/);
   assert.deepEqual(json, []);
   // Account-less, so an ambient CLOUDFLARE_ACCOUNT_ID cannot narrow the list.
   assert.equal(calls[0].env.CLOUDFLARE_ACCOUNT_ID, undefined);
@@ -345,7 +345,7 @@ test("without an instance, lists the account's hosted instances", async (t) => {
   const { code, stderr } = await importing(root, [], { flags: { account: FAKE_ACCOUNT } });
   assert.equal(code, 1);
   assert.match(stderr(), /\n {2}acme\n/);
-  assert.match(stderr(), new RegExp(`Then: pnpm cf-os import <instance> --account ${FAKE_ACCOUNT}`));
+  assert.match(stderr(), new RegExp(`Then: bun run cf-os import <instance> --account ${FAKE_ACCOUNT}`));
 });
 
 test("asks for the account and then the instance at a terminal", async (t) => {
@@ -359,7 +359,7 @@ test("asks for the account and then the instance at a terminal", async (t) => {
   assert.equal(code, 0);
   assert.deepEqual(prompter.asked.map((asked) => asked.choices), [["f".repeat(32), FAKE_ACCOUNT], ["acme"]]);
   // The choices carry into the command it suggests, so they need not be made twice.
-  assert.match(stderr(), new RegExp(`pnpm cf-os import acme --account ${FAKE_ACCOUNT} --out deployment\\.jsonc`));
+  assert.match(stderr(), new RegExp(`bun run cf-os import acme --account ${FAKE_ACCOUNT} --out deployment\\.jsonc`));
 });
 
 test("stops when a prompt is cancelled", async (t) => {
@@ -520,7 +520,7 @@ test("without --out, reports the release, its commit, the pin and whether it is 
     handEdited: [],
   });
   assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("without --out, a pin at the release or past it is said, and nothing is offered to move", async (t) => {
@@ -568,10 +568,10 @@ test("--out moves the pin forward first, then reads the catalog, then writes", a
   assert.deepEqual(events, ["move", "catalog"]);
   assert.deepEqual(configAtMove, [TEMPLATE]);
   assert.match(stderr(), new RegExp(`Moved the cloudflare-os pin from ${OLD_PIN} forward to it by 12 commits, staged and not committed, ` +
-    "as `pnpm cf-os update --to` leaves it\\. \\.cf-os/update\\.md says what the move brings"));
+    "as `bun run cf-os update --to` leaves it\\. \\.cf-os/update\\.md says what the move brings"));
   assert.match(stderr(), /Wrote \d+ values to deployment\.jsonc \(local file only[\s\S]*The cloudflare-os pin moved with it, staged and not committed/);
   // The account is checked before anything is deployed over the instance.
-  assert.match(stderr(), /then run `pnpm cf-os check` and, once it passes, `pnpm cf-os deploy`\./);
+  assert.match(stderr(), /then run `bun run cf-os check` and, once it passes, `bun run cf-os deploy`\./);
   assert.deepEqual(resultOf(json).release,
     { id: HOSTED_RELEASE, commit: HOSTED_COMMIT, source: "release", pin: HOSTED_COMMIT, behind: false, moved: true });
   assert.equal(valueAtPath(parseDeployment(readFileSync(join(root, "deployment.jsonc"), "utf8")), ["workers", "workshop", "name"]), "acme-backend");
@@ -597,7 +597,7 @@ test("--out stops with nothing written when the pin cannot be moved, giving the 
   const blocked = await importing(root, ["acme"], {
     out: "filled.jsonc", flags: { account: FAKE_ACCOUNT },
     pin: {
-      status: "blocked", cause: "checkout", reason: dirty, behind: true, command: `pnpm cf-os update --to ${HOSTED_COMMIT}`,
+      status: "blocked", cause: "checkout", reason: dirty, behind: true, command: `bun run cf-os update --to ${HOSTED_COMMIT}`,
       from: OLD_PIN, to: HOSTED_COMMIT,
     },
   });
@@ -609,7 +609,7 @@ test("--out stops with nothing written when the pin cannot be moved, giving the 
     "and the pin could not be moved forward:\\nThe checkout has uncommitted changes"));
   assert.match(blocked.stderr(), /The project is not safe to deploy over the instance yet\. Nothing was written\./);
   // The command named is the command-line update: what it does beyond the take-over's own move is said, not left to "offers".
-  assert.match(blocked.stderr(), new RegExp(`Deal with the above, then run this again, or move the pin with \`pnpm cf-os update --to ${HOSTED_COMMIT}\`\\. ` +
+  assert.match(blocked.stderr(), new RegExp(`Deal with the above, then run this again, or move the pin with \`bun run cf-os update --to ${HOSTED_COMMIT}\`\\. ` +
     "That is the command-line `update`, which merges the starter's main as well as moving the pin: at a terminal it asks first, " +
     "and without one it merges unasked\\. Running this again moves the pin alone\\."));
   assert.doesNotMatch(blocked.stderr(), /offers to merge/);
@@ -626,21 +626,21 @@ test("--out stops with nothing written when the pin cannot be moved, giving the 
   assert.deepEqual(uncompared.json, []);
   assert.match(uncompared.stderr(), /This project's cloudflare-os pin is not known to be at or past release r004945-6c8d301, and could not be moved there:\ncloudflare-os\/ is not checked out/);
   assert.match(uncompared.stderr(), /The project is not safe to deploy over the instance yet\. Nothing was written\.\nDeal with the above, then run this again\.$/);
-  assert.doesNotMatch(uncompared.stderr(), /pnpm cf-os update --to/);
+  assert.doesNotMatch(uncompared.stderr(), /bun run cf-os update --to/);
 
   // A move that left work undone, or one that was declined, stops the same way.
   const undone = await importing(root, ["acme"], {
     out: "filled.jsonc", flags: { account: FAKE_ACCOUNT },
     pin: {
       status: "moved", path: "cloudflare-os", from: OLD_PIN, to: HOSTED_COMMIT, commits: 12, brief: join(root, BRIEF), installed: false,
-      problems: ["`pnpm install` failed. Fix what it reports, then run it again."],
+      problems: ["`bun install` failed. Fix what it reports, then run it again."],
     },
   });
   assert.equal(undone.code, 1);
-  assert.match(undone.stderr(), /but the move left work undone:\n {2}`pnpm install` failed\.[\s\S]*Nothing was written: deal with it, then run this again\./);
+  assert.match(undone.stderr(), /but the move left work undone:\n {2}`bun install` failed\.[\s\S]*Nothing was written: deal with it, then run this again\./);
   const declined = await importing(root, ["acme"], {
     out: "filled.jsonc", flags: { account: FAKE_ACCOUNT },
-    pin: { status: "declined", path: "cloudflare-os", from: OLD_PIN, to: HOSTED_COMMIT, command: `pnpm cf-os update --to ${HOSTED_COMMIT}` },
+    pin: { status: "declined", path: "cloudflare-os", from: OLD_PIN, to: HOSTED_COMMIT, command: `bun run cf-os update --to ${HOSTED_COMMIT}` },
   });
   assert.equal(declined.code, 1);
   assert.match(declined.stderr(), /The pin was not moved[\s\S]*The project is not safe to deploy over the instance yet\. Nothing was written\./);
@@ -656,7 +656,7 @@ test("--out stops with nothing written when the pin cannot be moved, giving the 
 
   for (const { json } of [undone, declined, compared]) assert.deepEqual(json, []);
   assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("mixed releases across Workers: the highest run number is the release to pin", async (t) => {
@@ -700,7 +700,7 @@ test("a command made before the instance moved on stops: nothing is pinned behin
   assert.equal(mismatched.code, 1);
   assert.match(mismatched.stderr(), /is not the commit of --release r004945-6c8d301/);
   assert.deepEqual([mismatched.json, mismatched.moves], [[], []]);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 /** {@link hostedAccountLive} with every Worker of the instance running release `release`. */
@@ -1319,14 +1319,14 @@ test("the command to run next repeats every flag given", async (t) => {
   const values = { router: "moss-os", backend: "moss-api", release: HOSTED_RELEASE, commit: HOSTED_COMMIT };
   const { code, stderr } = await importing(root, ["moss"], { flags: { account: FAKE_ACCOUNT }, account: mossAccount(), values });
   assert.equal(code, 0);
-  assert.match(stderr(), new RegExp(`\\n {2}pnpm cf-os import moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api ` +
+  assert.match(stderr(), new RegExp(`\\n {2}bun run cf-os import moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api ` +
     `--release ${HOSTED_RELEASE} --commit ${HOSTED_COMMIT} --out deployment\\.jsonc$`));
   // And where the account or the instance is still to be chosen.
   const accounts = [{ id: FAKE_ACCOUNT, name: "Acme" }, { id: "f".repeat(32), name: "Acme Staging" }];
   const unchosen = await importing(root, ["moss"], { account: { "accounts list": accounts }, values });
-  assert.match(unchosen.stderr(), new RegExp(`Then: pnpm cf-os import moss --account <id> --router moss-os --backend moss-api --release ${HOSTED_RELEASE} --commit ${HOSTED_COMMIT}`));
+  assert.match(unchosen.stderr(), new RegExp(`Then: bun run cf-os import moss --account <id> --router moss-os --backend moss-api --release ${HOSTED_RELEASE} --commit ${HOSTED_COMMIT}`));
   const listed = await importing(root, [], { flags: { account: FAKE_ACCOUNT }, values: { release: HOSTED_RELEASE } });
-  assert.match(listed.stderr(), new RegExp(`Then: pnpm cf-os import <instance> --account ${FAKE_ACCOUNT} --release ${HOSTED_RELEASE}\\n`));
+  assert.match(listed.stderr(), new RegExp(`Then: bun run cf-os import <instance> --account ${FAKE_ACCOUNT} --release ${HOSTED_RELEASE}\\n`));
 });
 
 test("an instance under names of its own is not found by name, nor half-matched: both names are the operator's to give", async (t) => {
@@ -1346,7 +1346,7 @@ test("an instance under names of its own is not found by name, nor half-matched:
   }
   assert.match((await importing(root, ["moss"], { flags: { account: FAKE_ACCOUNT }, account: mossAccount() })).stderr(),
     /No hosted instance "moss" here[\s\S]*pass its name with --router <name> and --backend <name>/);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 /**
@@ -1402,7 +1402,7 @@ test("Workers named with --router and --backend are not taken over under another
   const file = parseDeployment(readFileSync(join(root, "moss.jsonc"), "utf8"));
   assert.equal(valueAtPath(file, ["resources", "blueprintsKvNamespaceId"]), "kv-moss-blueprints");
   assert.equal(valueAtPath(file, ["access", "audience"]), "aud-moss");
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc", "moss.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "moss.jsonc", "node_modules", "packages"]);
   assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
 });
 
@@ -1442,7 +1442,7 @@ test("a router and a backend named X and X-backend by the operator are not taken
   assert.equal(picked.code, 1);
   assertNotMossOs(picked.stderr());
   assert.deepEqual([picked.json, picked.moves, picked.events], [[], [], []]);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 
   // Under its own name, with the two Workers named, it is taken over with its own storage and Access application.
   const own = await importing(root, ["moss"], {
@@ -1471,7 +1471,7 @@ test("a Gatekeeper Worker named after something else does not stop the take-over
   assert.equal(under.code, 1);
   assert.match(under.stderr(), /"zed" is not the name of the instance moss-os and moss-api belong to[\s\S]*which names instance moss\n/);
   assert.deepEqual([under.json, under.moves, under.events], [[], [], []]);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc", "moss.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "moss.jsonc", "node_modules", "packages"]);
 });
 
 test("an instance under the hosted flow's own names whose backend carries no instance's name is taken over by those names", async (t) => {
@@ -1518,7 +1518,7 @@ test("a gateway alone does not put Workers named with --router and --backend und
     assert.deepEqual([json, moves, events], [[], [], []]);
     assert.doesNotMatch(stderr(), /found {4}|kv-blueprints|aud-acme/);
   }
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
   // The instance those two Workers are is still taken over, as itself.
   const own = await importing(root, ["acme"], { out: "acme.jsonc", flags: { account: FAKE_ACCOUNT }, account });
   assert.equal(own.code, 0, own.stderr());
@@ -1545,7 +1545,7 @@ test("Workers named with --router and --backend that carry no instance's name ar
   assert.match(stderr(), /Nothing moss-os and moss-api carry says they are instance "moss"'s: /);
   assert.match(stderr(), /One of those has to name "moss" before the instance is taken over under --router and --backend\.\nNothing was moved or written\.$/);
   assert.deepEqual([json, moves, events], [[], [], []]);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("stops before the pin when the account's Worker list lacks a Worker that was read", async (t) => {
@@ -1556,7 +1556,7 @@ test("stops before the pin when the account's Worker list lacks a Worker that wa
   assert.equal(code, 1);
   assert.match(stderr(), /The account's list of Workers does not have acme-backend, read a moment ago as "acme"'s: the account changed while it was being read\. Run this again\.\nNothing was moved or written\.$/);
   assert.deepEqual([json, moves, events], [[], [], []]);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("--out to a path that cannot be a file is a usage error before anything is read or moved", async (t) => {
@@ -1599,12 +1599,12 @@ test("holds the pin to the commit the Workers' own release names, whatever --rel
       assert.deepEqual(moves, [{ to: values.commit ?? "1111111", dryRun: out === undefined, root, asks: false, atLeast: ["6c8d301"] }]);
       assert.deepEqual(events, [out ? "move" : "compare"], "the catalog is not read past a refusal");
       assert.deepEqual(json, []);
-      assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+      assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
       assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
       assert.match(stderr(), /The instance's Workers themselves report r004945-6c8d301 \(commit 6c8d301, reported by acme, acme-backend[^)]*\), and where commit 1111111[0-9a-f]* leaves the pin is not shown to be at or past that commit:\n6c8d301 is ahead of 1111111, /);
       assert.match(stderr(), /Get a fresh one from the deploy flow, or leave --release and --commit out/);
       // The way out a later build from an older revision leaves: the pin moved forward first, past every floor.
-      assert.match(stderr(), /move the pin forward first, to a commit at or past every one above, with `pnpm cf-os update --to <commit>`, then run this again without --release and --commit/);
+      assert.match(stderr(), /move the pin forward first, to a commit at or past every one above, with `bun run cf-os update --to <commit>`, then run this again without --release and --commit/);
       assert.match(stderr(), /\nNothing was moved or written\.$/);
       // Never the move to the target: that is what would leave the pin behind the floor.
       assert.doesNotMatch(stderr(), /already at or past the instance's release|update --to 1111111/);
@@ -1679,7 +1679,7 @@ test("refuses Workers that are not one instance's: a router of another backend, 
     assert.match(stderr(), refusal);
     assert.deepEqual([json, moves, events], [[], [], []]);
   }
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("refuses a flag that is not of the form it takes, as a usage error, before reading anything", async (t) => {
@@ -1708,20 +1708,8 @@ test("refuses a flag that is not of the form it takes, as a usage error, before 
  * the way. `commands` lists what ran; `configAt` holds the config as it was when each command ran.
  */
 function recordedPinMove(root: string, target: string) {
-  writeFileSync(join(root, "cloudflare-os", ".git"), "gitdir: ../.git/modules/cloudflare-os\n");
   writeFileSync(join(root, "package.json"), "{}\n");
-  const fetchHeads = [target, "e".repeat(40)];
-  const replies: Record<string, { status?: number; stdout?: string }> = {
-    "git rev-parse --show-toplevel": { stdout: `${root}\n` },
-    "git config -f .gitmodules --get-regexp": {
-      stdout: "submodule.cloudflare-os.path cloudflare-os\nsubmodule.cloudflare-os.url https://github.com/cloudflare/cloudflare-os.git\n",
-    },
-    "git rev-parse -q --verify MERGE_HEAD": { status: 1 },
-    "git rev-parse HEAD": { stdout: `${"a".repeat(40)}\n` },
-    "git rev-parse HEAD:cloudflare-os": { stdout: `${OLD_PIN}\n` },
-    "git -C cloudflare-os rev-parse --is-shallow-repository": { stdout: "true\n" },
-    [`git -C cloudflare-os log -1 --format=%ct ${OLD_PIN}`]: { stdout: "1760000000\n" },
-  };
+  let merged = false;
   const commands: string[] = [];
   const configAt = new Map<string, string>();
   const deps: UpdateDeps = {
@@ -1729,11 +1717,12 @@ function recordedPinMove(root: string, target: string) {
       const line = `${tool} ${args.join(" ")}`;
       commands.push(line);
       configAt.set(line, readFileSync(join(root, "deployment.jsonc"), "utf8"));
-      // The commit fetched first is the target, then upstream's main.
-      if (line.startsWith("git -C cloudflare-os rev-parse FETCH_HEAD")) return { status: 0, stdout: `${fetchHeads.length > 1 ? fetchHeads.shift() : fetchHeads[0]}\n` };
-      const key = Object.keys(replies).filter((candidate) => line.startsWith(candidate)).toSorted((a, b) => b.length - a.length).at(0);
-      const reply = key === undefined ? {} : replies[key];
-      return { status: reply.status ?? 0, stdout: reply.stdout ?? "" };
+      if (line === "git rev-parse HEAD") return { status: 0, stdout: `${merged ? target : OLD_PIN}\n` };
+      if (line.startsWith("git rev-parse --verify --quiet ")) return { status: 0, stdout: `${target}\n` };
+      if (line.startsWith("git merge-base --is-ancestor ")) return { status: merged ? 0 : 1, stdout: "" };
+      if (line.startsWith("git rev-list --count ")) return { status: 0, stdout: "12\n" };
+      if (line.startsWith("git merge ")) merged = true;
+      return { status: 0, stdout: "" };
     },
     now: () => new Date("2026-11-02T12:00:00Z"),
   };
@@ -1741,11 +1730,10 @@ function recordedPinMove(root: string, target: string) {
   return { move, commands, configAt };
 }
 
-/** Whether a recorded command fetches or merges the starter, or changes the checkout: what a comparison must never run. */
-const mergesStarter = (line: string) => /^git (fetch|merge|pull) /.test(line) || line.includes("cloudflare-os-starter");
-const changesCheckout = (line: string) => /^git (merge |submodule|add|commit|stash|reset)|checkout --detach|^pnpm/.test(line);
+/** Whether a recorded command changes the checkout: what a comparison must never run. */
+const changesCheckout = (line: string) => /^git (merge |add|commit|stash|reset|checkout)|^bun install/.test(line);
 
-test("with the real pin move: no --out runs nothing that changes the checkout, and --out moves the pin alone before the write", async (t) => {
+test("with the real merge: no --out runs nothing that changes the checkout, and --out merges upstream before the write", async (t) => {
   const overGit = async (out: string | undefined) => {
     const root = scratchProject(t, TEMPLATE);
     const git = recordedPinMove(root, HOSTED_COMMIT);
@@ -1758,13 +1746,8 @@ test("with the real pin move: no --out runs nothing that changes the checkout, a
 
   const reported = await overGit(undefined);
   assert.equal(reported.code, 0);
-  // What it fetched is upstream's history, into the submodule: the commit and main, to compare the pin with.
-  assert.deepEqual(reported.commands.filter((line) => line.includes(" fetch ")).map((line) => line.replace(/--shallow-since=\S+/, "--shallow-since=<pin>")), [
-    `git -C cloudflare-os fetch --no-tags --depth=1 https://github.com/cloudflare/cloudflare-os ${HOSTED_COMMIT}`,
-    "git -C cloudflare-os fetch --no-tags --shallow-since=<pin> https://github.com/cloudflare/cloudflare-os main",
-  ]);
+  assert.ok(reported.commands.includes("git fetch --quiet https://github.com/cloudflare/cloudflare-os main"), reported.commands.join("\n"));
   assert.deepEqual(reported.commands.filter(changesCheckout), []);
-  assert.deepEqual(reported.commands.filter(mergesStarter), []);
   assert.deepEqual(resultOf(reported.json).release,
     { id: HOSTED_RELEASE, commit: HOSTED_COMMIT, source: "flag", pin: OLD_PIN, behind: true, moved: false });
   assert.equal(readFileSync(join(reported.root, "deployment.jsonc"), "utf8"), TEMPLATE);
@@ -1772,18 +1755,12 @@ test("with the real pin move: no --out runs nothing that changes the checkout, a
 
   const written = await overGit("deployment.jsonc");
   assert.equal(written.code, 0);
-  // The pin alone: checked out and staged, uncommitted, with the brief written; the starter never fetched or merged.
-  assert.deepEqual(written.commands.filter(changesCheckout), [
-    "git submodule update --init --recursive -- cloudflare-os",
-    `git -C cloudflare-os checkout --detach ${HOSTED_COMMIT}`,
-    "git add cloudflare-os",
-    "pnpm install",
-  ]);
-  assert.deepEqual(written.commands.filter(mergesStarter), []);
+  const merge = `git merge --no-edit -m merge upstream cloudflare/cloudflare-os ${HOSTED_COMMIT.slice(0, 12)} ${HOSTED_COMMIT}`;
+  assert.deepEqual(written.commands.filter(changesCheckout), [merge, "bun install"]);
   assert.equal(existsSync(join(written.root, BRIEF)), true);
-  // The config was still as it was when the pin was staged: the write comes after the move.
-  assert.equal(written.configAt.get("git add cloudflare-os"), TEMPLATE);
-  assert.equal(written.configAt.get("pnpm install"), TEMPLATE);
+  // The config was still as it was when upstream was merged: the write comes after the merge.
+  assert.equal(written.configAt.get(merge), TEMPLATE);
+  assert.equal(written.configAt.get("bun install"), TEMPLATE);
   assert.deepEqual(resultOf(written.json).release,
     { id: HOSTED_RELEASE, commit: HOSTED_COMMIT, source: "flag", pin: HOSTED_COMMIT, behind: false, moved: true });
   assert.equal(valueAtPath(parseDeployment(readFileSync(join(written.root, "deployment.jsonc"), "utf8")), ["workers", "workshop", "name"]), "acme-backend");

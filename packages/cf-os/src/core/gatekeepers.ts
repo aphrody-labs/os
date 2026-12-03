@@ -7,7 +7,7 @@ import type { ProdWranglerConfig } from "./deployment-config.ts";
 
 /**
  * The service name upstream's configs bind its PDF renderer by (`pdf-renderer`, one of
- * `INTERNAL_WORKERS` in cloudflare-os/scripts/release/manifest-lib.ts). It is the one Worker outside
+ * `INTERNAL_WORKERS` in scripts/release/manifest-lib.ts). It is the one Worker outside
  * the catalog an offered Gatekeeper may bind: the deploy deploys it beside any that does, and points
  * the binding at it.
  */
@@ -149,7 +149,7 @@ export function secretSetup(
   ];
   const commands = entry.secrets.map(({ name }) => ({
     name,
-    command: `CLOUDFLARE_ACCOUNT_ID=${accountId} pnpm exec wrangler secret put ${name} --name ${worker}`,
+    command: `CLOUDFLARE_ACCOUNT_ID=${accountId} bunx wrangler secret put ${name} --name ${worker}`,
   }));
   const lines = entry.secrets.length ? [
     ...(consoleUrl ? [`Console: ${consoleUrl}`] : []),

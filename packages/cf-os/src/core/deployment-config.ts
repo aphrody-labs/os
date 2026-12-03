@@ -51,7 +51,7 @@ export interface AccessConfig {
  * Transport is derived rather than configured: the Workshop reaches the gateway over its
  * `WORKERS_AI` binding, which is pre-authenticated inside the Worker's own account. Only a gateway
  * in a *different* account, or the `google` provider, needs `CF_AI_GATEWAY_API_TOKEN` -- see
- * `AiGatewayConfig` in cloudflare-os/packages/workshop-backend/src/ai-gateway.ts, whose constructor
+ * `AiGatewayConfig` in packages/workshop-backend/src/ai-gateway.ts, whose constructor
  * throws `validateConfig` mirrors.
  */
 export interface AiGatewayConfigInput {

@@ -15,7 +15,7 @@ import { dirname, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { resolveBinEntry } from "@gadgets/scripts/bin-entry";
-import { pnpmCommand } from "./pnpm-command.ts";
+import { bunCommand } from "./bun-command.ts";
 import {
   CfAuthError,
   CfError,
@@ -43,7 +43,7 @@ const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** What to do about a `cf` that is not signed in, or whose token lacks a permission. */
 export const CF_AUTH_HINT =
-  "run `pnpm exec cf auth login`, or set CLOUDFLARE_API_TOKEN to a token with Access: Apps and " +
+  "run `bunx cf auth login`, or set CLOUDFLARE_API_TOKEN to a token with Access: Apps and " +
   "Policies Edit, Access: Organizations, Identity Providers, and Groups Edit, Workers Scripts Read, Workers KV Storage Read, Workers R2 Storage Read, " +
   "AI Gateway Read, Zone Read and DNS Read";
 
@@ -162,7 +162,7 @@ function errorText(stderr: string): string {
 
 function spawnArgs(args: string[]): [string, string[]] {
   const entry = resolveBinEntry(packageDir, "cf");
-  return entry ? [process.execPath, [entry, ...args]] : pnpmCommand(["exec", "cf", ...args]);
+  return entry ? [process.execPath, [entry, ...args]] : bunCommand(["exec", "cf", ...args]);
 }
 
 /**

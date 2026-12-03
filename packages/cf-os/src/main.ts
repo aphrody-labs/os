@@ -1,19 +1,11 @@
 #!/usr/bin/env node
 
-// cf-os: scaffold, configure and deploy a self-hosted Cloudflare OS, and call a running one's API.
+// cf-os: configure and deploy this Cloudflare OS fork, merge upstream into it, and call a running
+// instance's API.
 //
-// This file is the dispatcher, and with scaffolding and `update` the only part a globally installed
-// `cf-os` ever runs for itself.
-// Inside a project it hands every command but `update` to that project's own copy
-// (`packages/cf-os`), the way a global `cf` hands off to a project-local one, so the deploy logic
-// always matches the project's pinned `cloudflare-os`. `update` runs here, as it is what brings that
-// copy up to date. Outside a project, only `init` and `update` run: `init` scaffolds one, and
-// `update` moves the Cloudflare OS pin of any repository that has one.
-//
-// Commands load lazily. `install` has to work before the submodule is checked out, and the
-// `@gadgets/scripts` modules other commands import only resolve once it is -- so nothing imported
-// statically here, or by `commands/scaffold.ts` or `commands/update.ts`, may reach them.
-// `main.test.ts` checks that. `api` runs the pinned cloudflare-os's own CLI as a child process
+// This file is the dispatcher. Run from anywhere inside the repository, it hands every command but
+// `update` to the repository's own copy (`packages/cf-os`), so the deploy logic always matches the
+// code it deploys. Commands load lazily; `api` runs the repository's own CLI as a child process
 // (`commands/api.ts`), importing nothing of it.
 
 import { spawn } from "node:child_process";
@@ -111,27 +103,18 @@ const TAKEOVER_HELP = [
 
 const COMMANDS: Record<string, CommandSpec> = {
   init: {
-    summary: "create a project in <dir>, or configure and deploy the one you are in",
-    synopsis: `[<dir>] [--take-over <instance> ${TAKEOVER_SYNOPSIS}] [--out <path>] [--template <git-url|path>] ` +
-      "[--ref <branch|tag>]",
+    summary: "configure and deploy this repository's deployment",
+    synopsis: `[--take-over <instance> ${TAKEOVER_SYNOPSIS}] [--out <path>]`,
     help: [
-      "  <dir>                  outside a project: where to create one (asked for when omitted)",
-      "  --template <url|path>  starter to clone (default: https://github.com/cloudflare/cloudflare-os-starter)",
-      "  --ref <branch|tag>     branch or tag of the starter to clone",
-      "  --out <path>           inside a project: write the configuration here instead of in place",
+      "  --out <path>           write the configuration here instead of in place",
       "  --take-over <instance> take over this instance of the hosted deploy, with --account for its",
-      "                         account: the command the hosted deploy flow prints. Outside a project,",
-      "                         creates one in <dir> first",
+      "                         account: the command the hosted deploy flow prints",
       ...TAKEOVER_HELP,
     ],
-    options: {
-      out: { type: "string" }, template: { type: "string" }, ref: { type: "string" },
-      "take-over": { type: "string" }, ...TAKEOVER_OPTIONS,
-    },
-    positionals: 1,
+    options: { out: { type: "string" }, "take-over": { type: "string" }, ...TAKEOVER_OPTIONS },
+    positionals: 0,
     failure: "Init failed.",
-    anywhere: true,
-    load: (inProject) => inProject ? import("./commands/init.ts") : import("./commands/scaffold.ts"),
+    load: () => import("./commands/init.ts"),
   },
   import: {
     summary: "take over an instance created by the hosted deploy (read-only against the account)",
@@ -186,35 +169,20 @@ const COMMANDS: Record<string, CommandSpec> = {
     load: () => import("./commands/deploy.ts"),
   },
   update: {
-    summary: "bring this repository up to date with the starter, or move its Cloudflare OS pin, and write a " +
-      "brief for your coding agent",
-    synopsis: "[--ref <branch>] [--template <git-url|path>] [--upstream] [--to <ref> [--preview]] [--submodule <path>] " +
-      "[--dry-run]",
+    summary: "merge upstream cloudflare/cloudflare-os main (or --to <commit> on it) into this fork",
+    synopsis: "[--to <commit>] [--dry-run]",
     help: [
-      "  --ref <branch>         starter branch to merge (default: main)",
-      "  --template <url|path>  starter to fetch it from (default: https://github.com/cloudflare/cloudflare-os-starter)",
-      "  --upstream             move Cloudflare OS on to upstream's main, staged and not committed, for review.",
-      "                         Required outside a starter project, where only the pin moves",
-      "  --to <ref>             as --upstream, but to this commit, tag or branch on upstream's main. One older",
-      "                         than the pin is a rollback; give its full SHA. pull/<n> is a pull request",
-      "  --preview              let --to pin an upstream branch or pull request that is not on main, for a",
-      "                         merge request's preview deploy; move it to main before merging",
-      "  --submodule <path>     the Cloudflare OS submodule (default: the one pointing at upstream)",
-      "  --dry-run              list what would be merged; merge, check out and write nothing",
+      "  --to <commit>          merge up to this commit of upstream's main instead of its tip",
+      "  --dry-run              report what would be merged; change nothing",
     ],
-    options: {
-      ref: { type: "string" }, template: { type: "string" }, upstream: { type: "boolean" }, to: { type: "string" }, preview: { type: "boolean" },
-      submodule: { type: "string" },
-      "dry-run": { type: "boolean" },
-    },
+    options: { to: { type: "string" }, "dry-run": { type: "boolean" } },
     positionals: 0,
     failure: "Update failed.",
     delegates: false,
-    anywhere: true,
     load: () => import("./commands/update.ts"),
   },
   api: {
-    summary: "call a running instance's API with the pinned cloudflare-os's CLI, by default the deployment's " +
+    summary: "call a running instance's API with this repository's CLI, by default the deployment's " +
       "public origin (`cf-os api search \"<task>\"` finds a command, `cf-os api --help` lists them)",
     synopsis: "[public] <command> [arguments] [<command> [arguments]]... [--url <origin>] [--auth <mode>] " +
       "[--username <name>] [--dry-run] [--timeout <seconds>] [--out <file|->]",
@@ -224,15 +192,6 @@ const COMMANDS: Record<string, CommandSpec> = {
     failure: "cf-os api failed.",
     rawArgs: true,
     load: () => import("./commands/api.ts"),
-  },
-  install: {
-    summary: "install the cloudflare-os submodule's own workspace",
-    synopsis: "[--check]",
-    help: ["  --check   only report whether the install matches cloudflare-os/pnpm-lock.yaml"],
-    options: { check: { type: "boolean" } },
-    positionals: 0,
-    failure: "Install failed.",
-    load: () => import("./commands/install.ts"),
   },
 };
 
@@ -367,7 +326,7 @@ export interface CliDeps {
 }
 
 /**
- * The directory the command was typed in. A package-manager script (`pnpm cf-os` from a
+ * The directory the command was typed in. A package-manager script (`bun run cf-os` from a
  * subdirectory) runs from its package's directory and records the one it was started from in
  * `INIT_CWD`; that one is taken only when it lies below, so an unrelated outer script's is ignored.
  */
@@ -403,14 +362,13 @@ export async function cli(argv: string[], deps: CliDeps): Promise<number> {
     const local = localEntry(root);
     if (!existsSync(local)) {
       deps.out.log(
-        `${root} has no packages/cf-os to hand off to: it predates the cf-os CLI. Bring it up to date ` +
-        "with `npx cf-os@latest update`, or use the scripts in its own package.json.");
+        `${root} has no packages/cf-os to hand off to: it is not the Cloudflare OS repository.`);
       return 1;
     }
     if (!samePath(local, deps.self)) {
       // Its dependencies come from the project's install, which a fresh clone has not had yet.
       if (!existsSync(join(dirname(dirname(local)), "node_modules"))) {
-        deps.out.log(`${root} is not installed yet: run \`pnpm install\` there, then this again.`);
+        deps.out.log(`${root} is not installed yet: run \`bun install\` there, then this again.`);
         return 1;
       }
       return delegate(local, argv, deps);
@@ -446,7 +404,7 @@ export async function cli(argv: string[], deps: CliDeps): Promise<number> {
   if (!root && !spec.anywhere) {
     deps.out.log(
       "Not in a Cloudflare OS project: no directory here or above holds deployment.jsonc beside " +
-      "cloudflare-os/. Run `cf-os init <dir>` to create one.");
+      "packages/workshop-backend/: run it from inside the Cloudflare OS repository.");
     return 1;
   }
 

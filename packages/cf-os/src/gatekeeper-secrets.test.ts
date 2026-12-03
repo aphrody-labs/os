@@ -73,8 +73,8 @@ test("uploads the values on wrangler secret bulk's stdin, never in argv, and con
   assert.deepEqual((await result).set, [{ gatekeeper: "github", worker: "acme-gk-github", secrets: ["CLIENT_ID", "CLIENT_SECRET"] }]);
 
   assert.equal(ran.length, 1);
-  assert.equal(ran[0].command, "pnpm");
-  assert.deepEqual(ran[0].args, ["exec", "wrangler", "secret", "bulk", "--name", "acme-gk-github"]);
+  assert.equal(ran[0].command, "bunx");
+  assert.deepEqual(ran[0].args, ["wrangler", "secret", "bulk", "--name", "acme-gk-github"]);
   assert.deepEqual(JSON.parse(ran[0].input!), { CLIENT_ID: ID, CLIENT_SECRET: SECRET });
   assert.equal(ran[0].env?.CLOUDFLARE_ACCOUNT_ID, FAKE_ACCOUNT);
   // Listed once to find what is missing, once to confirm the upload; Home Assistant never.
@@ -111,7 +111,7 @@ test("never uploads to a Worker that does not exist, nor asks for its values", a
   assert.deepEqual(ran, []);
   assert.deepEqual(client.calls, ["listWorkerSecrets"]);
   assert.match(stderr(),
-    /acme-gk-github is not deployed yet; deploy first \(`pnpm cf-os deploy`\), then `pnpm cf-os secrets github` sets the github Gatekeeper's CLIENT_ID and CLIENT_SECRET\./);
+    /acme-gk-github is not deployed yet; deploy first \(`bun run cf-os deploy`\), then `bun run cf-os secrets github` sets the github Gatekeeper's CLIENT_ID and CLIENT_SECRET\./);
 });
 
 test("reports it when the Worker's secrets, listed again, lack a name Wrangler was given", async () => {
@@ -120,7 +120,7 @@ test("reports it when the Worker's secrets, listed again, lack a name Wrangler w
   const outcome = await result;
   assert.deepEqual([outcome.set, outcome.failed], [[], ["github"]]);
   assert.match(stderr(), new RegExp("\\nThe github Gatekeeper's OAuth credentials were not set: Wrangler finished, but " +
-    "acme-gk-github has no CLIENT_ID or CLIENT_SECRET\\. `pnpm cf-os secrets github` tries again\\.$"));
+    "acme-gk-github has no CLIENT_ID or CLIENT_SECRET\\. `bun run cf-os secrets github` tries again\\.$"));
   assert.equal(ran.length, 1);
 });
 
@@ -128,7 +128,7 @@ test("reports it when wrangler secret bulk fails", async () => {
   const account: MemoryAccount = { workers: [{ name: "acme-gk-github" }] };
   const { result, stderr } = await ask(account, ENTER, { status: 1 });
   assert.deepEqual((await result).failed, ["github"]);
-  assert.match(stderr(), /The github Gatekeeper's OAuth credentials were not set: `wrangler secret bulk --name acme-gk-github` failed\. Its output is above\. `pnpm cf-os secrets github` tries again\./);
+  assert.match(stderr(), /The github Gatekeeper's OAuth credentials were not set: `wrangler secret bulk --name acme-gk-github` failed\. Its output is above\. `bun run cf-os secrets github` tries again\./);
   const { spawn, ran } = recordingSpawn({}, { status: 1 });
   await assert.rejects(putWorkerSecrets(spawn, "/project", FAKE_ACCOUNT, "acme-gk-github", { CLIENT_ID: ID }),
     /wrangler secret bulk --name acme-gk-github` failed/);
@@ -155,14 +155,14 @@ function project(flags: { config?: string }) {
 test("names the deployment file in the commands it prints, unless it is the project's deployment.jsonc", async () => {
   const { result, stderr } = await ask({}, [], { flags: { config: "staging.jsonc" } });
   await result;
-  assert.match(stderr(), /deploy first \(`pnpm cf-os deploy --config staging\.jsonc`\), then `pnpm cf-os secrets github --config staging\.jsonc` sets/);
-  assert.equal(secretsCommand(project({}), "github"), "pnpm cf-os secrets github");
-  assert.equal(secretsCommand(project({ config: "../deployment.jsonc" }), "github"), "pnpm cf-os secrets github");
+  assert.match(stderr(), /deploy first \(`bun run cf-os deploy --config staging\.jsonc`\), then `bun run cf-os secrets github --config staging\.jsonc` sets/);
+  assert.equal(secretsCommand(project({}), "github"), "bun run cf-os secrets github");
+  assert.equal(secretsCommand(project({ config: "../deployment.jsonc" }), "github"), "bun run cf-os secrets github");
   // Outside where the command was run, the path is absolute, as displayPath gives it.
   assert.equal(secretsCommand(project({ config: "/project/staging.jsonc" }), "github"),
-    "pnpm cf-os secrets github --config /project/staging.jsonc");
+    "bun run cf-os secrets github --config /project/staging.jsonc");
   assert.equal(secretsCommand(project({ config: "staging.jsonc" }), "github"),
-    "pnpm cf-os secrets github --config staging.jsonc");
+    "bun run cf-os secrets github --config staging.jsonc");
 });
 
 test("uploads nothing, and asks for no value, when left for later", async () => {
@@ -217,7 +217,7 @@ test("without a terminal, asks nothing and returns the wrangler secret put comma
   assert.deepEqual((await result).manual, [{
     gatekeeper: "github",
     worker: "acme-gk-github",
-    commands: [`CLOUDFLARE_ACCOUNT_ID=${FAKE_ACCOUNT} pnpm exec wrangler secret put CLIENT_SECRET --name acme-gk-github`],
+    commands: [`CLOUDFLARE_ACCOUNT_ID=${FAKE_ACCOUNT} bunx wrangler secret put CLIENT_SECRET --name acme-gk-github`],
   }]);
   assert.deepEqual(ran, []);
 });

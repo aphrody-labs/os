@@ -1,7 +1,7 @@
 // Running several commands at once without interleaving their output, for `cf-os check` / `cf-os
 // deploy` (commands/deploy.ts).
 //
-// The patterns are upstream's release build (cloudflare-os/scripts/release/build-release.ts):
+// The patterns are upstream's release build (scripts/release/build-release.ts):
 // a bounded pool that awaits every task it started, and each command's output captured and printed
 // as one labelled block once it finishes, because a handful of wrangler and vp logs interleaved line
 // by line would be unreadable.
@@ -12,7 +12,7 @@ import { killProcessTreeEscalating } from "@gadgets/scripts/kill-process-tree";
 
 /**
  * How many builds to run at once: one per CPU, at ~2 GiB of memory each, and never fewer than two.
- * The budget is upstream's `vp run` concurrency (cloudflare-os/scripts/vp/concurrency.ts), which is
+ * The budget is upstream's `vp run` concurrency (scripts/vp/concurrency.ts), which is
  * not exported: single-threaded `tsc` and a `vite build` each want about that much.
  */
 export function concurrencyLimit(): number {
@@ -28,7 +28,7 @@ export function concurrencyLimit(): number {
  * An aborted `signal` stops further items from starting; tasks already running are still awaited,
  * and with no task failure this rejects with `signal.reason`.
  *
- * Copied from upstream's `mapConcurrent` (cloudflare-os/scripts/map-concurrent.ts), which is not
+ * Copied from upstream's `mapConcurrent` (scripts/map-concurrent.ts), which is not
  * among `@gadgets/scripts`' exports.
  */
 export async function mapConcurrent<T, R>(

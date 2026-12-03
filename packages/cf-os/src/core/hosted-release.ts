@@ -70,7 +70,7 @@ export const ROUTER_BACKEND_BINDING = "WORKSHOP_BACKEND";
 /**
  * The backend's plain variables that make up its push identity, by the field of
  * {@link PushIdentity} each fills: the names the pinned backend reads (`env.d.ts` of
- * `cloudflare-os/packages/workshop-backend`).
+ * `packages/workshop-backend`).
  */
 export const PUSH_IDENTITY_VARS = {
   serviceUrl: "NOTIFICATION_SERVICE_URL",
@@ -813,7 +813,7 @@ function decide(
   if (running.kind === "known" && running.release.sha7) {
     return stop("mismatch", `--commit ${commit} is not the commit of ${running.release.id}, the release the instance ` +
       `runs, which ends in ${running.release.sha7}. Take the instance over at its own release (leave --commit out, or ` +
-      "copy the command from the deploy flow), then move on with `pnpm cf-os update --to <commit>`.");
+      "copy the command from the deploy flow), then move on with `bun run cf-os update --to <commit>`.");
   }
   if (running.kind === "unorderable") {
     // The reports disagree, and the commit is none of theirs. Where a newest one leaves its commit

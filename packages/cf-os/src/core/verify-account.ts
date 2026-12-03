@@ -156,7 +156,7 @@ async function checkAccess(
     problems.push(
       `access.audience: no Access application in account ${config.accountId} has AUD tag ` +
       `${config.access.audience}. Copy it from the application protecting ${host}, or run ` +
-      "`pnpm cf-os access` to find or create it.");
+      "`bun run cf-os access` to find or create it.");
   } else if (applied && applied.aud !== config.access.audience && apps.some((app) => accessAppCovers(app, host))) {
     problems.push(
       `access.audience: Access application "${applied.name}" (AUD ${applied.aud}) names ${host} more ` +
@@ -248,7 +248,7 @@ function releaseReports({ name, versions }: WorkerReading): ReleaseReport[] {
  * not refused, or by some of the refused ones only, is not shown to be what the others run.
  */
 function pinFix(refused: readonly string[], readings: readonly (WorkerReading | null)[]): string {
-  const generic = "`pnpm cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one";
+  const generic = "`bun run cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one";
   const named = refused.map((name) => {
     const reading = readings.find((candidate) => candidate?.name === name);
     return reading ? releaseReports(reading) : [];
@@ -397,7 +397,7 @@ export async function gatekeeperSecretWarnings(
     const { present } = read;
     const missing = names.filter((name) => !present?.includes(name));
     if (!missing.length) continue;
-    const command = `\`pnpm cf-os secrets ${slug}${configFlag}\``;
+    const command = `\`bun run cf-os secrets ${slug}${configFlag}\``;
     warnings.push(present === null
       ? `Warning: ${worker} is not deployed yet; after the deploy, ${command} sets its ${prose(missing, "and")}.`
       : `Warning: ${worker} has no ${prose(missing, "or")}; nobody can connect the ${slug} Gatekeeper until ` +

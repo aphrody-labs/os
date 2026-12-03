@@ -101,7 +101,7 @@ const MOVE_QUESTION = `Move cloudflare-os ${OLD_PIN.slice(0, 7)} → ${HOSTED_CO
 const behindRelease: PinStandIn = async ({ to, root }, ctx) => {
   const target = HOSTED_COMMIT.startsWith(to) ? HOSTED_COMMIT : to;
   if (ctx.prompter && !await ctx.prompter.confirm(MOVE_QUESTION, true)) {
-    return { status: "declined", path: "cloudflare-os", from: OLD_PIN, to: target, command: `pnpm cf-os update --to ${target}` };
+    return { status: "declined", path: "cloudflare-os", from: OLD_PIN, to: target, command: `bun run cf-os update --to ${target}` };
   }
   return {
     status: "moved", path: "cloudflare-os", from: OLD_PIN, to: target, commits: 12, brief: join(root, BRIEF), installed: true,
@@ -373,7 +373,7 @@ test("given a directory inside a project, names the take-over to run without it,
   await assert.rejects(configure({ command: "init", values, positionals: ["moss"] }, ctx, recording().deps), (error: Error) => {
     assert.ok(error instanceof UsageError);
     assert.equal(error.message, `You are inside a project already (${root}), so init configures it. To take moss over from this ` +
-      `project, leave the directory out: \`pnpm cf-os init --take-over moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api ` +
+      `project, leave the directory out: \`bun run cf-os init --take-over moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api ` +
       `--release ${HOSTED_RELEASE} --commit ${HOSTED_COMMIT}\`. To create another, run \`cf-os init <dir>\` from outside this one.`);
     return true;
   });
@@ -437,7 +437,7 @@ test("asks for the subdomain when no Worker carries it, and can leave Access for
   assert.equal(valueAtPath(file, ["publicBaseUrl"]), "https://acme-os.typed-sub.workers.dev");
   assert.equal(valueAtPath(file, ["access", "audience"]), "<ACCESS_AUDIENCE>");
   assert.match(stderr(), /Still placeholders in init\.jsonc:\n {2}access\.issuer\n {2}access\.audience\n/);
-  assert.match(stderr(), /`pnpm cf-os access --config init\.jsonc` fills access\.issuer and access\.audience\./);
+  assert.match(stderr(), /`bun run cf-os access --config init\.jsonc` fills access\.issuer and access\.audience\./);
   assert.doesNotMatch(stderr(), /Fill in/);
 });
 
@@ -524,7 +524,7 @@ test("switches to a takeover when the name is a hosted instance", async (t) => {
   assert.deepEqual(valueAtPath(file, ["customGatekeeper"]), {
     enabled: true, name: "Acme", message: "This is Acme's Cloudflare OS deployment.",
   });
-  assert.match(stderr(), /Next: `pnpm cf-os deploy --config init\.jsonc`\./);
+  assert.match(stderr(), /Next: `bun run cf-os deploy --config init\.jsonc`\./);
 });
 
 test("refuses to overwrite a taken name that is not an instance", async (t) => {
@@ -604,7 +604,7 @@ test("writes the other answers when Access fails, leaving it to cf-os access", a
       ...("zero-trust access applications create" in failing ? [["No Access application covers", "create"] as Step] : []),
     ], account(failing));
     assert.equal(code, 0);
-    assert.match(stderr(), /Access was not set up: .*\nFix that, then run `pnpm cf-os access`/);
+    assert.match(stderr(), /Access was not set up: .*\nFix that, then run `bun run cf-os access`/);
     const file = written();
     assert.equal(valueAtPath(file, ["workers", "router", "name"]), "acme-os");
     assert.equal(valueAtPath(file, ["access", "audience"]), "<ACCESS_AUDIENCE>");
@@ -633,7 +633,7 @@ test("signed out and declining to sign in, asks for everything it cannot look up
   assert.equal(code, 0);
   assert.ok(!ran.some((line) => line.includes("auth login")), "signed in anyway");
   assert.match(stderr(), /cf is not signed in/);
-  assert.match(stderr(), /pnpm cf-os access/);
+  assert.match(stderr(), /bun run cf-os access/);
   const file = written();
   assert.equal(valueAtPath(file, ["accountId"]), FAKE_ACCOUNT);
   assert.deepEqual(valueAtPath(file, ["workers", "router", "route"]), { customDomain: "os.example.com" });
@@ -672,7 +672,7 @@ function completeAccount(overrides: Record<string, FakeReply> = {}): Record<stri
 test("deploys the file it just wrote, once asked, after checking Wrangler is signed in", async (t) => {
   const { code, root, ran, deployed, stderr, prompter } = await init(t, [...COMPLETE, ["Deploy now?", true]], completeAccount());
   assert.equal(code, 0);
-  assert.deepEqual(ran, ["pnpm exec wrangler whoami --json"]);
+  assert.deepEqual(ran, ["bunx wrangler whoami --json"]);
   assert.ok(prompter.waited.includes("Checking the Wrangler sign-in"));
   assert.equal(deployed.length, 1);
   assert.equal(deployed[0].flags.config, join(root, "init.jsonc"));
@@ -683,7 +683,7 @@ test("takes no for an answer, printing the deploy command instead", async (t) =>
   const { code, deployed, stderr } = await init(t, [...COMPLETE, ["Deploy now?", false]], completeAccount());
   assert.equal(code, 0);
   assert.deepEqual(deployed, []);
-  assert.match(stderr(), /Next: `pnpm cf-os deploy --config init\.jsonc`\./);
+  assert.match(stderr(), /Next: `bun run cf-os deploy --config init\.jsonc`\./);
 });
 
 test("in place, says to commit the file, and the deploy reads it from the default path", async (t) => {
@@ -700,7 +700,7 @@ test("offers no deploy while placeholders are left", async (t) => {
   ]);
   assert.equal(code, 0);
   // Only Wrangler's sign-in check, started at the outset in case there is a deploy to offer.
-  assert.deepEqual(ran, ["pnpm exec wrangler whoami --json"]);
+  assert.deepEqual(ran, ["bunx wrangler whoami --json"]);
   assert.deepEqual(deployed, []);
 });
 
@@ -709,8 +709,8 @@ test("offers the Wrangler sign-in before the deploy question", async (t) => {
     ...COMPLETE,
     ["Sign in to Wrangler?", true],
     ["Deploy now?", true],
-  ], completeAccount(), { tools: { "pnpm exec wrangler whoami": { status: 1 } } });
-  assert.deepEqual(ran, ["pnpm exec wrangler whoami --json", "pnpm exec wrangler login"]);
+  ], completeAccount(), { tools: { "bunx wrangler whoami": { status: 1 } } });
+  assert.deepEqual(ran, ["bunx wrangler whoami --json", "bunx wrangler login"]);
   assert.equal(deployed.length, 1);
 });
 
@@ -732,7 +732,7 @@ test("offers the cf sign-in when signed out, and looks the account up once signe
   assert.equal(await configure({ command: "init", values: { out: "init.jsonc" }, positionals: [] }, harness.ctx,
     recorded.deps), 0);
   assert.deepEqual(prompter.remaining(), []);
-  assert.ok(recorded.ran.includes("pnpm exec cf auth login --profile work"));
+  assert.ok(recorded.ran.includes("bunx cf auth login --profile work"));
   assert.ok(cf.calls.some((call) => call.args.join(" ").startsWith("workers list")), "no account lookups");
   assert.doesNotMatch(harness.stderr(), /cf is not signed in/);
   // Checked again after the sign-in, not answered from before it, and the accounts listed again.
@@ -755,7 +755,7 @@ test("asks nothing about deploying when its caller deploys, and ends Wrangler's 
   assert.equal(await configure({ command: "init", values: { out: "init.jsonc" }, positionals: [] }, harness.ctx,
     recorded.deps, { offerDeploy: false }), 0);
   assert.deepEqual(prompter.remaining(), []);
-  assert.deepEqual(recorded.ran, ["pnpm exec wrangler whoami --json"]);
+  assert.deepEqual(recorded.ran, ["bunx wrangler whoami --json"]);
   assert.deepEqual(recorded.deployed, []);
   assert.doesNotMatch(harness.stderr(), /Next:/);
   // Started at the outset; with nothing to deploy it is not left running.
@@ -873,7 +873,7 @@ const WITH_GITHUB: Step[] = [
 ];
 
 /** What init says, for a new GitHub Gatekeeper, when nothing is deployed now: the command names `--out`'s file. */
-const SECRETS_LATER = "\nAfter deploying, `pnpm cf-os secrets github --config init.jsonc` sets the github Gatekeeper's " +
+const SECRETS_LATER = "\nAfter deploying, `bun run cf-os secrets github --config init.jsonc` sets the github Gatekeeper's " +
   "OAuth credentials (redirect URI: https://acme-os.acme-sub.workers.dev/gatekeeper/github/oauth).";
 
 /** Asserts no secret value, and no `wrangler secret put` command, reached the output. */
@@ -926,7 +926,7 @@ test("once the deploy is agreed to, asks for a new OAuth Gatekeeper's credential
     secrets: [{ gatekeeper: "github", worker: "acme-os-gk-github", values: { CLIENT_ID: ID, CLIENT_SECRET: SECRET } }],
   }]);
   // Nothing uploaded yet: the Worker does not exist until the deploy creates it.
-  assert.deepEqual(ran, ["pnpm exec wrangler whoami --json"]);
+  assert.deepEqual(ran, ["bunx wrangler whoami --json"]);
   const log = stderr();
   assert.match(log, /The github Gatekeeper \(acme-os-gk-github\) needs an OAuth app before anyone can connect it:\n/);
   assert.match(log, /\n {2}Redirect URI: https:\/\/acme-os\.acme-sub\.workers\.dev\/gatekeeper\/github\/oauth$/m);
@@ -963,7 +963,7 @@ test("asks again for an optional Gatekeeper's name another application's Worker 
     github: { name: "acme-os-github" },
     homeassistant: { name: "acme-os-gk-homeassistant" },
   });
-  assert.match(stderr(), /After deploying, `pnpm cf-os secrets github --config init\.jsonc` sets the github Gatekeeper's OAuth credentials \(redirect URI: https:\/\/acme-os\.acme-sub\.workers\.dev\/gatekeeper\/github\/oauth\)\./);
+  assert.match(stderr(), /After deploying, `bun run cf-os secrets github --config init\.jsonc` sets the github Gatekeeper's OAuth credentials \(redirect URI: https:\/\/acme-os\.acme-sub\.workers\.dev\/gatekeeper\/github\/oauth\)\./);
 });
 
 test("on a rerun, preselects the file's Gatekeepers, keeps their vars, and removes a deselected one", async (t) => {
@@ -1036,7 +1036,7 @@ test("on a takeover, asks for a live Gatekeeper's missing secret before the depl
     "workers secrets list": workerSecretsReply(secrets),
   }, { secrets });
   assert.deepEqual(deployed, []);
-  assert.deepEqual(ran, ["pnpm exec wrangler whoami --json", "pnpm exec wrangler secret bulk --name acme-gk-github"]);
+  assert.deepEqual(ran, ["bunx wrangler whoami --json", "bunx wrangler secret bulk --name acme-gk-github"]);
   assert.deepEqual(inputs.map(({ input, accountId }) => [JSON.parse(input), accountId]),
     [[{ CLIENT_SECRET: SECRET }, FAKE_ACCOUNT]]);
   // Listed to find what is missing, then again to confirm the upload.
@@ -1076,14 +1076,14 @@ for (const deploy of [true, false]) {
       ...hostedAccountLive(),
       "auth whoami": { authenticated: true, email: "me@example.com" },
       "workers secrets list": workerSecretsReply(secrets),
-    }, { secrets, tools: { "pnpm exec wrangler secret bulk": { status: 1 } } });
+    }, { secrets, tools: { "bunx wrangler secret bulk": { status: 1 } } });
     const log = stderr();
-    assert.match(log, /\nThe github Gatekeeper's OAuth credentials were not set: `wrangler secret bulk --name acme-gk-github` failed\. Its output is above\. `pnpm cf-os secrets github --config init\.jsonc` tries again\./);
+    assert.match(log, /\nThe github Gatekeeper's OAuth credentials were not set: `wrangler secret bulk --name acme-gk-github` failed\. Its output is above\. `bun run cf-os secrets github --config init\.jsonc` tries again\./);
     assert.equal(deployed.length, deploy ? 1 : 0);
     // The values entered are gone, so the run does not report success, whatever the deploy did.
     assert.equal(code, 1);
     // After a deploy's log, the failure is repeated at the end.
-    const repeated = "\nThe github Gatekeeper's OAuth credentials were not set: `pnpm cf-os secrets github --config init.jsonc` sets them.";
+    const repeated = "\nThe github Gatekeeper's OAuth credentials were not set: `bun run cf-os secrets github --config init.jsonc` sets them.";
     if (deploy) assert.ok(log.endsWith(repeated), log.slice(-300));
     else assert.ok(!log.includes(repeated));
   });
@@ -1120,7 +1120,7 @@ test("on a takeover that finds no public origin, prints no redirect URI on the t
   assert.deepEqual(valueAtPath(written(), ["gatekeepers"]), { github: { name: "acme-gk-github" } });
   const log = stderr();
   assert.match(log, /No public origin was found for the instance, so <PUBLIC_ORIGIN> stands for it below\. Set workers\.router\.route and publicBaseUrl in init\.jsonc/);
-  assert.match(log, /\nAfter deploying, `pnpm cf-os secrets github --config init\.jsonc` sets the github Gatekeeper's OAuth credentials \(redirect URI: <PUBLIC_ORIGIN>\/gatekeeper\/github\/oauth\)\./);
+  assert.match(log, /\nAfter deploying, `bun run cf-os secrets github --config init\.jsonc` sets the github Gatekeeper's OAuth credentials \(redirect URI: <PUBLIC_ORIGIN>\/gatekeeper\/github\/oauth\)\./);
   assert.doesNotMatch(log, /example\.com\/gatekeeper|secret put/);
 });
 
@@ -1167,7 +1167,7 @@ const WITHOUT_CUSTOM: Step[] = [
 
 test("on a takeover, warns that leaving out a live custom Gatekeeper unbinds it", async (t) => {
   const { written, stderr } = await init(t, WITHOUT_CUSTOM, hostedWith("acme-gk-custom"));
-  assert.match(stderr(), /Warning: leaving out acme-gk-custom removes its binding, so it disappears from the app along with every user's connection to it\. The Worker keeps running; `CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef pnpm exec wrangler delete --name acme-gk-custom` removes it\./);
+  assert.match(stderr(), /Warning: leaving out acme-gk-custom removes its binding, so it disappears from the app along with every user's connection to it\. The Worker keeps running; `CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef bunx wrangler delete --name acme-gk-custom` removes it\./);
   assert.doesNotMatch(stderr(), /Warning: leaving out acme-gk-github/);
   assert.equal(valueAtPath(written(), ["customGatekeeper", "enabled"]), false);
 });
@@ -1215,7 +1215,7 @@ test("on a takeover rerun, warns that moving the custom Gatekeeper to another Wo
   const { written, stderr } = await init(t, withCustom("acme-custom"), hostedWith("acme-example"),
     { template: OWN_CUSTOM });
   assert.equal(valueAtPath(written(), ["workers", "customGatekeeper", "name"]), "acme-custom");
-  assert.match(stderr(), /Warning: leaving out acme-example removes its binding, so it disappears from the app along with every user's connection to it\. The Worker keeps running; `CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef pnpm exec wrangler delete --name acme-example` removes it\./);
+  assert.match(stderr(), /Warning: leaving out acme-example removes its binding, so it disappears from the app along with every user's connection to it\. The Worker keeps running; `CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef bunx wrangler delete --name acme-example` removes it\./);
 });
 
 test("on a takeover, leaving out the custom Gatekeeper warns of nothing when nothing binds it", async (t) => {
@@ -1990,7 +1990,7 @@ test("--take-over confirms the pin move, saying from which commit to which and w
   assert.deepEqual(seen, [{ config: TEMPLATE, out: false }]);
   const log = stderr();
   assert.match(log, new RegExp(`Moved the cloudflare-os pin from ${OLD_PIN} forward to it by 12 commits, staged and not committed, ` +
-    "as `pnpm cf-os update --to` leaves it\\. \\.cf-os/update\\.md says what the move brings"));
+    "as `bun run cf-os update --to` leaves it\\. \\.cf-os/update\\.md says what the move brings"));
   assert.ok(log.indexOf("Moved the cloudflare-os pin") < log.indexOf("found    Workshop Worker"));
   assert.match(log, new RegExp(`\\nThe cloudflare-os pin moved to ${HOSTED_COMMIT} for this takeover, staged and not committed: review what ` +
     "it brings \\(\\.cf-os/update\\.md\\) and commit it with the file\\."));
@@ -2002,7 +2002,7 @@ test("a pin move declined, or one that cannot be made, stops the takeover with n
   assert.equal(declined.code, 1);
   assert.match(declined.stderr(), new RegExp(`The pin was not moved: it is still ${OLD_PIN}, behind release ${HOSTED_RELEASE}, and ` +
     "[^\\n]*cannot be undone\\. The project is not safe to deploy over the instance yet\\. Nothing was written\\.\\n" +
-    `Run this again and accept the move, or make it with \`pnpm cf-os update --to ${HOSTED_COMMIT}\``));
+    `Run this again and accept the move, or make it with \`bun run cf-os update --to ${HOSTED_COMMIT}\``));
   assert.match(declined.stderr(), /which merges the starter's main as well as moving the pin: at a terminal it asks first, and without one it merges unasked\./);
 
   // A checkout with uncommitted changes: the exact command that moves the pin once they are dealt with.
@@ -2011,7 +2011,7 @@ test("a pin move declined, or one that cannot be made, stops the takeover with n
   const blocked = await init(t, [], liveAccount(), {
     ...takingOver(),
     pin: () => ({
-      status: "blocked", cause: "checkout", reason: dirty, behind: true, command: `pnpm cf-os update --to ${HOSTED_COMMIT}`,
+      status: "blocked", cause: "checkout", reason: dirty, behind: true, command: `bun run cf-os update --to ${HOSTED_COMMIT}`,
       from: OLD_PIN, to: HOSTED_COMMIT,
     }),
   });
@@ -2019,7 +2019,7 @@ test("a pin move declined, or one that cannot be made, stops the takeover with n
   assert.match(blocked.stderr(), new RegExp(`This project pins cloudflare-os at ${OLD_PIN}, which is behind release ${HOSTED_RELEASE}, ` +
     "and the pin could not be moved forward:\\nThe checkout has uncommitted changes"));
   assert.match(blocked.stderr(), /The project is not safe to deploy over the instance yet\. Nothing was written\./);
-  assert.match(blocked.stderr(), new RegExp(`move the pin with \`pnpm cf-os update --to ${HOSTED_COMMIT}\``));
+  assert.match(blocked.stderr(), new RegExp(`move the pin with \`bun run cf-os update --to ${HOSTED_COMMIT}\``));
 
   // A submodule that is not checked out was never compared, so no command that might roll the pin back is offered.
   const uncompared = await init(t, [], liveAccount(), {
@@ -2037,11 +2037,11 @@ test("a pin move declined, or one that cannot be made, stops the takeover with n
     ...takingOver(),
     pin: ({ root }) => ({
       status: "moved", path: "cloudflare-os", from: OLD_PIN, to: HOSTED_COMMIT, commits: 12, brief: join(root, BRIEF), installed: false,
-      problems: ["`pnpm install` failed. Run it again to see why, and fix that first."],
+      problems: ["`bun install` failed. Run it again to see why, and fix that first."],
     }),
   });
   assert.equal(undone.code, 1);
-  assert.match(undone.stderr(), /but the move left work undone:\n {2}`pnpm install` failed\./);
+  assert.match(undone.stderr(), /but the move left work undone:\n {2}`bun install` failed\./);
 
   for (const { root, events, deployed, prompter } of [declined, blocked, uncompared, undone]) {
     // Stopped before the catalog was read, with no question about the instance asked.
@@ -2049,7 +2049,7 @@ test("a pin move declined, or one that cannot be made, stops the takeover with n
     assert.ok(!prompter.asked.some(({ message }) => message.startsWith("Admin emails")));
     assert.deepEqual(deployed, []);
     assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
-    assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+    assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
   }
 });
 
@@ -2071,7 +2071,7 @@ test("--take-over stops on a command made before the instance moved on, and on a
     // The pin was never touched, nor compared.
     assert.deepEqual(moves, []);
     assert.deepEqual(events, []);
-    assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+    assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
   }
 
   // Mixed releases with no command to judge them by: the highest run number is what the pin is held against.
@@ -2088,23 +2088,23 @@ test("--take-over without a terminal fails naming the import command, with every
   // No client: nothing is read from an account before it stops.
   const harness = testContext({ root, prompter: null, flags: { account: FAKE_ACCOUNT } });
   assert.equal(await run({ command: "init", values, positionals: [] }, harness.ctx), 1);
-  const command = `pnpm cf-os import moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api --release ${HOSTED_RELEASE} ` +
+  const command = `bun run cf-os import moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api --release ${HOSTED_RELEASE} ` +
     `--commit ${HOSTED_COMMIT} --out deployment.jsonc`;
   assert.equal(harness.stderr(), noTerminalTakeOver(command));
   assert.ok(harness.stderr().includes(`there is no terminal to ask them at. Without one, run:\n  ${command}\n`));
-  assert.match(harness.stderr(), /moves the project's cloudflare-os pin forward to the release the instance runs/);
+  assert.match(harness.stderr(), /merges upstream into this fork up to the release the instance runs/);
   assert.deepEqual(harness.json, []);
 
   // The sign-in, the file read and the file written are part of the command too; flags never given are not.
   const elsewhere = testContext({ root, prompter: null, flags: { profile: "work", config: "staging.jsonc" } });
   assert.equal(await run({ command: "init", values: { "take-over": "acme", out: "filled.jsonc" }, positionals: [] }, elsewhere.ctx), 1);
-  assert.ok(elsewhere.stderr().includes("\n  pnpm cf-os import acme --profile work --config staging.jsonc --out filled.jsonc\n"));
+  assert.ok(elsewhere.stderr().includes("\n  bun run cf-os import acme --profile work --config staging.jsonc --out filled.jsonc\n"));
   const inPlace = testContext({ root, prompter: null, flags: { config: "staging.jsonc" } });
   assert.equal(await run({ command: "init", values: { "take-over": "acme" }, positionals: [] }, inPlace.ctx), 1);
-  assert.ok(inPlace.stderr().includes("\n  pnpm cf-os import acme --config staging.jsonc --out staging.jsonc\n"));
+  assert.ok(inPlace.stderr().includes("\n  bun run cf-os import acme --config staging.jsonc --out staging.jsonc\n"));
 
   assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("refuses a take-over flag of the wrong form, or one given without --take-over, before anything is read", async (t) => {
@@ -2133,9 +2133,9 @@ test("--take-over needs the cf sign-in, as a takeover reads the account", async 
   const { code, root, stderr, events, moves } = await init(t, [["Sign in to cf?", false]],
     { "auth whoami": { authenticated: false, error: "Not logged in" } }, takingOver());
   assert.equal(code, 1);
-  assert.match(stderr(), /cf is not signed in, and taking over acme reads it from your account\. Sign in \(`pnpm exec cf auth login`\), then run this again\. Nothing was moved or written\./);
+  assert.match(stderr(), /cf is not signed in, and taking over acme reads it from your account\. Sign in \(`bunx cf auth login`\), then run this again\. Nothing was moved or written\./);
   assert.deepEqual([events, moves], [[], []]);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 /**
@@ -2207,7 +2207,7 @@ test("--take-over with --router and --backend takes over an instance deployed un
   assert.match(unnamed.stderr(), /No hosted instance "moss" here: the account lacks its router Worker, its backend Worker, or both\./);
   assert.match(unnamed.stderr(), /pass its name with --router <name> and --backend <name>[\s\S]*Nothing was moved or written\.$/);
   assert.deepEqual([unnamed.moves, unnamed.events], [[], []]);
-  assert.deepEqual(readdirSync(unnamed.root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(unnamed.root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 
   // On a rerun, the file is the instance's own by its router's name, so the custom Gatekeeper stays on the Worker it names.
   const own = TEMPLATE.replace('"<ROUTER_WORKER_NAME>"', '"moss-os"').replace('"<CLOUDFLARE_ACCOUNT_ID>"', `"${FAKE_ACCOUNT}"`)
@@ -2327,10 +2327,10 @@ test("a takeover that moves the pin after this run read the catalog stops, namin
   assert.ok(log.endsWith(`The cloudflare-os pin is at ${HOSTED_COMMIT} from here on, staged and not committed, but this run read the ` +
     "Gatekeeper catalog before the move, and what reads it stays loaded as the old pin had it. So it stops here, with nothing " +
     "written. Run the takeover again, which reads it at the new pin:\n" +
-    `  pnpm cf-os init --take-over acme --account ${FAKE_ACCOUNT} --out init.jsonc`), log);
+    `  bun run cf-os init --take-over acme --account ${FAKE_ACCOUNT} --out init.jsonc`), log);
   assert.deepEqual(deployed, []);
   assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 
   // A pin already at the release moves nothing, so the catalog it read is the one of the pin it deploys.
   const current = await init(t, [...NEW_THEN_TAKEOVER, ...TAKEOVER], liveAccount());
@@ -2353,7 +2353,7 @@ test("run by a command that deploys, a takeover that moves the pin stops before 
     "it, and would deploy the new pin's code under the old pin's. So it stops here, with nothing written and nothing deployed. " +
     "Run the same command again: it reads the project at the new pin, and the takeover goes on from there."), moved.stderr());
   assert.equal(readFileSync(join(moved.root, "deployment.jsonc"), "utf8"), TEMPLATE);
-  assert.deepEqual(readdirSync(moved.root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(moved.root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 
   // The name of a new deployment that turns out to be an instance's goes through the same gate.
   const named = await init(t, [
@@ -2361,7 +2361,7 @@ test("run by a command that deploys, a takeover that moves the pin stops before 
   ], liveAccount(), { pin: behindRelease, offerDeploy: false });
   assert.equal(named.code, 1);
   assert.match(named.stderr(), /Run the same command again: it reads the project at the new pin/);
-  assert.deepEqual(readdirSync(named.root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(named.root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 
   // Run again, the pin is where the release is: nothing moves, and the caller carries on with a file written.
   const rerun = await init(t, [...menu, ...TAKEOVER.slice(0, -1)], liveAccount(), { offerDeploy: false });
@@ -2386,20 +2386,20 @@ test("a takeover of Workers that name no release stops, naming the flag that say
   assert.equal(code, 1);
   assert.ok(stderr().endsWith("No Worker of the instance says which release it runs, and no --release was given: could not determine the " +
     "commit; pass --commit, or copy the command from the deploy flow.\n" +
-    `With init, --commit goes with the instance: \`pnpm cf-os init --take-over acme --account ${FAKE_ACCOUNT} --commit <sha> --out init.jsonc\`.\n` +
+    `With init, --commit goes with the instance: \`bun run cf-os init --take-over acme --account ${FAKE_ACCOUNT} --commit <sha> --out init.jsonc\`.\n` +
     "If this project has already deployed over the instance, that is why: Workers it deploys name no release, and the deploy flow " +
     "has no command for them. The commit to pass is then the cloudflare-os commit it deployed them from, which is the project's " +
     "pin unless the pin has moved since: `git -C cloudflare-os rev-parse HEAD` prints the commit checked out, which a pin " +
     "staged and not yet committed is too.\n" +
     "Nothing was moved or written."), stderr());
   assert.deepEqual(moves, []);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 
   // A rerun from the file a takeover wrote and a deploy followed: the file being the instance's own says why.
   const own = TEMPLATE.replace('"<ROUTER_WORKER_NAME>"', '"acme"').replace('"<CLOUDFLARE_ACCOUNT_ID>"', `"${FAKE_ACCOUNT}"`);
   const rerun = await init(t, menu, deployedOver(), { template: own, values: {} });
   assert.equal(rerun.code, 1);
-  assert.ok(rerun.stderr().includes(`\`pnpm cf-os init --take-over acme --account ${FAKE_ACCOUNT} --commit <sha>\`.\n` +
+  assert.ok(rerun.stderr().includes(`\`bun run cf-os init --take-over acme --account ${FAKE_ACCOUNT} --commit <sha>\`.\n` +
     "The deployment file is already this instance's, so this project has most likely deployed over it: Workers it deploys name " +
     "no release, and the deploy flow has no command for them. The commit to pass is then the cloudflare-os commit it deployed " +
     "them from, which is the project's pin unless the pin has moved since: `git -C cloudflare-os rev-parse HEAD` prints the " +
@@ -2432,18 +2432,18 @@ test("the command a stop names for --commit keeps every flag the run was given",
     { flags: { account: FAKE_ACCOUNT, profile: "work", config: "deployment.jsonc" }, values });
   assert.equal(code, 1);
   assert.match(stderr(), /The releases named cannot be put in order \([^)]*dev-k3x9[^)]*dev-p7q2[^)]*\)/);
-  const command = `pnpm cf-os init --take-over moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api --commit <sha> ` +
+  const command = `bun run cf-os init --take-over moss --account ${FAKE_ACCOUNT} --router moss-os --backend moss-api --commit <sha> ` +
     "--profile work --config deployment.jsonc --out init.jsonc";
   assert.ok(stderr().endsWith(`With init, --commit goes with the instance: \`${command}\`.\nNothing was moved or written.`), stderr());
   // With the commit in the placeholder's place, it is this run's own command line again: the custom names are not lost.
-  assert.deepEqual(parseCommandLine(command.replace("<sha>", HOSTED_COMMIT).split(" ").slice(2)), {
+  assert.deepEqual(parseCommandLine(command.replace("<sha>", HOSTED_COMMIT).split(" ").slice(3)), {
     command: "init", positionals: [], values: {
       "take-over": "moss", account: FAKE_ACCOUNT, router: "moss-os", backend: "moss-api", commit: HOSTED_COMMIT,
       profile: "work", config: "deployment.jsonc", out: "init.jsonc",
     },
   });
   assert.deepEqual(moves, []);
-  assert.deepEqual(readdirSync(root).toSorted(), ["cloudflare-os", "deployment.jsonc"]);
+  assert.deepEqual(readdirSync(root).toSorted(), ["deployment.jsonc", "node_modules", "packages"]);
 });
 
 test("a write that fails after the takeover moved the pin says the pin stays moved", async (t) => {

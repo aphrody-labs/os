@@ -63,7 +63,7 @@ test("rejects an audience no application in the account has, and names cf-os acc
   const found = await problems({ ...matchingAccount(), accessApps: [] });
   assert.equal(found.length, 1);
   assert.match(found[0], /no Access application .* has AUD tag aud-1/);
-  assert.match(found[0], /pnpm cf-os access/);
+  assert.match(found[0], /bun run cf-os access/);
 });
 
 test("rejects an application that does not cover the router's hostname", async () => {
@@ -208,7 +208,7 @@ test("warns in one line about a Gatekeeper secret that is not set, naming `cf-os
   });
   assert.deepEqual(await gatekeeperSecretWarnings(client, withGatekeepers, catalog), [
     "Warning: acme-gk-github has no CLIENT_SECRET; nobody can connect the github Gatekeeper until " +
-    "`pnpm cf-os secrets github` sets it.",
+    "`bun run cf-os secrets github` sets it.",
   ]);
   // Home Assistant takes no secrets, so it is never looked up.
   assert.deepEqual(client.calls, ["listWorkerSecrets"]);
@@ -216,13 +216,13 @@ test("warns in one line about a Gatekeeper secret that is not set, naming `cf-os
   const none = memoryClient({ workers: [{ name: "acme-gk-github" }] });
   assert.deepEqual(await gatekeeperSecretWarnings(none, withGatekeepers, catalog), [
     "Warning: acme-gk-github has no CLIENT_ID or CLIENT_SECRET; nobody can connect the github Gatekeeper until " +
-    "`pnpm cf-os secrets github` sets them.",
+    "`bun run cf-os secrets github` sets them.",
   ]);
 });
 
 test("tells a Gatekeeper not deployed yet that `cf-os secrets` sets every secret after the deploy", async () => {
   assert.deepEqual(await gatekeeperSecretWarnings(memoryClient({}), withGatekeepers, catalog), [
-    "Warning: acme-gk-github is not deployed yet; after the deploy, `pnpm cf-os secrets github` sets its " +
+    "Warning: acme-gk-github is not deployed yet; after the deploy, `bun run cf-os secrets github` sets its " +
     "CLIENT_ID and CLIENT_SECRET.",
   ]);
 });
@@ -231,10 +231,10 @@ test("names `cf-os secrets` with the --config flag it is given, so it reads the 
   const client = memoryClient({ workers: [{ name: "acme-gk-github" }], secrets: { "acme-gk-github": ["CLIENT_ID"] } });
   assert.deepEqual(await gatekeeperSecretWarnings(client, withGatekeepers, catalog, " --config staging.jsonc"), [
     "Warning: acme-gk-github has no CLIENT_SECRET; nobody can connect the github Gatekeeper until " +
-    "`pnpm cf-os secrets github --config staging.jsonc` sets it.",
+    "`bun run cf-os secrets github --config staging.jsonc` sets it.",
   ]);
   assert.deepEqual(await gatekeeperSecretWarnings(memoryClient({}), withGatekeepers, catalog, " --config staging.jsonc"), [
-    "Warning: acme-gk-github is not deployed yet; after the deploy, `pnpm cf-os secrets github --config staging.jsonc` " +
+    "Warning: acme-gk-github is not deployed yet; after the deploy, `bun run cf-os secrets github --config staging.jsonc` " +
     "sets its CLIENT_ID and CLIENT_SECRET.",
   ]);
 });
@@ -387,7 +387,7 @@ test("keeps only the warnings before a secrets read that is not permitted, thoug
   }, { delay: (args) => args.includes("acme-gk-githubenterprise") ? 0 : args.includes("acme-gk-gitlab") ? 20 : 10 });
   assert.deepEqual(await gatekeeperSecretWarnings(cfClient({ spawn: cf.spawn }), threeOAuth, threeOAuthCatalog()), [
     "Warning: acme-gk-github has no CLIENT_SECRET; nobody can connect the github Gatekeeper until " +
-    "`pnpm cf-os secrets github` sets it.",
+    "`bun run cf-os secrets github` sets it.",
   ]);
 });
 
@@ -508,7 +508,7 @@ test("refuses a Worker whose live migration tag is none of the configuration's, 
     "configuration for it (v0, v1).\n" +
     "Deploying would put older code over storage a newer release has already migrated, which cannot be undone, so " +
     "nothing was built or deployed. Move the pin to what those Workers run, or past it, first: " +
-    "`pnpm cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one " +
+    "`bun run cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one " +
     "(their live versions, which the hosted flow uploaded, name release r004945-6c8d301, built from commit 6c8d301: pass " +
     "it only where this project's pin is behind that commit, as `update --to` an older commit moves the pin back); " +
     "or take the instance over again with a fresh command from the hosted deploy flow, which moves the pin forward " +
@@ -528,14 +528,14 @@ test("refuses a Worker storing a class no migration of the configuration creates
 });
 
 /** The fix a refusal names when it cannot say which commit the refused Workers run. */
-const GENERIC_FIX = /first: `pnpm cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one; or take/;
+const GENERIC_FIX = /first: `bun run cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one; or take/;
 
 /**
  * The fix a refusal names when the refused Workers' live versions name release `id`, built from
  * `sha7`: the same command, the commit still the operator's to supply, and the release beside it
  * with the one case it is the commit to pass in.
  */
-const namedFix = (id: string, sha7: string) => new RegExp("first: `pnpm cf-os update --to <commit>`, with the cloudflare-os commit " +
+const namedFix = (id: string, sha7: string) => new RegExp("first: `bun run cf-os update --to <commit>`, with the cloudflare-os commit " +
   "those Workers were deployed from or a newer one \\(their live versions, which the hosted flow uploaded, name release " +
   `${id}, built from commit ${sha7}: pass it only where this project's pin is behind that commit, as \`update --to\` an ` +
   "older commit moves the pin back\\); or take");

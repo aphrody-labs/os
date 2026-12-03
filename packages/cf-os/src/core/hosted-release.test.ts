@@ -464,7 +464,7 @@ test("refuses a --commit that is not the release's commit", () => {
   const alone = decideCommit(reports, { commit: other });
   assert.equal(!alone.ok && alone.reason, "mismatch");
   assert.match(alone.ok ? "" : alone.message, /is not the commit of r004945-6c8d301, the release the instance runs, which ends in 6c8d301/);
-  assert.match(alone.ok ? "" : alone.message, /pnpm cf-os update --to <commit>/);
+  assert.match(alone.ok ? "" : alone.message, /bun run cf-os update --to <commit>/);
   // Nor, of mixed releases, the newest one's.
   const mixed = decideCommit([...reports, report("acme-gk-github", NEWER)], { commit: other });
   assert.equal(!mixed.ok && mixed.reason, "mismatch");

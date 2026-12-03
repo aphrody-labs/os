@@ -322,7 +322,7 @@ test("gives the router the public route, the frontend, and every service binding
 
 /**
  * The hosted deploy preinstalls this one on every fresh instance (`PREINSTALL` in
- * cloudflare-os/scripts/release/manifest-lib.ts), so a starter that skipped it would not be the same
+ * scripts/release/manifest-lib.ts), so a starter that skipped it would not be the same
  * topology: a migrated instance would show none of its existing schedules, and the
  * Durable Objects holding them would be orphaned behind a Worker nothing is bound to.
  */
@@ -812,7 +812,7 @@ test("deploys upstream's PDF renderer first, and binds Google to it", async () =
     [{ binding: "PDF_RENDERER", service: "acme-cloudflare-os-pdf-renderer", entrypoint: "PdfRenderer" }]);
   assert.deepEqual(deployWaves(withGoogle, googleCatalog)[0], ["pdfRenderer"]);
   assert.ok(buildCommands(withGoogle, googleCatalog).flat()
-    .some(({ args }) => args.join(" ") === "--dir cloudflare-os exec vp run -F @gadgets/pdf-renderer --no-cache build"));
+    .some(({ args }) => args.join(" ") === "exec vp run -F @gadgets/pdf-renderer --no-cache build"));
 
   // A name of its own goes to the Worker and to the binding.
   const named = variant((c) => { Object.assign(c, structuredClone(withGoogle)); c.workers.pdfRenderer = { name: "acme-pdf" }; });
@@ -849,10 +849,10 @@ test("deploys upstream's PDF renderer first, and binds Google to it", async () =
 test("locates and names every Worker by its id", () => {
   const ids: WorkerId[] = ["router", "customGatekeeper", "gatekeepers.github", "gatekeepers.mcpportal"];
   assert.deepEqual(ids.map((id) => workerDir(id, catalog)), [
-    "cloudflare-os/packages/router",
+    "packages/router",
     "packages/custom-gatekeeper",
-    "cloudflare-os/packages/gatekeeper-github",
-    "cloudflare-os/packages/gatekeeper-mcp-portal",
+    "packages/gatekeeper-github",
+    "packages/gatekeeper-mcp-portal",
   ]);
   assert.deepEqual(ids.map((id) => workerName(withOptional, id)), [
     "acme-cloudflare-os", "acme-cloudflare-os-custom", "acme-cloudflare-os-github", "acme-cloudflare-os-mcpportal",
@@ -980,9 +980,9 @@ test("routes an optional Gatekeeper's own Workers AI binding through the Worksho
 test("builds each optional Gatekeeper by its package name, uncached", () => {
   const chains = buildCommands(withOptional, catalog).map((chain) => chain.map(({ args }) => args.join(" ")));
   assert.ok(chains.some((chain) => chain.length === 1 &&
-    chain[0] === "--dir cloudflare-os exec vp run -F @gadgets/github-gatekeeper --no-cache build"), chains.join("\n"));
+    chain[0] === "exec vp run -F @gadgets/github-gatekeeper --no-cache build"), chains.join("\n"));
   assert.ok(chains.some((chain) => chain.length === 1 &&
-    chain[0] === "--dir cloudflare-os exec vp run -F @gadgets/mcp-portal-gatekeeper --no-cache build"), chains.join("\n"));
+    chain[0] === "exec vp run -F @gadgets/mcp-portal-gatekeeper --no-cache build"), chains.join("\n"));
 });
 
 /** {@link validConfig} with `gatekeepers` set to `gatekeepers`, whatever its shape. */
@@ -1034,7 +1034,7 @@ test("rejects a Gatekeeper the catalog does not offer, or vars it would not take
   refuses({ jira: { name: "acme-gk-jira" } },
     /gatekeepers.jira: upstream has no such Gatekeeper. Available: github, homeassistant, mcpportal\./);
   refuses({ github: { name: "acme-gk-github", vars: { CLIENT_SECRET: "s3cret" } } },
-    /gatekeepers.github.vars.CLIENT_SECRET is a secret.*`CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef pnpm exec wrangler secret put CLIENT_SECRET --name acme-gk-github`/);
+    /gatekeepers.github.vars.CLIENT_SECRET is a secret.*`CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef bunx wrangler secret put CLIENT_SECRET --name acme-gk-github`/);
   refuses({ github: { name: "acme-gk-github" } },
     /the Gatekeeper catalog could not be read, so none can be deployed: no submodule/,
     { offered: [], excluded: [], unavailable: "no submodule" });

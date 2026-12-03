@@ -39,7 +39,7 @@ export interface GlobalFlags {
 
 /** One command's world. */
 export interface Context {
-  /** The project root: the directory holding `deployment.jsonc` and `cloudflare-os/`. */
+  /** The project root: the directory holding `deployment.jsonc` and `packages/`. */
   root: string;
   /** Where the command was run, which relative paths in flags resolve against. */
   cwd: string;

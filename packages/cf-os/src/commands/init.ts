@@ -116,7 +116,7 @@ import {
   type PinMover,
   type PinOutcome,
 } from "./import.ts";
-import { importCommand, initCommand, takeOverOf } from "./scaffold.ts";
+import { importCommand, initCommand, takeOverOf } from "../takeover.ts";
 import { BRIEF, movePin } from "./update.ts";
 
 const accountIdPattern = /^[a-f\d]{32}$/i;
@@ -127,10 +127,10 @@ const UNKNOWN_ORIGIN = "<PUBLIC_ORIGIN>";
 /** Without a terminal, what to run instead. */
 export const NO_TERMINAL =
   "cf-os init asks questions, and there is no terminal to ask them at. Without one, take over a " +
-  "hosted instance with `pnpm cf-os import <instance> --account <id> --out deployment.jsonc`, or " +
+  "hosted instance with `bun run cf-os import <instance> --account <id> --out deployment.jsonc`, or " +
   "edit deployment.jsonc by hand: optional Gatekeepers are entries in `gatekeepers`, and " +
   "`customGatekeeper.enabled: false` drops the example custom one; an MCP portal needs " +
-  "`gatekeepers.mcpportal.vars.MCP_PORTAL_URL`. Then `pnpm cf-os access` sets up Access.";
+  "`gatekeepers.mcpportal.vars.MCP_PORTAL_URL`. Then `bun run cf-os access` sets up Access.";
 
 /**
  * Without a terminal, what to run instead of `cf-os init --take-over`: `command`, the `cf-os import`
@@ -139,10 +139,10 @@ export const NO_TERMINAL =
 export function noTerminalTakeOver(command: string): string {
   return "cf-os init --take-over asks questions (which Gatekeepers to deploy, the names of the Workers it adds), " +
     `and there is no terminal to ask them at. Without one, run:\n  ${command}\n` +
-    "It moves the project's cloudflare-os pin forward to the release the instance runs, staged and not " +
+    "It merges upstream into this fork up to the release the instance runs, staged and not " +
     "committed, then writes what it found, asking nothing. Fill in what it lists by hand (optional Gatekeepers " +
     "are entries in `gatekeepers`, and `customGatekeeper.enabled: false` drops the example custom one), then " +
-    "`pnpm cf-os check`.";
+    "`bun run cf-os check`.";
 }
 
 /** What init runs besides `cf` lookups, so tests can record it instead. */
@@ -400,7 +400,7 @@ async function chooseAccount(
   if (client) {
     const account = await resolveAccount(ctx, client, file, {
       question: "Which account?",
-      rerun: "pnpm cf-os init --account <id>",
+      rerun: "bun run cf-os init --account <id>",
       where,
     });
     if (!account) throw new Error("No account to configure.");
@@ -481,7 +481,7 @@ async function chooseRoute(session: Session, name: string): Promise<RouteChoice>
 async function setUpAccess(session: Session, target: AccessTarget): Promise<DeploymentEdit[]> {
   const { ctx, client } = session;
   if (!client) {
-    ctx.out.log("cf is signed out, so Access was not set up. Sign in, then run `pnpm cf-os access`.");
+    ctx.out.log("cf is signed out, so Access was not set up. Sign in, then run `bun run cf-os access`.");
     return [];
   }
   // Access is the one step `cf-os access` can redo alone, so a failure here leaves it for that rather
@@ -490,7 +490,7 @@ async function setUpAccess(session: Session, target: AccessTarget): Promise<Depl
     return await accessEditsFor(session, client, target);
   } catch (error) {
     if (!(error instanceof CfAuthError || error instanceof CfError)) throw error;
-    ctx.out.log(`Access was not set up: ${error.message}\nFix that, then run \`pnpm cf-os access\`.`);
+    ctx.out.log(`Access was not set up: ${error.message}\nFix that, then run \`bun run cf-os access\`.`);
     return [];
   }
 }
@@ -499,7 +499,7 @@ async function accessEditsFor(session: Session, client: CloudflareClient, target
   const { prompter, ctx } = session;
   const found = await lookupAccess(client, target);
   if (found.kind === "no-organization") {
-    ctx.out.log(`${found.reason} Skipping Access for now: run \`pnpm cf-os access\` once it exists.`);
+    ctx.out.log(`${found.reason} Skipping Access for now: run \`bun run cf-os access\` once it exists.`);
     return [];
   }
 
@@ -536,7 +536,7 @@ async function accessEditsFor(session: Session, client: CloudflareClient, target
     ...wildcard
       ? [{ value: "reuse" as const, label: `Use "${wildcard.name}"`, hint: "its policy decides who gets in" }]
       : [],
-    { value: "skip" as const, label: "Skip", hint: "run `pnpm cf-os access` later" },
+    { value: "skip" as const, label: "Skip", hint: "run `bun run cf-os access` later" },
   ]);
   await addProvider();
   if (choice === "skip") return [];
@@ -924,7 +924,7 @@ async function takeover(
 ): Promise<Configured | null> {
   const { prompter, ctx, account } = session;
   const client = session.client!;
-  const instance = chosen?.instance ?? await pickInstance(ctx, client, account.id, "pnpm cf-os import --account <id>");
+  const instance = chosen?.instance ?? await pickInstance(ctx, client, account.id, "bun run cf-os import --account <id>");
   if (!instance) return null;
   const admitted = await session.admit(instance, chosen?.flags ?? {});
   if (!admitted) return null;
@@ -959,7 +959,7 @@ async function takeover(
   const liveCustom = liveCustomGatekeeper(file, account.id, instance, core.router, inventory.workers);
   const unbinds = (name: string) => ctx.out.log(`Warning: leaving out ${name} removes its binding, so it ` +
     "disappears from the app along with every user's connection to it. The Worker keeps running; " +
-    `\`CLOUDFLARE_ACCOUNT_ID=${account.id} pnpm exec wrangler delete --name ${name}\` removes it.`);
+    `\`CLOUDFLARE_ACCOUNT_ID=${account.id} bunx wrangler delete --name ${name}\` removes it.`);
   [...passedOver, ...found.filter(({ slug }) => !choice.slugs.includes(slug))].forEach(({ name }) => unbinds(name));
   if (!choice.custom) liveCustom.forEach(unbinds);
   // A rerun keeps the custom Gatekeeper on the Worker the file names, which holds its users' connections.
@@ -1009,7 +1009,7 @@ async function takeover(
     ...asked,
   ];
   if (!discovery.edits.some((edit) => edit.path.join(".") === "access.audience")) {
-    ctx.out.log("No Access application was found for this instance. After writing, `pnpm cf-os access` " +
+    ctx.out.log("No Access application was found for this instance. After writing, `bun run cf-os access` " +
       "finds or creates one for its hostname.");
   }
   const originFound = discovery.edits.some((edit) => edit.path.join(".") === "workers.router.route");
@@ -1120,15 +1120,15 @@ async function askSecrets(
  */
 export function nextStep(file: Record<string, unknown>, where: string, configFlag: string): string {
   const left = placeholderPaths(file);
-  if (!left.length) return `Next: \`pnpm cf-os deploy${configFlag}\`.`;
+  if (!left.length) return `Next: \`bun run cf-os deploy${configFlag}\`.`;
   const access = left.filter((path) => path.startsWith("access."));
   const other = left.filter((path) => !path.startsWith("access."));
   return [
     `Still placeholders in ${where}:`,
     ...left.map((path) => `  ${path}`),
-    ...access.length ? [`\`pnpm cf-os access${configFlag}\` fills ${access.join(" and ")}.`] : [],
+    ...access.length ? [`\`bun run cf-os access${configFlag}\` fills ${access.join(" and ")}.`] : [],
     ...other.length ? [`Fill in ${other.length === 1 ? "that one" : "the rest"} by hand.`] : [],
-    `Then: \`pnpm cf-os deploy${configFlag}\`.`,
+    `Then: \`bun run cf-os deploy${configFlag}\`.`,
   ].join("\n");
 }
 
@@ -1231,12 +1231,12 @@ export async function configure(
     }
     if (!client && takeOver) {
       ctx.out.log(`cf is not signed in, and taking over ${takeOver.instance} reads it from your account. Sign in ` +
-        "(`pnpm exec cf auth login`), then run this again. Nothing was moved or written.");
+        "(`bunx cf auth login`), then run this again. Nothing was moved or written.");
       return 1;
     }
     if (!client) {
       ctx.out.log("cf is not signed in, so nothing can be looked up in your account: you will type the " +
-        "values, and Access is left for later. To sign in first: `pnpm exec cf auth login`.\n");
+        "values, and Access is left for later. To sign in first: `bunx cf auth login`.\n");
     }
 
     // Read on first use, and once: a pin move that follows a read stops the run at the gate.

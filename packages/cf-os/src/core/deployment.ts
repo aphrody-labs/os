@@ -23,14 +23,14 @@ import { BUILT_IN_GATEKEEPER_SLUGS, WORKER_NAME } from "./naming.ts";
  * it.
  */
 export const PACKAGE_DIRS = {
-  router: "cloudflare-os/packages/router",
-  workshop: "cloudflare-os/packages/workshop-backend",
-  context: "cloudflare-os/packages/gatekeeper-context",
-  scheduler: "cloudflare-os/packages/gatekeeper-scheduler",
-  websearch: "cloudflare-os/packages/gatekeeper-websearch",
+  router: "packages/router",
+  workshop: "packages/workshop-backend",
+  context: "packages/gatekeeper-context",
+  scheduler: "packages/gatekeeper-scheduler",
+  websearch: "packages/gatekeeper-websearch",
   customGatekeeper: "packages/custom-gatekeeper",
   errorReporter: "packages/error-reporter",
-  pdfRenderer: "cloudflare-os/packages/pdf-renderer",
+  pdfRenderer: "packages/pdf-renderer",
 } as const;
 
 /** A key of {@link PACKAGE_DIRS}: one of the starter's own Workers. */
@@ -167,7 +167,7 @@ const customGatekeeperPaths = [
 
 /**
  * An install slug, mirroring `SLUG_RE` and `MAX_SLUG_LEN` in
- * cloudflare-os/scripts/release/manifest-lib.ts: the one charset that survives the round trip
+ * scripts/release/manifest-lib.ts: the one charset that survives the round trip
  * through a `GATEKEEPER_<SLUG>` binding name and back to a route.
  */
 const slugPattern = /^[a-z][a-z0-9]*$/;
@@ -540,7 +540,7 @@ export function validateGatekeepers(config: DeploymentConfig, catalog: Gatekeepe
       if (offered.secrets.some((input) => input.name === key)) {
         throw new Error(
           `gatekeepers.${slug}.vars.${key} is a secret, and this file is committed. Remove it, then ` +
-          `set it with \`CLOUDFLARE_ACCOUNT_ID=${config.accountId} pnpm exec wrangler secret put ${key} --name ${entry.name}\`.`);
+          `set it with \`CLOUDFLARE_ACCOUNT_ID=${config.accountId} bunx wrangler secret put ${key} --name ${entry.name}\`.`);
       }
     }
     for (const input of offered.vars) {
@@ -613,8 +613,8 @@ export function aiGatewayPlan(config: DeploymentConfig): AiGatewayPlan | null {
 
 /**
  * The deploy-time half of `AiGatewayConfig`'s constructor checks
- * (cloudflare-os/packages/workshop-backend/src/ai-gateway.ts), mirroring `resolveAiGateway()` in
- * cloudflare-os/scripts/preview/staging-config.ts. A configuration the backend would reject belongs
+ * (packages/workshop-backend/src/ai-gateway.ts), mirroring `resolveAiGateway()` in
+ * scripts/preview/staging-config.ts. A configuration the backend would reject belongs
  * in a failed `cf-os check`, not in somebody's first chat.
  */
 function validateAiGateway(config: DeploymentConfig): void {
@@ -820,7 +820,7 @@ export function generateConfigs(
       entrypoint: "GatekeeperVendor",
     }] : []),
     // No props: upstream's deploy service passes none to any Gatekeeper but Context
-    // (`propsByPackage` in cloudflare-os/scripts/release/manifest-lib.ts).
+    // (`propsByPackage` in scripts/release/manifest-lib.ts).
     ...optional.map(([slug, entry]) => ({
       binding: gatekeeperBinding(slug),
       service: entry.name,
@@ -886,7 +886,7 @@ export function generateConfigs(
   // Base config as upstream ships it -- migrations, rules, build command -- plus the common block,
   // the operator's vars, and `BASE_URL`, which upstream's optional Gatekeepers build their OAuth
   // redirect and every absolute link from, and throw without. The value is the one the hosted
-  // release templates (`buildWorkerEntry` in cloudflare-os/scripts/release/manifest-lib.ts). One
+  // release templates (`buildWorkerEntry` in scripts/release/manifest-lib.ts). One
   // with a Workers AI binding of its own (Google, for Drive PDFs) gets the Workshop's gateway as its
   // `CF_AI_GATEWAY`, as Web Search does; unset, it calls Workers AI through no gateway.
   const gatekeepers: Record<string, ProdWranglerConfig> = {};
@@ -919,12 +919,7 @@ export function generateConfigs(
 // `--no-cache` goes before the task name. Everything after it is `[ADDITIONAL_ARGS]`, forwarded to
 // the task's own command -- `vp run -F x build --no-cache` reaches `tsc` as an unknown option.
 
-/** `vp run --no-cache <task>` for a package in the submodule's workspace. */
-function submoduleBuild(pkg: string, task = "build"): string[] {
-  return ["--dir", "cloudflare-os", "exec", "vp", "run", "-F", pkg, "--no-cache", task];
-}
-
-/** `vp run --no-cache <task>` for a package in this repository's own workspace. */
+/** `vp run --no-cache <task>` for a package of this workspace. */
 function ownBuild(pkg: string, task = "build"): string[] {
   return ["exec", "vp", "run", "-F", pkg, "--no-cache", task];
 }
@@ -940,7 +935,7 @@ function ownBuild(pkg: string, task = "build"): string[] {
  *
  * `--no-cache` on every one. A cache hit is only as good as its fingerprint, which is cheap to get
  * wrong on a build you can re-run and expensive on a deploy you cannot; it is upstream's rule for
- * the same reason (cloudflare-os/scripts/deploy-scripts.test.ts). It also restores the full ambient
+ * the same reason (scripts/deploy-scripts.test.ts). It also restores the full ambient
  * environment, which is the belt to `workshop-frontend`'s `env: ['VITE_*']` braces: under a *cached*
  * `vp` run only declared patterns survive, and an undeclared variable is dropped from the command
  * and from the fingerprint both.
@@ -957,30 +952,30 @@ export function buildCommands(config: DeploymentConfig, catalog: GatekeeperCatal
     // cache. Rebuilding it here from source is what upstream's own `deploy` script does; the
     // `build` step below then type-checks and replays the bytes this step just wrote.
     [
-      { args: submoduleBuild("@gadgets/gatekeeper-context", "build:app") },
-      { args: submoduleBuild("@gadgets/gatekeeper-context") },
+      { args: ownBuild("@gadgets/gatekeeper-context", "build:app") },
+      { args: ownBuild("@gadgets/gatekeeper-context") },
     ],
     // The Scheduler's `build` nests the same cached `vp run build:app`, so it needs the same pair.
     [
-      { args: submoduleBuild("@gadgets/gatekeeper-scheduler", "build:app") },
-      { args: submoduleBuild("@gadgets/gatekeeper-scheduler") },
+      { args: ownBuild("@gadgets/gatekeeper-scheduler", "build:app") },
+      { args: ownBuild("@gadgets/gatekeeper-scheduler") },
     ],
     // A type-check only: wrangler's own build command runs capnweb-validate at deploy time.
-    [{ args: submoduleBuild("@gadgets/gatekeeper-websearch") }],
+    [{ args: ownBuild("@gadgets/gatekeeper-websearch") }],
     ...(customGatekeeperEnabled(config) ? [[{ args: ownBuild("custom-gatekeeper") }]] : []),
     ...(config.errorReporting.enabled ? [[{ args: ownBuild("error-reporter") }]] : []),
     // Its `build` task type-checks; wrangler's build command runs capnweb-validate at deploy time.
-    ...(deploysPdfRenderer(config, catalog) ? [[{ args: submoduleBuild("@gadgets/pdf-renderer") }]] : []),
+    ...(deploysPdfRenderer(config, catalog) ? [[{ args: ownBuild("@gadgets/pdf-renderer") }]] : []),
     // One step each. Every optional Gatekeeper's `build` task depends on `build:configurator`, the
-    // codegen (cloudflare-os/scripts/gatekeeper-configurator-vite-config.ts), and the outer
+    // codegen (scripts/gatekeeper-configurator-vite-config.ts), and the outer
     // `--no-cache` reaches that dependency too -- measured: both run with "cache disabled". Their
     // wrangler `build.command` then runs capnweb-validate at deploy time, as Web Search's does.
-    ...gatekeeperSlugs(config).map((slug) => [{ args: submoduleBuild(offeredGatekeeper(catalog, slug).packageName) }]),
+    ...gatekeeperSlugs(config).map((slug) => [{ args: ownBuild(offeredGatekeeper(catalog, slug).packageName) }]),
     // Access mode is a build-time constant in the frontend bundle (`src/useAuth.ts`), so it is set
     // here rather than inherited: a bundle built under a different value is wrong, not just stale.
-    [{ args: submoduleBuild("@gadgets/workshop-frontend"), env: { VITE_CF_ACCESS_MODE: "true" } }],
-    [{ args: submoduleBuild("@gadgets/router") }],
-    [{ args: submoduleBuild("@gadgets/workshop-backend") }],
+    [{ args: ownBuild("@gadgets/workshop-frontend"), env: { VITE_CF_ACCESS_MODE: "true" } }],
+    [{ args: ownBuild("@gadgets/router") }],
+    [{ args: ownBuild("@gadgets/workshop-backend") }],
   ];
 }
 

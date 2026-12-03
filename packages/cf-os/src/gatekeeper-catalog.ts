@@ -1,5 +1,5 @@
 // The optional Gatekeepers the submodule offers, read the way upstream's release tooling reads them
-// (cloudflare-os/scripts/release/manifest-lib.ts), so `cf-os init` offers what the hosted deploy
+// (scripts/release/manifest-lib.ts), so `cf-os init` offers what the hosted deploy
 // service offers. Beside cf-client.ts rather than in core/ because it reads the disk: the pure half
 // is core/gatekeepers.ts.
 //
@@ -43,10 +43,10 @@ export async function loadCatalog(root: string): Promise<GatekeeperCatalog> {
   }
   let packages: ReturnType<typeof lib.readDeployablePackages>;
   try {
-    packages = lib.readDeployablePackages(join(root, "cloudflare-os", "packages"))
+    packages = lib.readDeployablePackages(join(root, "packages"))
       .filter((pkg) => lib.isGatekeeperPackage(pkg.name));
   } catch (error) {
-    return { offered: [], excluded: [], unavailable: `cloudflare-os/packages could not be read: ${(error as Error).message}` };
+    return { offered: [], excluded: [], unavailable: `packages could not be read: ${(error as Error).message}` };
   }
 
   const offered: CatalogGatekeeper[] = [];
@@ -94,7 +94,7 @@ export async function loadCatalog(root: string): Promise<GatekeeperCatalog> {
         exclude("its package.json has no name to build it by");
         continue;
       }
-      const packageDir = `cloudflare-os/packages/${pkg.name}`;
+      const packageDir = `packages/${pkg.name}`;
       offered.push({
         slug,
         packageDir,

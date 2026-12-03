@@ -8,12 +8,12 @@ import { dirname, join, resolve } from "node:path";
 
 /**
  * The nearest ancestor of `from` (itself included) that is a Cloudflare OS project: it holds
- * `deployment.jsonc` and a `cloudflare-os/` directory, checked out or not. Null outside one.
+ * `deployment.jsonc` beside `packages/workshop-backend/`: this repository. Null outside one.
  */
 export function findProjectRoot(from: string): string | null {
   let dir = resolve(from);
   for (;;) {
-    if (existsSync(join(dir, "deployment.jsonc")) && isDirectory(join(dir, "cloudflare-os"))) return dir;
+    if (existsSync(join(dir, "deployment.jsonc")) && isDirectory(join(dir, "packages", "workshop-backend"))) return dir;
     const parent = dirname(dir);
     if (parent === dir) return null;
     dir = parent;

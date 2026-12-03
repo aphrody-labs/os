@@ -8,7 +8,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parse, type ParseError } from "jsonc-parser";
 import { API_CLI_ENTRY, API_GENERATOR } from "./commands/api.ts";
-import { INSTALL_MARKER } from "./commands/install.ts";
 import type { Context, GlobalFlags, Output } from "./context.ts";
 import type { CloudflareClient } from "./core/client.ts";
 import type { ProdWranglerConfig } from "./core/deployment-config.ts";
@@ -166,18 +165,18 @@ export function testContext(
   };
 }
 
-/** A scratch project directory: `deployment.jsonc` holding `text`, and an empty `cloudflare-os/`. */
+/** A scratch project directory: `deployment.jsonc` holding `text`, and an empty `packages/workshop-backend/` (what marks a project root). */
 export function scratchProject(t: { after: (fn: () => void) => void }, text: string): string {
   const dir = mkdtempSync(join(tmpdir(), "cf-os-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  mkdirSync(join(dir, "cloudflare-os"));
+  mkdirSync(join(dir, "packages", "workshop-backend"), { recursive: true });
+  mkdirSync(join(dir, "node_modules")); // an installed workspace, as deploy and api require
   writeFileSync(join(dir, "deployment.jsonc"), text);
   return dir;
 }
 
 /**
- * A scratch project as `cf-os api` needs it: the submodule installed for its lockfile, and at the
- * pinned CLI's entry a stand-in that writes its arguments, cwd and the two variables `cf-os api`
+ * A scratch project as `cf-os api` needs it: at the checkout's CLI entry a stand-in that writes its arguments, cwd and the two variables `cf-os api`
  * sets to `report`, then exits `STUB_EXIT`; with `STUB_WAIT`, it writes `<root>/ready` instead and
  * waits for a SIGTERM, exiting 7. At the pin's generator, another writes its arguments, and whether
  * the CLI had yet to run, to `generation`, then exits `STUB_GENERATE_EXIT`.
@@ -187,18 +186,12 @@ export function apiCliProject(
   text = TEMPLATE,
 ): { root: string; report: string; generation: string } {
   const root = scratchProject(t, text);
-  const submodule = join(root, "cloudflare-os");
-  writeFileSync(join(submodule, "package.json"), `${JSON.stringify({ type: "module" })}\n`);
-  writeFileSync(join(submodule, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
-  mkdirSync(dirname(join(submodule, INSTALL_MARKER)), { recursive: true });
-  writeFileSync(join(submodule, INSTALL_MARKER), JSON.stringify({
-    lockfileSha256: createHash("sha256").update(readFileSync(join(submodule, "pnpm-lock.yaml"))).digest("hex"),
-  }));
+  writeFileSync(join(root, "package.json"), `${JSON.stringify({ type: "module" })}\n`);
   const entry = join(root, API_CLI_ENTRY);
   mkdirSync(dirname(entry), { recursive: true });
   writeFileSync(entry, `
     import { writeFileSync } from "node:fs";
-    const root = new URL("../../../../", import.meta.url);
+    const root = new URL("../../../", import.meta.url);
     const pick = (name) => Object.hasOwn(process.env, name) ? process.env[name] : "(unset)";
     writeFileSync(new URL("report.json", root), JSON.stringify({
       argv: process.argv.slice(2), cwd: process.cwd(),
@@ -216,7 +209,7 @@ export function apiCliProject(
   mkdirSync(dirname(generator), { recursive: true });
   writeFileSync(generator, `
     import { existsSync, writeFileSync } from "node:fs";
-    const root = new URL("../../../../", import.meta.url);
+    const root = new URL("../../../", import.meta.url);
     writeFileSync(new URL("generation.json", root), JSON.stringify({
       argv: process.argv.slice(2), beforeCli: !existsSync(new URL("report.json", root)),
     }));
@@ -227,7 +220,7 @@ export function apiCliProject(
 
 /**
  * A fresh `deployment.jsonc`, comments cut down. Inline rather than read from the repository's: that file is
- * the operator's own once they fill it in, and `pnpm cf-os check` runs these tests against it.
+ * the operator's own once they fill it in, and `bun run cf-os check` runs these tests against it.
  */
 export const TEMPLATE = `{
   // Cloudflare account that owns every Worker and provisioned resource.
@@ -317,7 +310,7 @@ function upstreamJsonc<T>(path: string): T {
 
 /** Upstream package `dir`'s catalog entry, as `loadCatalog` reads it, with the OAuth inputs it reads when `oauth`. */
 function offeredGatekeeper(slug: string, dir: string, packageName: string, singleton: boolean, oauth = false) {
-  const packageDir = `cloudflare-os/packages/${dir}`;
+  const packageDir = `packages/${dir}`;
   return {
     slug,
     packageDir,
@@ -457,7 +450,7 @@ const HOSTED_PACKAGES: Record<string, string> = {
  */
 export function pinnedDurableObjects(name: string): string[] {
   if (!Object.hasOwn(HOSTED_PACKAGES, name)) return [];
-  const config = upstreamJsonc<ProdWranglerConfig>(`cloudflare-os/packages/${HOSTED_PACKAGES[name]}/wrangler.jsonc`);
+  const config = upstreamJsonc<ProdWranglerConfig>(`packages/${HOSTED_PACKAGES[name]}/wrangler.jsonc`);
   return [...migrationClasses(config.migrations ?? [])].toSorted();
 }
 

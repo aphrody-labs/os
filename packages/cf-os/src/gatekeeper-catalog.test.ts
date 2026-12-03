@@ -11,15 +11,15 @@ import { testCatalogWithGitlab, testCatalogWithGoogle } from "./test-support.ts"
 /** The repository root, whose submodule the real catalog is read from. */
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 
-/** A project root whose `cloudflare-os/packages` holds copies of the named submodule packages. */
+/** A project root whose `packages` holds copies of the named packages. */
 function scratchPackages(t: { after: (fn: () => void) => void }, names: string[]): string {
   const root = mkdtempSync(join(tmpdir(), "cf-os-catalog-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const name of names) {
-    const dir = join(root, "cloudflare-os", "packages", name);
+    const dir = join(root, "packages", name);
     mkdirSync(dir, { recursive: true });
     for (const file of ["wrangler.jsonc", "package.json"]) {
-      cpSync(join(ROOT, "cloudflare-os", "packages", name, file), join(dir, file));
+      cpSync(join(ROOT, "packages", name, file), join(dir, file));
     }
   }
   return root;
@@ -32,7 +32,7 @@ test("offers upstream's installable Gatekeepers, as the hosted catalog would", a
 
   const github = catalog.offered.find((gatekeeper) => gatekeeper.slug === "github")!;
   assert.equal(github.packageName, "@gadgets/github-gatekeeper");
-  assert.equal(github.packageDir, "cloudflare-os/packages/gatekeeper-github");
+  assert.equal(github.packageDir, "packages/gatekeeper-github");
   assert.deepEqual(github.secrets.map((input) => input.name), ["CLIENT_ID", "CLIENT_SECRET"]);
   assert.equal(github.secrets[0].redirectUriTemplate, "{PUBLIC_BASE_URL}/gatekeeper/github/oauth");
   assert.equal(github.secrets[0].consoleUrl, "https://github.com/settings/developers");
@@ -98,7 +98,7 @@ test("the shared test catalog says what the real one says", async () => {
 
 test("excludes, without throwing, what upstream's rules or the starter cannot handle", async (t) => {
   const root = scratchPackages(t, ["gatekeeper-github", "gatekeeper-linear", "gatekeeper-x", "gatekeeper-context"]);
-  const packages = join(root, "cloudflare-os", "packages");
+  const packages = join(root, "packages");
   const edit = (name: string, change: (config: Record<string, unknown>) => void) => {
     const path = join(packages, name, "wrangler.jsonc");
     const config = JSON.parse(readFileSync(path, "utf8").replace(/^\s*\/\/.*$/gm, "")) as Record<string, unknown>;
@@ -127,7 +127,7 @@ test("lets through a binding to upstream's PDF renderer, and to no other Worker"
   assert.ok(INTERNAL_WORKERS.has(PDF_RENDERER_SERVICE), `${PDF_RENDERER_SERVICE} is no longer an internal Worker upstream`);
 
   const root = scratchPackages(t, ["gatekeeper-google"]);
-  const path = join(root, "cloudflare-os", "packages", "gatekeeper-google", "wrangler.jsonc");
+  const path = join(root, "packages", "gatekeeper-google", "wrangler.jsonc");
   const config = JSON.parse(readFileSync(path, "utf8").replace(/^\s*\/\/.*$/gm, "")) as { services?: unknown[] };
   // A pin from before the renderer has a Google Gatekeeper that binds nothing.
   (config.services ??= []).push({ binding: "OTHER", service: "other" });
@@ -142,7 +142,7 @@ test("is unavailable, not a crash, without the submodule's packages", async (t) 
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const catalog = await loadCatalog(root);
   assert.deepEqual([catalog.offered, catalog.excluded], [[], []]);
-  assert.match(catalog.unavailable!, /cloudflare-os\/packages could not be read/);
+  assert.match(catalog.unavailable!, /^packages could not be read/);
 });
 
 test("prints upstream's setup guidance and the redirect URI, and keeps the secret commands apart", async () => {
@@ -154,7 +154,7 @@ test("prints upstream's setup guidance and the redirect URI, and keeps the secre
   assert.deepEqual(setup.steps, github.secrets[0].setupSteps);
   assert.deepEqual(setup.commands, ["CLIENT_ID", "CLIENT_SECRET"].map((name) => ({
     name,
-    command: `CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef pnpm exec wrangler secret put ${name} --name acme-gk-github`,
+    command: `CLOUDFLARE_ACCOUNT_ID=0123456789abcdef0123456789abcdef bunx wrangler secret put ${name} --name acme-gk-github`,
   })));
   // The commands are the route by hand, without a terminal; what init and `cf-os secrets` print
   // before asking for the values leaves them out.
@@ -171,7 +171,7 @@ test("prints upstream's setup guidance and the redirect URI, and keeps the secre
   assert.equal(generic.redirectUri, "https://os.example.com/gatekeeper/spotify/oauth");
   assert.equal(generic.consoleUrl, undefined);
   assert.equal(generic.steps.length, 1);
-  assert.match(generic.steps[0], /Create an OAuth application.*cloudflare-os\/packages\/gatekeeper-spotify\/README\.md/);
+  assert.match(generic.steps[0], /Create an OAuth application.*packages\/gatekeeper-spotify\/README\.md/);
 
   // Nothing to set, nothing printed.
   const homeassistant = catalog.offered.find((gatekeeper) => gatekeeper.slug === "homeassistant")!;

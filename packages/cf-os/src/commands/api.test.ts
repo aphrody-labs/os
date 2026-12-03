@@ -121,23 +121,19 @@ test("passes the CLI's exit code through", async (t) => {
 
 test("names `cf-os update` for a pin without the CLI, and the install for an uninstalled one", async (t) => {
   const { root } = stubProject(t);
-  rmSync(join(root, "cloudflare-os", "packages"), { recursive: true });
+  rmSync(join(root, "packages"), { recursive: true });
   const old = testContext({ root });
   assert.equal(await run({ command: "api", values: {}, positionals: ["whoami"] }, old.ctx), 1);
-  assert.match(old.stderr(), /^The cloudflare-os pin predates `cf-os api` upstream: it has no cloudflare-os.packages.api-cli.src.main\.ts\. /);
-  assert.match(old.stderr(), /`cf-os update`/);
+  assert.match(old.stderr(), /^This checkout has no packages.api-cli.src.main\.ts: merge upstream with `bun run cf-os update`\./);
+  assert.match(old.stderr(), /`bun run cf-os update`/);
 
   const stale = stubProject(t);
-  writeFileSync(join(stale.root, "cloudflare-os", "pnpm-lock.yaml"), "lockfileVersion: '9.1'\n");
+  rmSync(join(stale.root, "node_modules"), { recursive: true });
   const uninstalled = testContext({ root: stale.root });
   assert.equal(await run({ command: "api", values: {}, positionals: ["whoami"] }, uninstalled.ctx), 1);
-  assert.match(uninstalled.stderr(), /cloudflare-os\/node_modules is stale\. Run `pnpm cf-os install`\.$/);
+  assert.match(uninstalled.stderr(), /The workspace is not installed\. Run `bun install`\.$/);
   assert.ok(!existsSync(stale.generation), "the generator ran");
   assert.ok(!existsSync(stale.report), "the CLI ran");
-
-  const empty = testContext({ root: scratchProject(t, deployment(null)) });
-  assert.equal(await run({ command: "api", values: {}, positionals: ["whoami"] }, empty.ctx), 1);
-  assert.match(empty.stderr(), /submodule is not checked out/);
 });
 
 test("stays alive while the CLI runs, passing a SIGTERM on and exiting with its code", { skip: process.platform === "win32" }, async (t) => {

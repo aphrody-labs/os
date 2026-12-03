@@ -488,7 +488,7 @@ test("spawns a process to completion, collecting its exit status and UTF-8 outpu
 test("reports a command that cannot be spawned as an error, not an exit status", async () => {
   const result = await spawnCf("cf-os-test-no-such-command", [], { cwd: process.cwd(), env: process.env });
   assert.equal(result.status, null);
-  assert.match(result.error?.message ?? "", /ENOENT/);
+  assert.equal((result.error as NodeJS.ErrnoException | undefined)?.code, "ENOENT");
 });
 
 test("leaves a cf process to finish when a terminal's Ctrl-C interrupts this one", { skip: process.platform === "win32" }, async (t) => {

@@ -408,7 +408,7 @@ export function discover(
     const unknown = providers.filter((provider) => !AI_GATEWAY_PROVIDERS.some((known) => known === provider));
     if (unknown.length) {
       notes.push(`The backend advertises ${unknown.join(", ")}, which the starter does not serve ` +
-        `(${AI_GATEWAY_PROVIDERS.join(", ")}): \`pnpm cf-os check\` refuses aiGateway.providers until it is taken out.`);
+        `(${AI_GATEWAY_PROVIDERS.join(", ")}): \`bun run cf-os check\` refuses aiGateway.providers until it is taken out.`);
     }
   }
 

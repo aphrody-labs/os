@@ -38,7 +38,7 @@ import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { resolveBinEntry } from "@gadgets/scripts/bin-entry";
-import { pnpmCommand } from "../pnpm-command.ts";
+import { bunCommand } from "../bun-command.ts";
 import { parse, printParseErrorCode, type ParseError } from "jsonc-parser";
 import { prefetch } from "../cached-reads.ts";
 import { configPath, displayPath, type CommandArgs, type Context } from "../context.ts";
@@ -74,7 +74,6 @@ import { waitOn } from "../prompt.ts";
 import { configFlag, secretsCommand, uploadSecrets, withRetry, type PendingSecrets } from "../gatekeeper-secrets.ts";
 import { CancelledError, concurrencyLimit, mapConcurrent, runCaptured } from "../run-tasks.ts";
 import { defaultSpawn, type SpawnTool } from "../tools.ts";
-import { check as checkSubmoduleInstall } from "./install.ts";
 
 // `allowTrailingComma` because wrangler accepts them and upstream uses them: the Scheduler's base
 // config closes `build`, `migrations` and `observability` with one. Without the option every such
@@ -118,23 +117,19 @@ export async function readBaseConfigs(
   return Object.fromEntries(entries.filter(([, base]) => base !== undefined)) as unknown as BaseConfigs;
 }
 
-// Spawned through pnpmCommand rather than as a bare "pnpm": on Windows the pnpm on PATH is a `.cmd`
-// shim Node refuses to spawn without a shell, and `shell: true` would re-split argv and break any
-// checkout path containing a space. The same goes for the builds below.
-
-/** `pnpm <args>` from the root, with the terminal: the one step that runs alone (`pnpm test`). */
-function pnpm(root: string, args: string[]): void {
-  const [command, argv] = pnpmCommand(args, process.env);
+/** `bun run <args>` from the root, with the terminal: the one step that runs alone (`bun run test`). */
+function bunRun(root: string, args: string[]): void {
+  const [command, argv] = bunCommand(args);
   const result = spawnSync(command, argv, { cwd: root, stdio: "inherit" });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`pnpm ${args.join(" ")} failed. Its output is above.`);
+  if (result.status !== 0) throw new Error(`bun run ${args.join(" ")} failed. Its output is above.`);
 }
 
 /** One build step, from the root, its output captured. */
 function build(ctx: Context, { args, env }: BuildCommand, signal: AbortSignal): Promise<void> {
   const fullEnv = env ? { ...process.env, ...env } : process.env;
-  const [command, argv] = pnpmCommand(args, fullEnv);
-  return runCaptured(`pnpm ${args.join(" ")}`, command, argv, { cwd: ctx.root, env: fullEnv, signal, log: ctx.out.log });
+  const [command, argv] = bunCommand(args);
+  return runCaptured(`${command} ${argv.join(" ")}`, command, argv, { cwd: ctx.root, env: fullEnv, signal, log: ctx.out.log });
 }
 
 /**
@@ -149,7 +144,7 @@ function deployWorker(ctx: Context, dir: string, extraArgs: string[]): Promise<v
   const entry = resolveBinEntry(cwd, "wrangler");
   const [command, argv]: [string, string[]] = entry
     ? [process.execPath, [entry, ...args]]
-    : pnpmCommand(["exec", "wrangler", ...args], process.env);
+    : bunCommand(["exec", "wrangler", ...args]);
   return runCaptured(label, command, argv, { cwd, log: ctx.out.log });
 }
 
@@ -211,18 +206,9 @@ async function deployAll(
   }
 }
 
-/**
- * The submodule is checked out and its own workspace installed to match its lockfile. The root
- * postinstall does the installing, but `--ignore-scripts` skips it, and a gitlink bump leaves the
- * old install in place until the next `pnpm install` -- either way the build would fail later with
- * an error naming some missing module rather than the fix.
- */
-function requireSubmodule(root: string): void {
-  if (!existsSync(join(root, "cloudflare-os/package.json"))) {
-    throw new Error("CloudflareOS submodule is not initialized. Run git submodule update --init.");
-  }
-  const installed = checkSubmoduleInstall({ root });
-  if (!installed.ok) throw new Error(installed.message);
+/** The workspace is installed: otherwise the build fails later naming some missing module, not the fix. */
+function requireInstall(root: string): void {
+  if (!existsSync(join(root, "node_modules"))) throw new Error("The workspace is not installed. Run `bun install`.");
 }
 
 // Said once, up front, rather than discovered when the first chat throws.
@@ -242,7 +228,7 @@ function reportAiGateway(ctx: Context, config: DeploymentConfig): void {
     `\nCF_AI_GATEWAY_API_TOKEN is required by this configuration:\n` +
     gateway.tokenReasons.map((reason) => `  - ${reason}`).join("\n") +
     `\nInstall it before deploying:\n  CLOUDFLARE_ACCOUNT_ID=${config.accountId} ` +
-    `pnpm exec wrangler secret put CF_AI_GATEWAY_API_TOKEN ` +
+    `bunx wrangler secret put CF_AI_GATEWAY_API_TOKEN ` +
     `--name ${config.workers.workshop.name}\n`);
 }
 
@@ -325,7 +311,7 @@ async function checkAccount(
     ctx.out.log(
       `\nSkipped the Durable Object migration check: ${migrations.skipped}\n` +
       "Whether the account's Workers run a newer cloudflare-os than this project pins was not checked; deploying an " +
-      "older one over their storage cannot be undone, and `pnpm cf-os deploy` refuses until it can make this check.");
+      "older one over their storage cannot be undone, and `bun run cf-os deploy` refuses until it can make this check.");
   }
   const failures = [
     ..."problems" in result && result.problems.length
@@ -451,7 +437,7 @@ async function buildAndDeploy(
 ): Promise<DeploymentConfig | number> {
   const check = args.command === "check";
   const root = ctx.root;
-  requireSubmodule(root);
+  requireInstall(root);
   const path = configPath(ctx);
   const where = displayPath(ctx, path);
   const catalog = await loadCatalog(root);
@@ -490,7 +476,7 @@ async function buildAndDeploy(
     for (const [id, generatedConfig] of generatedOutputs(generated)) {
       await writeFile(generatedPath(id), `${JSON.stringify(generatedConfig, null, 2)}\n`);
     }
-    if (check) pnpm(root, ["test"]);
+    if (check) bunRun(root, ["test"]);
     await deps.build(ctx, config, catalog);
     await deps.deploy(ctx, config, catalog, check);
   } finally {

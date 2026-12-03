@@ -68,7 +68,7 @@ test("asks for the missing secrets, sets them, and prints their names, never the
   assert.equal(await result, 0);
   assert.deepEqual(prompter!.remaining(), []);
   assert.deepEqual(json, [{ set: [{ gatekeeper: "github", worker: "acme-gk-github", secrets: ["CLIENT_ID", "CLIENT_SECRET"] }] }]);
-  assert.deepEqual(ran.map(({ args }) => args), [["exec", "wrangler", "secret", "bulk", "--name", "acme-gk-github"]]);
+  assert.deepEqual(ran.map(({ args }) => args), [["wrangler", "secret", "bulk", "--name", "acme-gk-github"]]);
   assert.deepEqual(JSON.parse(ran[0].input!), { CLIENT_ID: ID, CLIENT_SECRET: SECRET });
   for (const where of [JSON.stringify(json), stderr()]) {
     assert.ok(!where.includes(ID) && !where.includes(SECRET), "a secret value was printed");
@@ -101,7 +101,7 @@ test("one Gatekeeper's failed upload fails the run, after the rest are asked abo
     assert.deepEqual(prompter!.remaining(), []);
     assert.deepEqual(ran.map(({ args }) => args.at(-1)), ["acme-gk-github", "acme-gk-gitlab"]);
     assert.match(stderr(), new RegExp(`The ${failing} Gatekeeper's OAuth credentials were not set: ` +
-      `\`wrangler secret bulk --name acme-gk-${failing}\` failed\\. Its output is above\\. \`pnpm cf-os secrets ${failing}\` tries again\\.`));
+      `\`wrangler secret bulk --name acme-gk-${failing}\` failed\\. Its output is above\\. \`bun run cf-os secrets ${failing}\` tries again\\.`));
     assert.deepEqual(json, [{ set: [{ gatekeeper: set, worker: `acme-gk-${set}`, secrets: ["CLIENT_ID", "CLIENT_SECRET"] }] }]);
   }
 });
@@ -119,7 +119,7 @@ test("says what is set already, and asks nothing", async (t) => {
 test("tells a Gatekeeper not deployed yet to deploy first, and fails without creating anything", async (t) => {
   const { result, ran, json, stderr, calls } = await secrets(t);
   assert.equal(await result, 1);
-  assert.match(stderr(), /acme-gk-github is not deployed yet; deploy first \(`pnpm cf-os deploy`\)/);
+  assert.match(stderr(), /acme-gk-github is not deployed yet; deploy first \(`bun run cf-os deploy`\)/);
   assert.deepEqual(ran, []);
   assert.deepEqual(json, [{ set: [] }]);
   assert.deepEqual(calls.map(({ args }) => args), [["workers", "secrets", "list", "--script-name", "acme-gk-github"]]);
@@ -145,7 +145,7 @@ test("without a terminal, fails naming the wrangler secret put commands for what
   const { result, ran, json } = await secrets(t, { script: null, secrets: { "acme-gk-github": ["CLIENT_ID"] } });
   await assert.rejects(result, (error: Error) => {
     assert.equal(error.message, "There is no terminal to ask for the values at. Set each with Wrangler, which asks for it:\n" +
-      `  CLOUDFLARE_ACCOUNT_ID=${FAKE_ACCOUNT} pnpm exec wrangler secret put CLIENT_SECRET --name acme-gk-github`);
+      `  CLOUDFLARE_ACCOUNT_ID=${FAKE_ACCOUNT} bunx wrangler secret put CLIENT_SECRET --name acme-gk-github`);
     return true;
   });
   assert.deepEqual(ran, []);

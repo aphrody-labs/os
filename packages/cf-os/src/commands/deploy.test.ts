@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { cfClient } from "../cf-client.ts";
@@ -25,18 +24,9 @@ import {
 } from "../test-support.ts";
 import type { PendingSecrets } from "../gatekeeper-secrets.ts";
 import { readBaseConfigs, run, type DeployDeps } from "./deploy.ts";
-import { INSTALL_MARKER } from "./install.ts";
-
-/** A project whose submodule is checked out and installed, holding the unconfigured template. */
+/** A project holding the unconfigured template. */
 function installedProject(t: Parameters<typeof scratchProject>[0]): string {
-  const root = scratchProject(t, TEMPLATE);
-  const lockfile = "lockfileVersion: '9.0'\n";
-  writeFileSync(join(root, "cloudflare-os", "package.json"), "{}");
-  writeFileSync(join(root, "cloudflare-os", "pnpm-lock.yaml"), lockfile);
-  const marker = join(root, "cloudflare-os", INSTALL_MARKER);
-  mkdirSync(dirname(marker), { recursive: true });
-  writeFileSync(marker, JSON.stringify({ lockfileSha256: createHash("sha256").update(lockfile).digest("hex") }));
-  return root;
+  return scratchProject(t, TEMPLATE);
 }
 
 test("on an unconfigured file without a terminal, fails as before", async (t) => {
@@ -67,6 +57,7 @@ test("on an unconfigured file at a terminal, offers init in place of the error",
 
 test("once init has configured the file, carries on with the deploy", async (t) => {
   const root = installedProject(t);
+  rmSync(join(root, "packages"), { recursive: true }); // no catalog: only the example custom Gatekeeper is offered
   const cf = fakeCf({
     "auth whoami": { authenticated: true, email: "me@example.com" },
     "accounts list": [{ id: FAKE_ACCOUNT, name: "Acme" }],
@@ -92,7 +83,7 @@ test("once init has configured the file, carries on with the deploy", async (t) 
   const harness = testContext({ root, prompter, client: cfClient({ spawn: cf.spawn }) });
   // Past validation, the fixture has no Worker base configs to generate from: proof it carried on.
   await assert.rejects(run({ command: "deploy", values: {}, positionals: [] }, harness.ctx),
-    /cloudflare-os[\\/]packages[\\/][\w-]+[\\/]wrangler\.jsonc/);
+    /packages[\\/][\w-]+[\\/]wrangler\.jsonc/);
   assert.deepEqual(prompter.remaining(), []);
   assert.match(harness.stderr(), /Continuing with `cf-os deploy`/);
   assert.doesNotMatch(harness.stderr(), /Deploy now\?|Next:/);
@@ -124,19 +115,15 @@ test("refuses an --account other than the file's, before reading the account or 
   // The same account, in another case, is the file's.
   const same = testContext({ root, client: cfClient({ spawn: cf.spawn }), flags: { account: FAKE_ACCOUNT.toUpperCase() } });
   await assert.rejects(run({ command: "check", values: {}, positionals: [] }, same.ctx),
-    /cloudflare-os[\\/]packages[\\/][\w-]+[\\/]wrangler\.jsonc/);
-});
-
-test("refuses before reading the file when the submodule is not installed", async (t) => {
-  const harness = testContext({ root: scratchProject(t, TEMPLATE), prompter: scriptedPrompter([]) });
-  await assert.rejects(run({ command: "check", values: {}, positionals: [] }, harness.ctx), /not initialized/);
+    /packages[\\/][\w-]+[\\/]wrangler\.jsonc/);
 });
 
 test("refuses a Gatekeeper the catalog excludes, with upstream's reason, before reading the account", async (t) => {
   const root = installedProject(t);
   // The real packages, so the real catalog: Email is a Worker upstream will not install.
-  symlinkSync(join(import.meta.dirname, "..", "..", "..", "..", "cloudflare-os", "packages"),
-    join(root, "cloudflare-os", "packages"), "junction");
+  rmSync(join(root, "packages"), { recursive: true });
+  symlinkSync(join(import.meta.dirname, "..", "..", "..", "..", "packages"),
+    join(root, "packages"), "junction");
   writeFileSync(join(root, "deployment.jsonc"),
     FILLED.replace('"gatekeepers": {}', '"gatekeepers": { "email": { "name": "acme-gk-email" } }'));
   const cf = fakeCf({});
@@ -148,11 +135,12 @@ test("refuses a Gatekeeper the catalog excludes, with upstream's reason, before 
 
 test("refuses any optional Gatekeeper when the catalog cannot be read", async (t) => {
   const root = installedProject(t);
+  rmSync(join(root, "packages"), { recursive: true });
   writeFileSync(join(root, "deployment.jsonc"),
     FILLED.replace('"gatekeepers": {}', '"gatekeepers": { "github": { "name": "acme-gk-github" } }'));
   const harness = testContext({ root, client: cfClient({ spawn: fakeCf({}).spawn }) });
   await assert.rejects(run({ command: "check", values: {}, positionals: [] }, harness.ctx),
-    /deployment\.jsonc: gatekeepers: the Gatekeeper catalog could not be read, so none can be deployed: cloudflare-os\/packages could not be read/);
+    /deployment\.jsonc: gatekeepers: the Gatekeeper catalog could not be read, so none can be deployed: packages could not be read/);
 });
 
 /**
@@ -168,7 +156,7 @@ function pinnedBaseConfigs(repository: string): string[] {
 function githubProject(t: Parameters<typeof scratchProject>[0]): { root: string; github: string } {
   const root = installedProject(t);
   const repository = join(import.meta.dirname, "..", "..", "..", "..");
-  const github = "cloudflare-os/packages/gatekeeper-github";
+  const github = "packages/gatekeeper-github";
   for (const file of [
     ...pinnedBaseConfigs(repository),
     ...["wrangler.jsonc", "package.json", "deploy-inputs.json"].map((name) => `${github}/${name}`),
@@ -228,7 +216,7 @@ test("check warns on stderr about a Gatekeeper secret that is not set, and carri
   assert.match(harness.stderr(), /Cloudflare-side checks passed/);
   assert.deepEqual(harness.log.filter((line) => line.includes("acme-gk-github")),
     ["\nWarning: acme-gk-github has no CLIENT_SECRET; nobody can connect the github Gatekeeper until " +
-      "`pnpm cf-os secrets github` sets it."]);
+      "`bun run cf-os secrets github` sets it."]);
   assert.deepEqual(harness.json, []);
   assert.deepEqual(cf.calls.filter((call) => call.args[1] === "secrets").map((call) => call.args),
     [["workers", "secrets", "list", "--script-name", "acme-gk-github"]]);
@@ -240,7 +228,7 @@ test("check warns on stderr about a Gatekeeper secret that is not set, and carri
 test("check and deploy warn about an MCP portal with no endpoint, and deploy it anyway", async (t) => {
   const root = installedProject(t);
   const repository = join(import.meta.dirname, "..", "..", "..", "..");
-  const portal = "cloudflare-os/packages/gatekeeper-mcp-portal";
+  const portal = "packages/gatekeeper-mcp-portal";
   for (const file of [
     ...pinnedBaseConfigs(repository),
     ...["wrangler.jsonc", "package.json"].map((name) => `${portal}/${name}`),
@@ -314,7 +302,7 @@ test("deploy warns, in one line, about a Gatekeeper not deployed yet when no sec
   assert.equal(await run({ command: "deploy", values: {}, positionals: [] }, harness.ctx, {}, deps), 0);
   assert.deepEqual(steps, ["build", "deploy"]);
   assert.deepEqual(harness.log.filter((line) => line.includes("acme-gk-github")),
-    ["\nWarning: acme-gk-github is not deployed yet; after the deploy, `pnpm cf-os secrets github` sets its " +
+    ["\nWarning: acme-gk-github is not deployed yet; after the deploy, `bun run cf-os secrets github` sets its " +
       "CLIENT_ID and CLIENT_SECRET."]);
 });
 
@@ -327,7 +315,7 @@ test("the cf-os secrets command a warning names reads the deployment file the de
   assert.equal(await run({ command: "deploy", values: {}, positionals: [] }, harness.ctx, {}, deps), 0);
   assert.deepEqual(harness.log.filter((line) => line.includes("acme-gk-github")),
     ["\nWarning: acme-gk-github has no CLIENT_SECRET; nobody can connect the github Gatekeeper until " +
-      "`pnpm cf-os secrets github --config staging.jsonc` sets it."]);
+      "`bun run cf-os secrets github --config staging.jsonc` sets it."]);
 });
 
 test("deploy sets the secrets init asked for once every Worker has deployed, and confirms them", async (t) => {
@@ -337,7 +325,7 @@ test("deploy sets the secrets init asked for once every Worker has deployed, and
   const harness = testContext({ root, client: cfClient({ spawn: cf.spawn }) });
   const { deps, steps, inputs } = recordingDeploy(secrets);
   assert.equal(await run({ command: "deploy", values: {}, positionals: [] }, harness.ctx, { secrets: PENDING }, deps), 0);
-  assert.deepEqual(steps, ["build", "deploy", "pnpm exec wrangler secret bulk --name acme-gk-github"]);
+  assert.deepEqual(steps, ["build", "deploy", "bunx wrangler secret bulk --name acme-gk-github"]);
   assert.deepEqual(inputs.map(({ input, accountId }) => [JSON.parse(input), accountId]),
     [[PENDING[0].values, FAKE_ACCOUNT]]);
   // Not looked up for the warnings, which leave it out, but listed after the upload to confirm it.
@@ -360,7 +348,7 @@ test("a failed deploy sets no secret, and names the cf-os secrets command that s
   assert.deepEqual(steps, ["build", "deploy"]);
   assert.deepEqual(secrets, {});
   assert.ok(harness.log.includes("\nThe github Gatekeeper's OAuth credentials were not set, as the deploy did not " +
-    "finish: once it is fixed, `pnpm cf-os secrets github` sets them."));
+    "finish: once it is fixed, `bun run cf-os secrets github` sets them."));
   assertNoValues(harness);
 });
 
@@ -373,7 +361,7 @@ test("the cf-os secrets command named after a failure reads the deployment file 
   await assert.rejects(run({ command: "deploy", values: {}, positionals: [] }, harness.ctx, { secrets: PENDING }, deps),
     /wrangler deploy failed/);
   assert.ok(harness.log.includes("\nThe github Gatekeeper's OAuth credentials were not set, as the deploy did not " +
-    "finish: once it is fixed, `pnpm cf-os secrets github --config staging.jsonc` sets them."));
+    "finish: once it is fixed, `bun run cf-os secrets github --config staging.jsonc` sets them."));
 });
 
 test("deploy exits 1, naming cf-os secrets, when an upload does not show up on the Worker", async (t) => {
@@ -382,9 +370,9 @@ test("deploy exits 1, naming cf-os secrets, when an upload does not show up on t
   const harness = testContext({ root, client: cfClient({ spawn: filledAccount(secrets).spawn }) });
   const { deps, steps } = recordingDeploy(secrets, { parses: false });
   assert.equal(await run({ command: "deploy", values: {}, positionals: [] }, harness.ctx, { secrets: PENDING }, deps), 1);
-  assert.deepEqual(steps, ["build", "deploy", "pnpm exec wrangler secret bulk --name acme-gk-github"]);
+  assert.deepEqual(steps, ["build", "deploy", "bunx wrangler secret bulk --name acme-gk-github"]);
   assert.ok(harness.log.includes("\nDeployed, but the github Gatekeeper's OAuth credentials were not set: Wrangler " +
-    "finished, but acme-gk-github has no CLIENT_ID or CLIENT_SECRET. `pnpm cf-os secrets github` tries again."));
+    "finished, but acme-gk-github has no CLIENT_ID or CLIENT_SECRET. `bun run cf-os secrets github` tries again."));
   assertNoValues(harness);
 });
 
@@ -465,7 +453,7 @@ test("check and deploy refuse a Worker whose storage is ahead of this project, b
         "creates (AddedByALaterRelease).\n" +
         "Deploying would put older code over storage a newer release has already migrated, which cannot be undone, so " +
         "nothing was built or deployed. Move the pin to what those Workers run, or past it, first: " +
-        "`pnpm cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one " +
+        "`bun run cf-os update --to <commit>`, with the cloudflare-os commit those Workers were deployed from or a newer one " +
         "(their live versions, which the hosted flow uploaded, name release r005100-abcdef1, built from commit abcdef1: " +
         "pass it only where this project's pin is behind that commit, as `update --to` an older commit moves the pin " +
         "back); or take the instance over again with a fresh command from the hosted deploy flow, which moves the pin " +
@@ -634,7 +622,7 @@ test("check and deploy refuse a class the namespaces show ahead of this project,
     const harness = testContext({ root, client: cfClient({ spawn: cf.spawn }) });
     const { deps, steps } = recordingDeploy({});
     await assert.rejects(run({ command, values: {}, positionals: [] }, harness.ctx, {}, deps),
-      /^Error: This project's pinned cloudflare-os is behind .*\n {2}- Worker acme-workshop stores Durable Objects of a class .* \(AddedByALaterRelease\)\.\n.* first: `pnpm cf-os update --to <commit>`, /,
+      /^Error: This project's pinned cloudflare-os is behind .*\n {2}- Worker acme-workshop stores Durable Objects of a class .* \(AddedByALaterRelease\)\.\n.* first: `bun run cf-os update --to <commit>`, /,
       command);
     assert.deepEqual(steps, [], command);
     assertReadOnly(cf.calls);
@@ -653,7 +641,7 @@ test("check says each check it could not make without credentials and carries on
   const skipped = harness.log.filter((line) => line.startsWith("\nSkipped "));
   assert.equal(skipped.length, 2);
   assert.match(skipped[0], /^\nSkipped Cloudflare-side checks: cf zero-trust organization get: .*No authentication token found/);
-  assert.match(skipped[1], /^\nSkipped the Durable Object migration check: cf durable-objects namespaces list .*No authentication token found.*\nWhether the account's Workers run a newer cloudflare-os than this project pins was not checked; deploying an older one over their storage cannot be undone, and `pnpm cf-os deploy` refuses until it can make this check\.$/);
+  assert.match(skipped[1], /^\nSkipped the Durable Object migration check: cf durable-objects namespaces list .*No authentication token found.*\nWhether the account's Workers run a newer cloudflare-os than this project pins was not checked; deploying an older one over their storage cannot be undone, and `bun run cf-os deploy` refuses until it can make this check\.$/);
   assert.doesNotMatch(harness.stderr(), /checks passed|migrations checked/);
   assertReadOnly(cf.calls);
 
@@ -921,7 +909,7 @@ test("reads no PDF renderer base on a pin without one, unless a selected Gatekee
   const googleBases = await readBaseConfigs(root, withGoogle, googleCatalog);
   assert.equal(googleBases.pdfRenderer, undefined);
   assert.throws(() => generateConfigs(withGoogle, googleBases, googleCatalog),
-    /cloudflare-os\/packages\/pdf-renderer\/wrangler\.jsonc is missing: the pinned cloudflare-os has no PDF renderer/);
+    /packages\/pdf-renderer\/wrangler\.jsonc is missing: the pinned cloudflare-os has no PDF renderer/);
   // Only a missing file: one that cannot be read, a directory in its place say, is that error itself.
   mkdirSync(join(root, PACKAGE_DIRS.pdfRenderer, "wrangler.jsonc"), { recursive: true });
   await assert.rejects(readBaseConfigs(root, withGoogle, googleCatalog), { code: "EISDIR" });

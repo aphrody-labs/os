@@ -58,6 +58,6 @@ export async function resolveAccount(
   }
   ctx.out.log(accounts.length
     ? `${where} has no accountId yet. Pick the account:\n\n${formatAccounts(accounts)}\n\nThen: ${rerun}`
-    : "cf can reach no accounts. Check `pnpm exec cf auth whoami`.");
+    : "cf can reach no accounts. Check `bunx cf auth whoami`.");
   return null;
 }

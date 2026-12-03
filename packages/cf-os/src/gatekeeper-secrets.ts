@@ -84,7 +84,7 @@ export function configFlag(ctx: Context): string {
 
 /** The `cf-os secrets` command that sets Gatekeeper `slug`'s credentials, against `ctx`'s deployment file. */
 export function secretsCommand(ctx: Context, slug: string): string {
-  return `pnpm cf-os secrets ${slug}${configFlag(ctx)}`;
+  return `bun run cf-os secrets ${slug}${configFlag(ctx)}`;
 }
 
 /** `error`'s message, ending with the `cf-os secrets` command that tries Gatekeeper `slug` again. */
@@ -246,7 +246,7 @@ async function askAndSetOne(
     return;
   }
   if (present === null && upload === "now") {
-    ctx.out.log(`\n${worker} is not deployed yet; deploy first (\`pnpm cf-os deploy${configFlag(ctx)}\`), then ` +
+    ctx.out.log(`\n${worker} is not deployed yet; deploy first (\`bun run cf-os deploy${configFlag(ctx)}\`), then ` +
       `\`${secretsCommand(ctx, slug)}\` sets the ${slug} Gatekeeper's ${prose(missing.map(({ name }) => name), "and")}.`);
     outcome.undeployed.push(slug);
     return;

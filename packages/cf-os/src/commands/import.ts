@@ -443,7 +443,7 @@ export function foreignWorkers(
     resets: [...named.map(({ path, placeholder }) => ({ path, value: placeholder })), ...rendererReset ? [rendererReset] : []],
     note: `${foreignFile(router, accountId, n, instanceRouter)}, so the Worker names it gives the rest may be ` +
       `that deployment's: ${listed.map(({ path, name }) => `${path.join(".")} (${name})`).join(", ")}.` +
-      (named.length ? " --out sets them back to placeholders, and `pnpm cf-os init` asks for this deployment's." : "") +
+      (named.length ? " --out sets them back to placeholders, and `bun run cf-os init` asks for this deployment's." : "") +
       (rendererReset ? ` ${rendererMove(n, rendererReset.value as string)}` : ""),
   };
 }
@@ -680,7 +680,7 @@ const byCommits = (count: number | null) => count === null ? "" : ` by ${count} 
 const DOWNGRADE = "deploying it would put older code over storage the instance has already migrated, which cannot be undone";
 
 /**
- * What the `pnpm cf-os update --to <sha>` a stopped take-over names does beyond the take-over's own
+ * What the `bun run cf-os update --to <sha>` a stopped take-over names does beyond the take-over's own
  * move, said wherever that command is printed: run without a terminal, it merges the starter with no
  * question asked.
  */
@@ -750,7 +750,7 @@ export async function settlePin(
         return outcome({ ok: false, pin: result.to, behind: false, moved: true });
       }
       ctx.out.log(`Moved the cloudflare-os pin from ${result.from} forward to it${byCommits(result.commits)}, staged and ` +
-        `not committed, as \`pnpm cf-os update --to\` leaves it. ${displayPath(ctx, result.brief)} says what the move ` +
+        `not committed, as \`bun run cf-os update --to\` leaves it. ${displayPath(ctx, result.brief)} says what the move ` +
         "brings, and what to check before committing it.");
       return outcome({ ok: true, pin: result.to, behind: false, moved: true });
     case "declined":
@@ -768,7 +768,7 @@ export async function settlePin(
             "migrated, which cannot be undone, so the command is not one for what the instance runs. Get a fresh one " +
             "from the deploy flow, or leave --release and --commit out to take the instance over at the release its " +
             "Workers report. Where that stops too (a later build from an older revision), move the pin forward first, " +
-            "to a commit at or past every one above, with `pnpm cf-os update --to <commit>`, then run this again " +
+            "to a commit at or past every one above, with `bun run cf-os update --to <commit>`, then run this again " +
             "without --release and --commit: a pin already past the release is held to these commits where it stands.",
           "Nothing was moved or written.",
         ].join("\n"));
@@ -850,7 +850,7 @@ export async function run(
 
   const account = await resolveAccount(ctx, client, file, {
     question: "Which account is the hosted instance in?",
-    rerun: ["pnpm cf-os import", instance, "--account <id>", given].filter(Boolean).join(" "),
+    rerun: ["bun run cf-os import", instance, "--account <id>", given].filter(Boolean).join(" "),
     where,
   });
   if (!account) return 1;
@@ -865,7 +865,7 @@ export async function run(
       .catch(() => {});
   }
   instance ??= await pickInstance(ctx, client, account.id,
-    ["pnpm cf-os import <instance>", accountFlag, given].filter(Boolean).join(" ")) ?? undefined;
+    ["bun run cf-os import <instance>", accountFlag, given].filter(Boolean).join(" ")) ?? undefined;
   if (!instance) return 1;
 
   const inspection = await inspectInstance(ctx, cache, account.id, instance, flags);
@@ -952,12 +952,12 @@ export async function run(
       resets.filter(({ value }) => !isPlaceholder(value)).map(({ path, value }) => `, setting ${path.join(".")} to ${String(value)}`).join("");
     ctx.out.log(`\nWrote ${discovery.edits.length} values to ${outWhere}${removed}${unpushed}${reset} (local file only; nothing in ` +
       `the account changed). Review it${outPath === inPath ? ` with \`git diff ${outWhere}\`` : ""}, ` +
-      "fill in what is listed above, then run `pnpm cf-os check` and, once it passes, `pnpm cf-os deploy`." +
+      "fill in what is listed above, then run `bun run cf-os check` and, once it passes, `bun run cf-os deploy`." +
       (standing.moved ? " The cloudflare-os pin moved with it, staged and not committed: review that too." : ""));
   } else {
     ctx.out.json(result);
     // The whole command, so a choice made at a prompt does not have to be made again.
-    const rerun = ["pnpm cf-os import", instance, accountFlag, given,
+    const rerun = ["bun run cf-os import", instance, accountFlag, given,
       ctx.flags.config ? `--config ${ctx.flags.config}` : "", `--out ${where}`];
     ctx.out.log(`\nNothing written; the values are on stdout. To fill them into ${where}` +
       `${standing.behind ? ", moving the pin first" : ""}:\n  ` + rerun.filter(Boolean).join(" "));

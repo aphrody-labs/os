@@ -83,7 +83,7 @@ test("prints usage and fails on no command or an unknown one", async (t) => {
 
 test("prints each command's help on stdout, anywhere", async (t) => {
   const cwd = tempDir(t);
-  for (const name of ["init", "import", "access", "secrets", "check", "deploy", "update", "install"]) {
+  for (const name of ["init", "import", "access", "secrets", "check", "deploy", "update"]) {
     const { code, stdout } = await run(t, [name, "--help"], { cwd });
     assert.equal(code, 0, name);
     assert.match(stdout, new RegExp(`^Usage: cf-os ${name}\\b`), name);
@@ -95,59 +95,7 @@ test("prints each command's help on stdout, anywhere", async (t) => {
   assert.match(stdout, /^ {2}api {2,}call a running instance's API/m);
 });
 
-// The commands the hosted deploy flow prints for a deployment it cannot or should not update. These
-// two strings are a contract with it: they mirror the hosted deploy flow's own take-over test, which
-// is the other end. A change to how either parses is a change to both.
-const TAKE_OVER_DEFAULT_NAMES =
-  "npx cf-os@latest init cloudflareos --take-over cloudflareos --account 0123456789abcdef0123456789abcdef --release r004945-6c8d301 --commit 6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d";
-const TAKE_OVER_CUSTOM_NAMES =
-  "npx cf-os@latest init moss --take-over moss --account 0123456789abcdef0123456789abcdef --router moss-os --backend moss-api --release r004945-6c8d301 --commit 6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d";
-
-/** The arguments `cf-os` gets from a printed command line: everything after `npx cf-os@latest`, split as a shell splits it. */
-function printedArgv(line: string): string[] {
-  const [runner, tool, ...argv] = line.split(" ");
-  assert.deepEqual([runner, tool], ["npx", "cf-os@latest"]);
-  return argv;
-}
-
-test("parses the deploy flow's take-over commands exactly as it prints them", () => {
-  const defaults = parseCommandLine(printedArgv(TAKE_OVER_DEFAULT_NAMES));
-  assert.deepEqual(defaults, {
-    command: "init",
-    positionals: ["cloudflareos"],
-    values: {
-      "take-over": "cloudflareos",
-      account: "0123456789abcdef0123456789abcdef",
-      release: "r004945-6c8d301",
-      commit: "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d",
-    },
-  });
-  const custom = parseCommandLine(printedArgv(TAKE_OVER_CUSTOM_NAMES));
-  assert.deepEqual(custom, {
-    command: "init",
-    positionals: ["moss"],
-    values: {
-      "take-over": "moss",
-      account: "0123456789abcdef0123456789abcdef",
-      router: "moss-os",
-      backend: "moss-api",
-      release: "r004945-6c8d301",
-      commit: "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d",
-    },
-  });
-  // Every value is of the form its flag takes, so none is refused once the command runs.
-  assert.equal(takeOverInstance(defaults.values), "cloudflareos");
-  assert.deepEqual(takeoverFlags(defaults.values),
-    { release: "r004945-6c8d301", commit: "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d" });
-  assert.equal(takeOverInstance(custom.values), "moss");
-  assert.deepEqual(takeoverFlags(custom.values),
-    { router: "moss-os", backend: "moss-api", release: "r004945-6c8d301", commit: "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d" });
-  // And handed on, flag for flag, in the order printed.
-  assert.deepEqual(takeoverArgs(takeoverFlags(custom.values)).join(" "),
-    TAKE_OVER_CUSTOM_NAMES.slice(TAKE_OVER_CUSTOM_NAMES.indexOf("--router")));
-});
-
-test("import takes the same take-over flags inside a project, and --take-over is init's alone", () => {
+test("import takes the take-over flags, --take-over is init's alone, and init takes no directory", () => {
   const flags = "--router moss-os --backend moss-api --release r004945-6c8d301 --commit 6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d";
   assert.deepEqual(parseCommandLine(`import moss --account 0123456789abcdef0123456789abcdef ${flags} --out deployment.jsonc`.split(" ")), {
     command: "import",
@@ -157,17 +105,15 @@ test("import takes the same take-over flags inside a project, and --take-over is
       commit: "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d", out: "deployment.jsonc",
     },
   });
-  // The flags the deploy flow leaves out when it does not know them are not required.
-  assert.deepEqual(parseCommandLine("init moss --take-over moss --account 0123456789abcdef0123456789abcdef".split(" ")).values,
+  assert.deepEqual(parseCommandLine("init --take-over moss --account 0123456789abcdef0123456789abcdef".split(" ")).values,
     { "take-over": "moss", account: "0123456789abcdef0123456789abcdef" });
-  assert.deepEqual(parseCommandLine(`init --take-over moss ${flags}`.split(" ")).positionals, []);
+  assert.throws(() => parseCommandLine("init moss --take-over moss".split(" ")), /Unexpected argument moss/);
   assert.throws(() => parseCommandLine("import moss --take-over moss".split(" ")), /Unknown option '--take-over'/);
-  assert.throws(() => parseCommandLine("init moss --take-over".split(" ")), /argument missing/);
-  for (const other of ["check", "deploy", "access", "secrets", "install", "update"]) {
+  assert.throws(() => parseCommandLine("init --take-over".split(" ")), /argument missing/);
+  for (const other of ["check", "deploy", "access", "secrets", "update"]) {
     assert.throws(() => parseCommandLine([other, "--commit", "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d"]), /Unknown option '--commit'/, other);
   }
-  assert.throws(() => parseCommandLine(["frobnicate"]), /Unknown command "frobnicate"/);
-  assert.throws(() => parseCommandLine([]), /Unknown command ""/);
+  assert.throws(() => parseCommandLine(["install"]), /Unknown command "install"/);
 });
 
 test("a take-over flag of the wrong form is a usage error naming the flag", () => {
@@ -212,56 +158,15 @@ test("init and import list the take-over flags in their help", async (t) => {
   assert.match(bad.log, /--commit "6c8d301" is not a full commit SHA: all 40 hex digits\.\n\nUsage: cf-os import/);
 });
 
-test("init's take-over reaches the command that carries it out: scaffolding outside a project, the project's init inside one", async (t) => {
-  const takeOver = printedArgv(TAKE_OVER_CUSTOM_NAMES).slice(2);
-  // Outside a project, scaffolding takes every flag: it gets as far as the directory, which is in use.
+test("outside the repository, every command refuses", async (t) => {
   const cwd = tempDir(t);
-  mkdirSync(join(cwd, "moss"));
-  writeFileSync(join(cwd, "moss", "notes.txt"), "mine");
-  const outside = await run(t, printedArgv(TAKE_OVER_CUSTOM_NAMES), { cwd });
-  assert.equal(outside.code, 1);
-  assert.match(outside.log, /Init failed\. .*moss is not empty\. Pick a new directory, or an empty one\./);
-  // A flag it could not hand on is refused there, with init's usage, before a directory is looked at.
-  const orphaned = await run(t, ["init", "moss", "--commit", "6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d"], { cwd });
-  assert.equal(orphaned.code, 1);
-  assert.match(orphaned.log, /^--router, --backend, --release, --commit and --pdf-renderer are for the takeover of a hosted instance: pass --take-over <instance> with them\.\n\nUsage: cf-os init/);
-  const malformed = await run(t, ["init", "fresh", "--take-over", "moss", "--commit", "6c8d301"], { cwd });
-  assert.equal(malformed.code, 1);
-  assert.match(malformed.log, /^--commit "6c8d301" is not a full commit SHA: all 40 hex digits\.\n\nUsage: cf-os init/);
-  assert.equal(existsSync(join(cwd, "fresh")), false);
-
-  // Inside a project, a global copy hands the whole command line to the project's own.
-  const { root, local } = projectWithLocalCopy(t);
-  const handed = await run(t, ["init", ...takeOver], { cwd: root });
-  assert.deepEqual(handed.spawned.map((entry) => entry.args), [[local, "init", ...takeOver]]);
-  // And the project's own runs its init with it: with no terminal, that names the import command, every flag kept.
-  const inside = await run(t, ["init", ...takeOver], { cwd: root, self: local });
-  assert.equal(inside.code, 1);
-  assert.deepEqual(inside.spawned, []);
-  assert.ok(inside.log.includes("\n  pnpm cf-os import moss --account 0123456789abcdef0123456789abcdef --router moss-os --backend moss-api " +
-    "--release r004945-6c8d301 --commit 6c8d301dcfef4e8fdff41a3db5fe3f8bb82f8e2d --out deployment.jsonc\n"), inside.log);
-  assert.equal(inside.stdout, "");
-  assert.equal(readFileSync(join(root, "deployment.jsonc"), "utf8"), TEMPLATE);
-});
-
-test("outside a project, only init and update run", async (t) => {
-  const cwd = tempDir(t);
-  // `api --help` too: its help is the pinned cloudflare-os CLI's, which there is none of here.
-  for (const argv of [["import"], ["access"], ["secrets"], ["check"], ["deploy"], ["install"], ["api"], ["api", "--help"]]) {
+  // `api --help` too: its help is the checkout's CLI's, which there is none of here.
+  for (const argv of [["init"], ["import"], ["access"], ["secrets"], ["check"], ["deploy"], ["update"], ["api"], ["api", "--help"]]) {
     const { code, log, stdout } = await run(t, argv, { cwd });
     assert.equal(code, 1, argv.join(" "));
-    assert.match(log, /Run `cf-os init <dir>` to create one/, argv.join(" "));
+    assert.match(log, /^Not in a Cloudflare OS project: .* run it from inside the Cloudflare OS repository\.$/, argv.join(" "));
     assert.equal(stdout, "", argv.join(" "));
   }
-  // update moves the pin of any repository that has one, so it is the command that refuses here.
-  const updated = await run(t, ["update", "--upstream"], { cwd });
-  assert.equal(updated.code, 1);
-  assert.match(updated.log, /Update failed\. .* is not a git checkout/);
-  assert.doesNotMatch(updated.log, /Not in a Cloudflare OS project/);
-  // init scaffolds -- which, with no terminal, needs the directory.
-  const { code, log } = await run(t, ["init"], { cwd });
-  assert.equal(code, 1);
-  assert.match(log, /cf-os init <dir>/);
 });
 
 test("hands every command to the project's own copy, from any subdirectory", async (t) => {
@@ -342,7 +247,7 @@ test("says to install a project whose dependencies are not, rather than crash in
   rmSync(join(root, "packages", "cf-os", "node_modules"), { recursive: true });
   const { code, log, spawned } = await run(t, ["check"], { cwd: root });
   assert.equal(code, 1);
-  assert.match(log, /is not installed yet: run `pnpm install` there/);
+  assert.match(log, /is not installed yet: run `bun install` there/);
   assert.deepEqual(spawned, []);
 });
 
@@ -361,35 +266,23 @@ test("runs update in the copy that was started, even with the project's own pres
   const { code, log, spawned } = await run(t, ["update", "--dry-run"], { cwd: root });
   assert.deepEqual(spawned, []);
   assert.equal(code, 1);
-  assert.match(log, /Update failed\. .* is not a git checkout/);
+  assert.match(log, /^Could not fetch https:\/\/github\.com\/cloudflare\/cloudflare-os main: .*not a git repository/);
 });
 
 test("does not delegate to itself, or from a delegated child", async (t) => {
   const { root, local } = projectWithLocalCopy(t);
-  const itself = await run(t, ["install", "--check"], { cwd: root, self: local });
+  const itself = await run(t, ["access", "--dry-run"], { cwd: root, self: local });
   assert.deepEqual(itself.spawned, []);
-  const child = await run(t, ["install", "--check"], { cwd: root, env: { [DELEGATION_SENTINEL]: "1" } });
+  const child = await run(t, ["access", "--dry-run"], { cwd: root, env: { [DELEGATION_SENTINEL]: "1" } });
   assert.deepEqual(child.spawned, []);
-  assert.match(child.log, /submodule is not checked out/);
 });
 
 test("refuses a project that predates the CLI rather than run commands for it", async (t) => {
   const root = scratchProject(t, TEMPLATE);
   const { code, log, spawned } = await run(t, ["check"], { cwd: root });
   assert.equal(code, 1);
-  assert.match(log, /predates the cf-os CLI\. Bring it up to date with `npx cf-os@latest update`/);
+  assert.match(log, /has no packages\/cf-os to hand off to: it is not the Cloudflare OS repository/);
   assert.deepEqual(spawned, []);
-});
-
-test("install runs, and says what to do, with no submodule checked out", (t) => {
-  // A real process: what matters is that nothing on the install path imports the submodule.
-  const root = scratchProject(t, TEMPLATE);
-  const result = spawnSync(process.execPath, [MAIN, "install"], {
-    cwd: root, encoding: "utf8", env: { ...process.env, [DELEGATION_SENTINEL]: "1" },
-  });
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /cf-os install: cloudflare-os\/ is empty, so the submodule is not checked out/);
-  assert.doesNotMatch(result.stderr, /ERR_MODULE_NOT_FOUND|Cannot find/);
 });
 
 test("a cancelled or failed run exits once its output has flushed; a successful one leaves the exit to the event loop", async (t) => {
@@ -553,23 +446,8 @@ function staticClosure(entries: string[]): { files: Set<string>; packages: Set<s
   return { files, packages };
 }
 
-test("the packed path never reaches @gadgets/scripts", () => {
-  // A published copy runs dispatch, delegation, scaffolding and update only, and lacks the `link:` package.
-  const { files, packages } = staticClosure([MAIN, join(SRC, "commands", "scaffold.ts"), join(SRC, "commands", "update.ts")]);
-  const reached = [...packages].filter((name) => name.startsWith("@gadgets/"));
-  assert.deepEqual(reached, [], `reachable from ${[...files].map((file) => relative(SRC, file)).join(", ")}`);
-  // And it really is lazy: no command module is pulled in statically. Slashes, for Windows paths.
-  assert.deepEqual([...files].map((file) => relative(SRC, file).replaceAll("\\", "/"))
-    .filter((file) => file.startsWith("commands/")).toSorted(),
-    ["commands/scaffold.ts", "commands/update.ts"]);
-  assert.deepEqual([...packages].filter((name) => !name.startsWith("node:")), ["@clack/prompts"]);
-  // What a global install gets is exactly that: everything else is the project copy's, from its own install.
-  const manifest = JSON.parse(readFileSync(join(SRC, "..", "package.json"), "utf8"));
-  assert.deepEqual(Object.keys(manifest.dependencies), ["@clack/prompts"]);
-});
-
 test("api spawns the pinned cloudflare-os CLI and imports nothing of it, even for types", () => {
-  // Its runtime is upstream's (cloudflare-os/packages/api-cli), run as a child process: no module
+  // Its runtime is upstream's (packages/api-cli), run as a child process: no module
   // here reaches into the submodule or an @gadgets/* package, and none needs capnweb or hash-wasm.
   const api = join(SRC, "commands", "api.ts");
   const { files, packages } = staticClosure([api]);
@@ -581,16 +459,6 @@ test("api spawns the pinned cloudflare-os CLI and imports nothing of it, even fo
     const specifiers = [...importsOf(file).static, ...typeOnly, ...importsOf(file).dynamic];
     assert.deepEqual(specifiers.filter((name) => name.startsWith("@gadgets/api") || name.includes("cloudflare-os/")), [],
       relative(SRC, file));
-  }
-});
-
-test("init and secrets load without the submodule, to refuse or fail as they would", () => {
-  // Checked out without it, @gadgets/scripts resolves to nothing: those that read upstream load it
-  // lazily (gatekeeper-catalog.ts, local-bin.ts, cf-client.ts through the context's client).
-  for (const command of ["init", "secrets"]) {
-    const { files, packages } = staticClosure([join(SRC, "commands", `${command}.ts`)]);
-    const reached = [...packages].filter((name) => name.startsWith("@gadgets/"));
-    assert.deepEqual(reached, [], `${command}: reachable from ${[...files].map((file) => relative(SRC, file)).join(", ")}`);
   }
 });
 

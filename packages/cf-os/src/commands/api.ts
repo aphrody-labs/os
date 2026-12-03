@@ -2,7 +2,7 @@
 //
 // Drives a running Cloudflare OS instance through its API by running the pinned cloudflare-os's own
 // CLI, `packages/api-cli`, as its README's "Running it from another repository" lays out:
-// `node cloudflare-os/packages/api-cli/src/main.ts api <tokens>`, spawned and never imported, with
+// `node packages/api-cli/src/main.ts api <tokens>`, spawned and never imported, with
 // this process's stdio and the directory the command was typed in, so its commands, help, output and
 // exit codes are the pin's. Its command table is the pin's to generate and is not committed there,
 // so each run first spawns the pin's generator with `--if-stale`, which writes it in the submodule
@@ -24,13 +24,12 @@ import type { DeploymentConfig } from "../core/deployment-config.ts";
 import { publicOrigin, validatePublicBaseUrl } from "../core/deployment.ts";
 import { parseDeployment } from "../deployment-file.ts";
 import { exitCodeOf } from "../project.ts";
-import { check as installed, NOT_CHECKED_OUT } from "./install.ts";
 
 /** The CLI's entry, relative to the project root. */
-export const API_CLI_ENTRY = join("cloudflare-os", "packages", "api-cli", "src", "main.ts");
+export const API_CLI_ENTRY = join("packages", "api-cli", "src", "main.ts");
 
-/** What generates the CLI's command table from the pin's API, relative to the project root. */
-export const API_GENERATOR = join("cloudflare-os", "packages", "api-schema", "scripts", "generate.ts");
+/** What generates the CLI's command table from the API, relative to the project root. */
+export const API_GENERATOR = join("packages", "api-schema", "scripts", "generate.ts");
 
 /** The instance a run without `--url` calls, or why there is none: a complete message naming `--url`. */
 export type DefaultInstance = { url: string } | { unavailable: string };
@@ -116,16 +115,13 @@ export interface ApiDeps {
 export async function run(args: CommandArgs, ctx: Context, deps: ApiDeps = { env: process.env }): Promise<number> {
   const entry = join(ctx.root, API_CLI_ENTRY);
   if (!existsSync(entry)) {
-    ctx.out.log(!existsSync(join(ctx.root, "cloudflare-os", "package.json")) ? NOT_CHECKED_OUT
-      : `The cloudflare-os pin predates \`cf-os api\` upstream: it has no ${API_CLI_ENTRY}. ` +
-        "Move the pin on with `cf-os update` (`npx cf-os@latest update`).");
+    ctx.out.log(`This checkout has no ${API_CLI_ENTRY}: merge upstream with \`bun run cf-os update\`.`);
     return 1;
   }
-  // Without the submodule's install the CLI cannot load capnweb, nor the generator TypeScript, and
-  // every run, `--help` included, would die with ERR_MODULE_NOT_FOUND.
-  const install = installed({ root: ctx.root });
-  if (!install.ok) {
-    ctx.out.log(install.message);
+  // Without the install the CLI cannot load capnweb, nor the generator TypeScript, and every run,
+  // `--help` included, would die with ERR_MODULE_NOT_FOUND.
+  if (!existsSync(join(ctx.root, "node_modules"))) {
+    ctx.out.log("The workspace is not installed. Run `bun install`.");
     return 1;
   }
   // The generator is given no stdin, which the CLI may read (`-`), and with --if-stale it prints
