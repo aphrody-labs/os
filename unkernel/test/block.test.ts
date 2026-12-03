@@ -703,6 +703,8 @@ test("HttpBase read-ahead: chunks arrive streamed, so a read waits only for its 
 		const b = await HttpBase.open(s.url, { prefetch: false });
 		await b.read(4 * CS, 4096);   // chunk 4: lazy (chunk 3 is not here)
 		await b.read(5 * CS, 4096);   // chunk 5: lazy, after chunk 4: read-ahead of chunks 6-9, held after chunk 6
+		// The read-ahead is sent while chunk 5 resolves; it reaches the server a moment later.
+		for (const t0 = Date.now(); !s.ranges.some(([a]) => a === 6 * CS) && Date.now() - t0 < 2000;) await new Promise((r) => setTimeout(r, 5));
 		assert.deepEqual(s.ranges.at(-1), [6 * CS, 10 * CS]);
 		const r6 = await Promise.race([Promise.resolve(b.read(6 * CS, 4096)), new Promise((r) => setTimeout(() => r("timeout"), 2000))]);
 		assert.deepEqual(r6, s.img.subarray(6 * CS, 6 * CS + 4096));
@@ -753,7 +755,8 @@ test("HttpBase background: only once the guest reads in it, [prefetch, backgroun
 		await b.read(7 * MiB, 4096);
 		await new Promise((r) => setTimeout(r, 1600));
 		assert.equal(b.stats.backgroundState as string, "waiting");
-		assert.deepEqual(s.ranges, [[0, CS], [CS, MiB], [7 * MiB, 7 * MiB + CS]]);
+		// Sorted: the prefetch and the read at 7 MiB are in flight together, so they reach the server in either order.
+		assert.deepEqual(s.ranges.toSorted((x, y) => x[0] - y[0]), [[0, CS], [CS, MiB], [7 * MiB, 7 * MiB + CS]]);
 		// A read in it starts it right away: its own chunk comes lazily, the tier skips that one.
 		await b.read(MiB + 4096, 4096);
 		const t0 = Date.now();
