@@ -3,7 +3,7 @@
 // Unit tests for the SDK's user-mode network stack and its backends (direct
 // sockets, Wisp), driven by synthetic guest frames.
 //
-//   node --test test/net.test.ts
+//   bun test test/net.test.ts
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type AddressInfo } from "node:net";
@@ -172,7 +172,17 @@ test("UDP flows: idle ones expire, the least recently used goes past the limit",
 	stack.close();
 });
 
-test("UDP through the direct backend: an echo via the gateway, port unreachable from a closed port", async () => {
+// shortcut: WSL2 drops IP-fragmented loopback datagrams (> 1472 bytes); the big-datagram case needs a host that carries them.
+const fragmentsOk = await new Promise<boolean>((done) => {
+	const a = dgram.createSocket("udp4");
+	const c = dgram.createSocket("udp4");
+	const end = (ok: boolean) => { clearTimeout(t); a.close(); c.close(); done(ok); };
+	const t = setTimeout(() => end(false), 500);
+	a.on("message", () => end(true));
+	a.bind(0, "127.0.0.1", () => c.send(new Uint8Array(4000), (a.address() as AddressInfo).port, "127.0.0.1"));
+});
+
+test("UDP through the direct backend: an echo via the gateway, port unreachable from a closed port", { skip: !fragmentsOk && "loopback drops fragmented datagrams" }, async () => {
 	const srv = dgram.createSocket("udp4");
 	srv.on("message", (m, rinfo) => srv.send(m, rinfo.port, rinfo.address));
 	await new Promise<void>((r) => srv.bind(0, "127.0.0.1", r));
@@ -412,7 +422,12 @@ test("Wisp backend: the fake address table evicts the least recently used name; 
 });
 
 test("no Wisp server: TCP is reset", async () => {
-	const b = wispBackend("ws://127.0.0.1:1/");
+	// A port that was just released: refused at once everywhere (port 1 hangs on WSL2).
+	const probe = createServer();
+	await new Promise<void>((r) => probe.listen(0, "127.0.0.1", r));
+	const closed = (probe.address() as AddressInfo).port;
+	await new Promise((r) => probe.close(r));
+	const b = wispBackend(`ws://127.0.0.1:${closed}/`);
 	const { stack, out } = mkStack(b);
 	stack.send(tcp(40005, ip4("93.184.215.14"), 80, 100, 0, 2));
 	await until(() => out.length === 1);
