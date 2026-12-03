@@ -1,0 +1,26 @@
+{
+  "name": "@gadgets/gatekeeper-invoicing",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"run 'pnpm dev-server' in the root directory instead\" >&2 && exit 1",
+    "deploy": "wrangler deploy",
+    "build": "tsc",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "@aphrody/aphrody-auto": "https://releases.aphrody.com/auto/releases/auto-wasm-2026.12.0.tgz",
+    "@gadgets/gatekeeper-kit": "workspace:*",
+    "@gadgets/workshop-shared": "workspace:*",
+    "capnweb": "catalog:",
+    "capnweb-validate": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "catalog:",
+    "@gadgets/scripts": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

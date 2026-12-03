@@ -663,6 +663,43 @@ importers:
         specifier: 'catalog:'
         version: 4.167.0(@cloudflare/workers-types@5.20261124.1)(@types/node@26.1.0)(vitest@5.1.1)
 
+  packages/gatekeeper-invoicing:
+    dependencies:
+      '@aphrody/aphrody-auto':
+        specifier: https://releases.aphrody.com/auto/releases/auto-wasm-2026.12.0.tgz
+        version: https://releases.aphrody.com/auto/releases/auto-wasm-2026.12.0.tgz
+      '@gadgets/gatekeeper-kit':
+        specifier: workspace:*
+        version: link:../gatekeeper-kit
+      '@gadgets/workshop-shared':
+        specifier: workspace:*
+        version: link:../workshop-shared
+      capnweb:
+        specifier: 'catalog:'
+        version: 0.13.1
+      capnweb-validate:
+        specifier: 'catalog:'
+        version: 0.3.2(capnweb@0.13.1)(esbuild@0.28.2)(rollup@4.62.3)(vite@7.3.6(@types/node@26.1.0)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
+    devDependencies:
+      '@cloudflare/vitest-plugin':
+        specifier: 'catalog:'
+        version: 1.9.1(@types/node@26.1.0)(vitest@5.1.1)
+      '@gadgets/scripts':
+        specifier: workspace:*
+        version: link:../../scripts
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.6(@types/node@26.1.0)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.1(@opentelemetry/api@1.9.1)(@types/node@26.1.0)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1(@napi-rs/canvas@1.1.0))(vite@7.3.6(@types/node@26.1.0)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.167.0(@cloudflare/workers-types@5.20261124.1)(@types/node@26.1.0)(vitest@5.1.1)
+
   packages/gatekeeper-kit:
     dependencies:
       '@gadgets/observability':
@@ -1952,6 +1989,10 @@ packages:
     peerDependenciesMeta:
       zod:
         optional: true
+
+  '@aphrody/aphrody-auto@https://releases.aphrody.com/auto/releases/auto-wasm-2026.12.0.tgz':
+    resolution: {integrity: sha512-VRtQZbn4wZGScx7vf6ufU8VPGIpfZFX+dPxtHS2D+cS3cm1HXMHdF3jkmrJoup9SI4Ro1uQdZ4Idv+HL868zDw==, tarball: https://releases.aphrody.com/auto/releases/auto-wasm-2026.12.0.tgz}
+    version: 2026.12.0
 
   '@aws-sdk/client-bedrock-runtime@3.1127.0':
     resolution: {integrity: sha512-IDl/lrPb90aH+pZFHGNDmgH9nAUQj5PlZH1sJ3w7RikctyjHSnY3oNjZhrLoaBoQn/rNK0zsP6OHEqEhj2tdLA==}
@@ -5818,6 +5859,8 @@ snapshots:
       standardwebhooks: 1.1.1
     optionalDependencies:
       zod: 4.6.7
+
+  '@aphrody/aphrody-auto@https://releases.aphrody.com/auto/releases/auto-wasm-2026.12.0.tgz': {}
 
   '@aws-sdk/client-bedrock-runtime@3.1127.0':
     dependencies:
