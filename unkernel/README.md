@@ -1022,7 +1022,7 @@ patched `wasm-ld`, and uses 5 GiB of disk.
 
 ```sh
 ./setup.sh              # check, then build everything
-node js/cli.ts          # boot your build (Alpine from vendor/build/distro/)
+bun js/cli.ts          # boot your build (Alpine from vendor/build/distro/)
 bun install && bun run dev# the web page at http://localhost:8080
 zig build test          # emulator tests
 ```
@@ -1078,7 +1078,7 @@ the patched linker, the SDK and the page. `./setup.sh` rebuilds the kernel
 file from source.
 
 The project is GPL-2.0-or-later ([LICENSE](LICENSE)) unless a file says
-otherwise. The JavaScript SDK and page (`js/`, `web/`, SDK tests) are MIT
+otherwise. The JavaScript SDK and page (`js/`, SDK tests) are MIT
 ([LICENSE-MIT](LICENSE-MIT)), so you can embed them anywhere.
 
 The npm package ships a Linux kernel (GPL-2.0) with a small base system

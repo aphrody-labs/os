@@ -6,7 +6,7 @@
 # 32-bit-memory variants, the data disk template, the base initramfs and
 # the bundle unkernel.wasm with the patch to the SMP kernel, the Alpine
 # and Debian images with distros.json; guest Vulkan's translator where
-# cargo can target wasm32). The browser page (web/)
+# cargo can target wasm32). The SDK
 # needs its npm dependencies, which this script does not install: run
 # bun install, then bun run dev.
 #
@@ -95,7 +95,7 @@ check() {
 		note disk "WARNING: ${avail} GiB free; a full setup needs about 5 GiB"
 	fi
 
-	# Optional: Bun for the SDK build and the browser page (web/).
+	# Optional: Bun for the SDK and its tests.
 	if [ -n "$(command -v bun || true)" ]; then
 		note bun "found (bun install, then bun run dev for the browser page)"
 	else
@@ -117,7 +117,6 @@ check() {
 	else
 		note qemu-aarch64 "not found (optional, for zig build test's comparison: qemu-user)"
 	fi
-	# Optional: the browser tests (web/test/*.mjs) need Chromium.
 	if [ -n "${CHROME:-}" ] || [ -n "$(real_bin chromium)" ] ||
 		ls "$HOME"/.cache/ms-playwright/chromium*/chrome*-linux64/chrome* >/dev/null 2>&1; then
 		note chromium "found (browser tests can run)"
@@ -152,8 +151,8 @@ echo "== vk/build.sh naga (guest Vulkan's SPIR-V translator; optional)"
 
 echo
 echo "Done in $(( (SECONDS - start) / 60 )) min $(( (SECONDS - start) % 60 )) s. Try:"
-echo "  node js/cli.ts                                                       # Alpine shell, Ctrl-] quits"
-echo "  node js/cli.ts --distro debian                                       # Debian (--distro none: the base shell)"
-echo '  node js/cli.ts --append "console=hvc0 rdinit=/usr/bin/kwtest"         # smoke test (kwtest as /init)'
-echo "  node js/cli.ts --data /tmp/kwdata.img                                # changes persist on a data disk"
+echo "  bun js/cli.ts                                                       # Alpine shell, Ctrl-] quits"
+echo "  bun js/cli.ts --distro debian                                       # Debian (--distro none: the base shell)"
+echo '  bun js/cli.ts --append "console=hvc0 rdinit=/usr/bin/kwtest"         # smoke test (kwtest as /init)'
+echo "  bun js/cli.ts --data /tmp/kwdata.img                                # changes persist on a data disk"
 echo "  bun install && bun run dev                                          # browser: http://localhost:8080/"

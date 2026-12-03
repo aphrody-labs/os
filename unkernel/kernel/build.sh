@@ -67,8 +67,8 @@
 #                                   <name>.id and the index distros.json (`distro`; guest/README.md)
 #   vendor/build/bundle/            unkernel.wasm (vmlinux32.wasm + base.cpio + cmdline + the data
 #                                   disk template + the SMP patch in custom sections; `base`): the
-#                                   default of the CLI (js/cli.ts) and the SDK, and copied to
-#                                   web/kernel/ for the page's dev server; unkernel-stats.wasm
+#                                   default of the CLI (js/cli.ts) and the SDK;
+#                                   unkernel-stats.wasm
 #                                   from `stats`
 #
 # Environment:
@@ -79,8 +79,7 @@
 #                  paths (--kernel, --distro, UNKERNEL_TEST_KERNEL, UNKERNEL_TEST_DISTRO_DIR)
 #   KW_BASE_OUT=dir  `base` (and the bundle refresh of `kernel`, `smp`, `lower`, `datadisk`)
 #                  reads and writes base.cpio, base-test.cpio and unkernel.wasm there
-#                  instead of vendor/build/initramfs and vendor/build/bundle, and does not
-#                  copy unkernel.wasm to web/kernel/ (a build beside the main outputs);
+#                  instead of vendor/build/initramfs and vendor/build/bundle.
 #                  KW_DISTRO_OUT=dir does the same for `distro` (guest/README.md)
 #   KW_SMP=1|0     1: the bundle must carry the SMP patch (fail otherwise); 0: no SMP
 #                  kernel in `all` and no patch in the bundle. Default: `all` builds
@@ -446,11 +445,11 @@ smp_bundle_args() {
 # data disk template and the patch to the SMP kernel bundled in custom
 # sections; the runtime boots it when given no initrd of its own.
 # $1: the bundle's file name (default unkernel.wasm; another name, the
-# stats bundle, gets no SMP patch and no web/kernel/ copy).
+# stats bundle, gets no SMP patch).
 bundle_base() {
-	local name="${1:-unkernel.wasm}" out="$build/bundle" cpio="$base_out/base.cpio" web=1
+	local name="${1:-unkernel.wasm}" out="$build/bundle" cpio="$base_out/base.cpio"
 	if [ -n "${KW_BASE_OUT:-}" ]; then
-		out="$base_out" web=
+		out="$base_out"
 	fi
 	[ -f "$cpio" ] || { echo "bundle: no $cpio (run '$0 base')" >&2; return 1; }
 	[ -f "$kout/vmlinux32.wasm" ] || { echo "bundle: no $kout/vmlinux32.wasm (run '$0 lower')" >&2; return 1; }
@@ -465,13 +464,8 @@ bundle_base() {
 		args="$(smp_bundle_args)" || return 1
 		[ -z "$args" ] || mapfile -t smp <<< "$args"
 	fi
-	node "$root/kernel/tools/bundle.mjs" "$kout/vmlinux32.wasm" "$cpio" -o "$out/$name" \
+	bun "$root/kernel/tools/bundle.mjs" "$kout/vmlinux32.wasm" "$cpio" -o "$out/$name" \
 		--cmdline "console=hvc0 rdinit=/init" --no-gzip "${dd[@]}" "${smp[@]}"
-	# The page's dev server runs web/kernel/'s copy (web/scripts/kernel.ts).
-	if [ -n "$web" ] && [ "$name" = unkernel.wasm ]; then
-		mkdir -p "$root/web/kernel"
-		cp "$out/$name" "$root/web/kernel/$name"
-	fi
 }
 
 # The data disk template: an empty ext4 file system labelled kwdata (4 GiB,
