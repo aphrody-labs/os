@@ -1,0 +1,44 @@
+[submodule "system/asterinas"]
+	path = system/asterinas
+	url = https://github.com/asterinas/asterinas
+	shallow = true
+[submodule "system/coreutils"]
+	path = system/coreutils
+	url = https://github.com/uutils/coreutils
+	shallow = true
+[submodule "system/diffutils"]
+	path = system/diffutils
+	url = https://github.com/uutils/diffutils
+	shallow = true
+[submodule "system/findutils"]
+	path = system/findutils
+	url = https://github.com/uutils/findutils
+	shallow = true
+[submodule "system/fish-shell"]
+	path = system/fish-shell
+	url = https://github.com/fish-shell/fish-shell
+	shallow = true
+[submodule "system/grep"]
+	path = system/grep
+	url = https://github.com/uutils/grep
+	shallow = true
+[submodule "system/kiri"]
+	path = system/kiri
+	url = https://github.com/libracoder/kiri
+	shallow = true
+[submodule "system/linux"]
+	path = system/linux
+	url = https://github.com/torvalds/linux
+	shallow = true
+[submodule "system/sed"]
+	path = system/sed
+	url = https://github.com/uutils/sed
+	shallow = true
+[submodule "system/unkernel"]
+	path = system/unkernel
+	url = https://github.com/pithings/unkernel
+	shallow = true
+[submodule "system/youki"]
+	path = system/youki
+	url = https://github.com/youki-dev/youki
+	shallow = true

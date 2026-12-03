@@ -113,6 +113,8 @@ export default defineConfig({
       '**/node_modules/**',
       '**/.wrangler/**',
       '**/worker-configuration.d.ts',
+      // Upstream system sources pinned as submodules (system/build.ts builds them with their own tooling).
+      'system/*/**',
     ],
     overrides: [
       {

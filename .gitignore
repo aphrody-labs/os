@@ -58,3 +58,6 @@ wrangler.dev.jsonc
 
 # Local Vite env overrides (dev auto-login etc.).
 .env.local
+
+# system/build.ts artifacts (one target dir per upstream)
+/target/
