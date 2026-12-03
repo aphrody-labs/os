@@ -1010,7 +1010,8 @@ async function connectRetry(vsock: Vsock, port: number, deadline: number, timedO
 			const code = errCode(e);
 			if (code === "ECONNREFUSED") {
 				// The guest server is not listening yet (still booting, or respawning).
-				const wait = Math.min(RETRY_MS, deadline - performance.now());
+				// Whole milliseconds: Node clamps a sub-millisecond delay to 1 ms, Bun does not, which would spin until the deadline.
+				const wait = Math.min(RETRY_MS, Math.ceil(deadline - performance.now()));
 				if (wait > 0) await guard(new Promise((r) => setTimeout(r, wait)), Infinity, timedOut, signal);
 				continue;
 			}
