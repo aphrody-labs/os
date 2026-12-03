@@ -9,6 +9,10 @@ The following files are commonly important to reference:
 
 This fork deploys itself: `deployment.jsonc` (root) configures the Workers, `packages/cf-os` is the deploy CLI (`bun run cf-os <command>`: `check` dry-runs every deploy, `deploy` deploys for real, `access`, `secrets`, `import`), `packages/custom-gatekeeper` and `packages/error-reporter` are this deployment's own Workers. Load `.agents/skills/cloudflare-os-operator` for anything touching a deployment; `docs/deploy/` documents customization, observability and takeover. Upstream changes arrive by merging `cloudflare/cloudflare-os` main into this fork (`git pull https://github.com/cloudflare/cloudflare-os main`), never by a pin. `just check|test|build|deploy` is the epoch contract.
 
+## unkernel
+
+`unkernel/` is pithings/unkernel imported with its history (git subtree): Linux compiled to one wasm module (C kernel, Zig CPU emulator, TS SDK in `js/` run from source by Bun), GPL-2.0 for the kernel and MIT for the rest (its LICENSE files). `unkernel` is a Bun workspace member (tests on `bun test`); read `unkernel/AGENTS.md` and its `.agents/` before changing it. The kernel toolchain (Zig 0.16, patched wasm-ld) builds through `unkernel/setup.sh`; nothing in the platform consumes it yet.
+
 ## Package guides
 
 Each of these holds rules this file does not repeat. Read the matching guide before changing,

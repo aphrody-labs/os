@@ -43,7 +43,8 @@
   "workspaces": {
     "packages": [
       "packages/*",
-      "scripts"
+      "scripts",
+      "unkernel"
     ],
     "catalog": {
       "@cloudflare/vitest-plugin": "^1.9.1",

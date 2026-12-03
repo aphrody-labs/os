@@ -10,7 +10,8 @@ describe("registry policy", () => {
   it("resolves every explicit tarball URL in bun.lock from the public npm registry", () => {
     const offenders = lockfile
       .split(/\r?\n/)
-      .filter((line) => /"https:\/\/(?!registry\.npmjs\.org\/)/.test(line))
+      // releases.aphrody.com is first-party: the Auto engines wasm tarball (gatekeeper-invoicing), published by the epoch.
+      .filter((line) => /"https:\/\/(?!registry\.npmjs\.org\/|releases\.aphrody\.com\/)/.test(line))
       .map((line) => line.trim());
     assert.deepEqual(offenders, []);
   });

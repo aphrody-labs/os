@@ -113,6 +113,8 @@ export default defineConfig({
       '**/node_modules/**',
       '**/.wrangler/**',
       '**/worker-configuration.d.ts',
+      // The kernel layer keeps its own gate (tsc via its typecheck scripts), not the platform's lint rules.
+      'unkernel/**',
     ],
     overrides: [
       {

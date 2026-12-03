@@ -46,7 +46,8 @@ export function buildUpgradeBase(): void {
   const tree = mkdtempSync(join(tmpdir(), "gadgets-upgrade-base-"));
   run("git", ["worktree", "add", "--detach", tree, UPGRADE_BASE], WORKSPACE_DIR);
   try {
-    run("bun", ["install", "--frozen-lockfile", "--prefer-offline", "--filter", "@gadgets/google-gatekeeper"], tree);
+    // The base predates Bun: bun migrates its pnpm-lock.yaml (same pins), which a frozen install refuses.
+    run("bun", ["install", "--prefer-offline", "--filter", "@gadgets/google-gatekeeper"], tree);
     const gatekeeper = join(tree, "packages/gatekeeper-google");
     run("bunx", ["gadgets-build-configurator", "."], gatekeeper);
     rmSync(UPGRADE_BASE_DIR, { recursive: true, force: true });

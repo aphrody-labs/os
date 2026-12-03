@@ -1,0 +1,61 @@
+{
+  "name": "unkernel",
+  "version": "0.3.0",
+  "description": "Linux on WebAssembly: boot Alpine, Debian or your own aarch64 Linux userland in Node or the browser",
+  "license": "MIT AND GPL-2.0-only",
+  "author": "Pooya Parsa <pooya@pi0.io>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pithings/unkernel.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "node": "./js/node.ts",
+      "default": "./js/web.ts"
+    },
+    "./node": "./js/node.ts",
+    "./web": "./js/web.ts",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/node.d.mts",
+  "bin": {
+    "unkernel": "./js/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "unkernel": "bun js/cli.ts",
+    "typecheck": "tsc -p .",
+    "test": "bun run typecheck && bun run test:block && bun run test:net && bun run test:tty && bun run test:http && bun run test:ws && bun run test:9p && bun run test:distro-fetch && bun run test:distro && bun run test:gl-gpu && bun run test:vk && bun run test:va && bun run test:audio && bun run test:serial-host && bun run test:bluetooth-host && bun run test:usb-host",
+    "test:block": "bun test test/block.test.ts test/opfs-disk.test.ts",
+    "test:net": "bun test test/net.test.ts test/net-policy.test.ts",
+    "test:tty": "bun test test/tty.test.ts",
+    "test:9p": "bun test test/9p.test.ts",
+    "test:http": "bun test test/http.test.ts",
+    "test:ws": "bun test test/ws.test.ts",
+    "test:kpatch": "bun test test/kpatch.test.ts",
+    "test:profile": "bun test test/profile.test.ts",
+    "test:wasi": "bun test/wasi-node.ts",
+    "test:api": "bun test test/api.test.ts",
+    "test:distro": "bun test test/distro.test.ts",
+    "test:distro-fetch": "bun test test/distro-fetch.test.ts",
+    "test:gl-gpu": "bun test test/gl-gpu.test.ts",
+    "test:vk": "bun test test/vk.test.ts",
+    "test:va": "bun test test/va.test.ts test/va-h264.test.ts test/va-decoders.test.ts test/va-av1.test.ts test/va-frames.test.ts test/va-enc.test.ts test/va-camera.test.ts",
+    "test:audio": "bun test test/audio.test.ts test/audio-in.test.ts",
+    "test:camera": "bun test test/camera.test.ts test/camera-h264.test.ts",
+    "test:serial-host": "bun test test/serial-host.test.ts",
+    "test:serial": "bun test test/serial-host.test.ts test/serial.test.ts",
+    "test:bluetooth-host": "bun test test/bluetooth-host.test.ts",
+    "test:bluetooth": "bun test test/bluetooth-host.test.ts test/bluetooth.test.ts",
+    "test:usb-host": "bun test test/usb-host.test.ts",
+    "test:usb": "bun test test/usb-host.test.ts test/usb.test.ts"
+  }
+}
