@@ -33,13 +33,13 @@
   },
   "scripts": {
     "pack:build": "node -e \"fs.rmSync(process.argv[1], { recursive: true, force: true })\" dist && tsc -p tsconfig.build.json",
-    "prepack": "pnpm run pack:build"
+    "prepack": "bun run pack:build"
   },
   "dependencies": {
     "@clack/prompts": "^1.8.1"
   },
   "devDependencies": {
-    "@gadgets/scripts": "link:../../cloudflare-os/scripts",
+    "@gadgets/scripts": "workspace:*",
     "@types/node": "26.1.0",
     "cf": "1.0.0-beta.19",
     "jsonc-parser": "^3.3.1",

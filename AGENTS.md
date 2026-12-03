@@ -5,6 +5,10 @@ The following files are commonly important to reference:
 * packages/workshop-shared/node_modules/capnweb/README.md: Explains how to use Cap'n Web RPC, which is used extensively for client-server communications.
 * packages/workshop-shared/src/api.ts: Defines the RPC API used between the frontend and backend.
 
+## Deployment (os.aphrody.com)
+
+This fork deploys itself: `deployment.jsonc` (root) configures the Workers, `packages/cf-os` is the deploy CLI (`bun run cf-os <command>`: `check` dry-runs every deploy, `deploy` deploys for real, `access`, `secrets`, `import`), `packages/custom-gatekeeper` and `packages/error-reporter` are this deployment's own Workers. Load `.agents/skills/cloudflare-os-operator` for anything touching a deployment; `docs/deploy/` documents customization, observability and takeover. Upstream changes arrive by merging `cloudflare/cloudflare-os` main into this fork (`git pull https://github.com/cloudflare/cloudflare-os main`), never by a pin. `just check|test|build|deploy` is the epoch contract.
+
 ## Package guides
 
 Each of these holds rules this file does not repeat. Read the matching guide before changing,

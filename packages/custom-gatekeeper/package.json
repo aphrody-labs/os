@@ -9,13 +9,13 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "@gadgets/workshop-shared": "link:../../cloudflare-os/packages/workshop-shared",
+    "@gadgets/workshop-shared": "workspace:*",
     "capnweb": "catalog:",
     "capnweb-validate": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:",
-    "@gadgets/scripts": "link:../../cloudflare-os/scripts",
+    "@gadgets/scripts": "workspace:*",
     "@types/node": "26.1.0",
     "typescript": "catalog:",
     "vite": "catalog:",

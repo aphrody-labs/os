@@ -9,11 +9,11 @@
     "test:run": "vitest run src/format.test.ts"
   },
   "dependencies": {
-    "@gadgets/error-reporting": "link:../../cloudflare-os/packages/error-reporting"
+    "@gadgets/error-reporting": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
-    "@gadgets/scripts": "link:../../cloudflare-os/scripts",
+    "@gadgets/scripts": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"

@@ -25,7 +25,10 @@
     "configs:generate": "bun scripts/generate-worker-configs.ts",
     "configs:check": "bun scripts/generate-worker-configs.ts --check",
     "types:generate": "bun scripts/generate-worker-configs.ts && bun scripts/generate-worker-types.ts",
-    "api-schema:generate": "bun packages/api-schema/scripts/generate.ts"
+    "api-schema:generate": "bun packages/api-schema/scripts/generate.ts",
+    "cf-os": "bun packages/cf-os/src/main.ts",
+    "check": "bun packages/cf-os/src/main.ts check",
+    "deploy": "bun packages/cf-os/src/main.ts deploy"
   },
   "devDependencies": {
     "@gadgets/api-cli": "workspace:*",

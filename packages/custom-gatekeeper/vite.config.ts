@@ -10,7 +10,7 @@
 //
 // `test` is upstream's shared task (`@gadgets/scripts/vitest-task`, linked from the submodule): the
 // vitest and wrangler scratch exclusions, the hang watchdog, and the env it fingerprints. See
-// cloudflare-os/scripts/vitest-task-vite-config.ts for the full accounting of each path.
+// scripts/vitest-task-vite-config.ts for the full accounting of each path.
 import { withVitestTask } from '@gadgets/scripts/vitest-task'
 
 // This package's own `tsc` output. Package-relative, not workspace-wide: a sibling's `dist/` may be
