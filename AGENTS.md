@@ -5,6 +5,10 @@ The following files are commonly important to reference:
 * packages/workshop-shared/node_modules/capnweb/README.md: Explains how to use Cap'n Web RPC, which is used extensively for client-server communications.
 * packages/workshop-shared/src/api.ts: Defines the RPC API used between the frontend and backend.
 
+## unkernel
+
+`unkernel/` is pithings/unkernel imported with its history (git subtree): Linux compiled to one wasm module (C kernel, Zig CPU emulator, TS SDK in `js/`, browser desktop in `web/`), GPL-2.0 for the kernel and MIT for the rest (its LICENSE files). `unkernel` and `unkernel/web` are Bun workspace members; read `unkernel/AGENTS.md` and its `.agents/` before changing it. The kernel toolchain (Zig 0.16, patched wasm-ld) builds through `unkernel/setup.sh`; the published bundle is the `unkernel` npm package. A gadget reaches it as a bundled blueprint (`packages/bundled-blueprints/blueprints/`).
+
 ## Package guides
 
 Each of these holds rules this file does not repeat. Read the matching guide before changing,

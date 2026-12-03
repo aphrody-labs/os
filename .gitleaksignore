@@ -1,0 +1,4 @@
+# False positives (package names, keyboard shortcut maps), not secrets.
+unkernel/test/gl/debian-disk.mjs:generic-api-key:26
+unkernel/web/src/keys.ts:generic-api-key:132
+unkernel/web/test/desktop.test.ts:generic-api-key:368
