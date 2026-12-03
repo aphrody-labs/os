@@ -5,10 +5,6 @@ The following files are commonly important to reference:
 * packages/workshop-shared/node_modules/capnweb/README.md: Explains how to use Cap'n Web RPC, which is used extensively for client-server communications.
 * packages/workshop-shared/src/api.ts: Defines the RPC API used between the frontend and backend.
 
-## System layer
-
-`system/` pins the upstream system stack as submodules at release tags: unkernel (Linux kernel compiled to Wasm), Asterinas, Linux, kiri, youki, uutils (coreutils, findutils, diffutils, sed, grep) and fish-shell. `bun system/build.ts sync | build [name...] | kernel [config] | asterinas` builds each with its own toolchain into `target/system/<name>`. Patch upstream, never copy their code into `packages/`.
-
 ## Package guides
 
 Each of these holds rules this file does not repeat. Read the matching guide before changing,
