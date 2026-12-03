@@ -12,44 +12,26 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "node": {
-        "types": "./dist/node.d.mts",
-        "default": "./dist/node.mjs"
-      },
-      "default": {
-        "types": "./dist/web.d.mts",
-        "default": "./dist/web.mjs"
-      }
+      "node": "./js/node.ts",
+      "default": "./js/web.ts"
     },
-    "./node": {
-      "types": "./dist/node.d.mts",
-      "default": "./dist/node.mjs"
-    },
-    "./web": {
-      "types": "./dist/web.d.mts",
-      "default": "./dist/web.mjs"
-    },
-    "./unkernel.wasm": "./dist/unkernel.wasm",
-    "./virgl.mjs": "./dist/virgl.mjs",
-    "./virgl.wasm": "./dist/virgl.wasm",
-    "./kwvk-naga.wasm": "./dist/kwvk-naga.wasm",
+    "./node": "./js/node.ts",
+    "./web": "./js/web.ts",
     "./package.json": "./package.json"
   },
   "types": "./dist/node.d.mts",
   "bin": {
-    "unkernel": "./dist/cli.mjs"
+    "unkernel": "./js/cli.ts"
   },
-  "files": [
-    "dist",
-    "LICENSE",
-    "LICENSE-MIT",
-    "THIRD-PARTY.md"
-  ],
+  "devDependencies": {
+    "@types/node": "26.1.0",
+    "typescript": "^7.0.2"
+  },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "obuild",
+    "unkernel": "bun js/cli.ts",
     "typecheck": "tsc -p .",
     "test": "bun run typecheck && bun run test:block && bun run test:net && bun run test:tty && bun run test:http && bun run test:ws && bun run test:9p && bun run test:distro-fetch && bun run test:distro && bun run test:gl-gpu && bun run test:vk && bun run test:va && bun run test:audio && bun run test:serial-host && bun run test:bluetooth-host && bun run test:usb-host",
     "test:block": "bun test test/block.test.ts test/opfs-disk.test.ts",
@@ -74,17 +56,6 @@
     "test:bluetooth-host": "bun test test/bluetooth-host.test.ts",
     "test:bluetooth": "bun test test/bluetooth-host.test.ts test/bluetooth.test.ts",
     "test:usb-host": "bun test test/usb-host.test.ts",
-    "test:usb": "bun test test/usb-host.test.ts test/usb.test.ts",
-    "unkernel": "bun js/cli.ts",
-    "dev": "bun run --cwd web dev",
-    "build:web": "bun run --cwd web build",
-    "start:web": "bun run --cwd web start",
-    "typecheck:web": "bun run --cwd web typecheck",
-    "test:web": "bun web/test/headless.mjs"
-  },
-  "devDependencies": {
-    "@types/node": "26.1.0",
-    "obuild": "^0.4.45",
-    "typescript": "^7.0.2"
+    "test:usb": "bun test test/usb-host.test.ts test/usb.test.ts"
   }
 }

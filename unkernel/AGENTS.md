@@ -38,12 +38,11 @@ programs).
 ./setup.sh                  # check prerequisites, then zig build + kernel/build.sh all
 zig build test              # A64 unit tests and guests against qemu-aarch64
 kernel/build.sh kernel      # the UP kernel, refreshes the bundle (smp: the SMP kernel)
-node js/cli.ts              # boot Alpine (vendor/build/distro) on the bundle; --help lists options
+bun js/cli.ts               # boot Alpine (vendor/build/distro) on the bundle; --help lists options
 ```
 
 Run the quick check for what you changed (testing.md, Quick checks); the
-full matrix is for releases or when asked. Do not run the browser tests
-(`web/test/`) unless asked.
+full matrix is for releases or when asked.
 
 `vendor/` (gitignored) holds the kernel tree `vendor/src/linux-wasm-kernel`
 (branch `kw-arm64-user`), `vendor/src/llvm22`, the toolchain and all build
@@ -86,7 +85,7 @@ These cut across areas; each area file lists its own invariants.
   area (`web: `); kernel patches use kernel style (kernel.md). No
   `Signed-off-by` lines.
 - New files get an SPDX header and a copyright line: GPL-2.0-or-later,
-  except MIT for JavaScript (`js/`, `web/`, SDK tests) and GPL-2.0-only
+  except MIT for JavaScript (`js/`, SDK tests) and GPL-2.0-only
   for kernel patches.
 - If a change contradicts a statement in a doc, fix that statement in the
   same commit. Do not audit the docs or document new details unless asked.
