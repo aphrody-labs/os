@@ -1646,9 +1646,18 @@ export async function execute(
     if (error.code !== "EPIPE") throw error;
     stopped("closed");
   });
+  // The timer alone loses to a step that settles in the same event-loop turn it expires in (a CPU-bound
+  // argon2id blocks timers; Bun runs I/O callbacks before them), so each settled step also checks the clock.
+  const deadline = invocation.flags.timeout === undefined ? undefined : performance.now() + invocation.flags.timeout * 1000;
+  const inTime = () => {
+    if (deadline !== undefined && performance.now() >= deadline) {
+      stopped("timeout");
+      throw new TimedOut(`timed out after ${invocation.flags.timeout}s.`);
+    }
+  };
   /** `promise`, unless the run is stopped first. */
   const race = <T>(promise: Promise<T>): Promise<T> => Promise.race([
-    promise,
+    promise.then((value) => { inTime(); return value; }, (error: unknown) => { if (!(error instanceof TimedOut)) inTime(); throw error; }),
     stop.then((reason) => {
       throw reason === "timeout" ? new TimedOut(`timed out after ${invocation.flags.timeout}s.`)
         : reason === "closed" ? new Closed() : reason === "unanswered" ? new Unanswered() : new Interrupted();

@@ -29,7 +29,12 @@ export default {
   run: {
     tasks: {
       test: {
-        command: withTestTimeout("bun test scripts"),
+        // Two suites stay on node: oxlint's RuleTester refuses every other runtime (raw AST transfer), and the
+        // configurator suite asserts V8 stack columns (the Chromium frame the configurator runs in), which JSC reports differently.
+        command: [
+          withTestTimeout("bun test --path-ignore-patterns='**/oxlint-plugin.test.ts' --path-ignore-patterns='**/build-gatekeeper-configurator.test.ts' scripts"),
+          withTestTimeout("node --test scripts/oxlint-plugin.test.ts scripts/build-gatekeeper-configurator.test.ts"),
+        ],
         cwd: "..",
         cache: {
           env: TESTS_WITH_TIMEOUT_ENV,
