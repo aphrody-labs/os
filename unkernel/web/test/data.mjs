@@ -6,7 +6,7 @@
 //
 //   node web/test/data.mjs [--dev] [--chrome path] [--mb 4] [--verbose]
 //
-// Runs against the built output (web/.output, `pnpm build:web` first), or
+// Runs against the built output (web/.output, `bun run build:web` first), or
 // with --dev against the Vite dev server. One fresh browser profile, page
 // loads of the page with ?distro=alpine (the base bundle, which carries the
 // data disk template, with the alpine image; the default is debian):

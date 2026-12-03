@@ -7,7 +7,7 @@
 //   node web/test/headless.mjs [--dev] [--chrome /path/to/chrome]
 //        [--shots DIR] [--only desktop,mobile,nojspi,fetch404,modfail,lowmem] [--lan-ip A.B.C.D] [--verbose]
 //
-// Runs against the built output (web/.output, `pnpm build:web` first), or
+// Runs against the built output (web/.output, `bun run build:web` first), or
 // with --dev against the Vite dev server.
 //
 // Scenarios:

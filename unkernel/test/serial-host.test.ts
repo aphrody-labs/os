@@ -6,7 +6,7 @@
 // inline (and once across a MessageChannel, as in worker mode). No kernel
 // is booted; test/serial.test.ts is the end-to-end test with the kernel.
 //
-//   node --test test/serial-host.test.ts (pnpm test:serial-host; pnpm test:serial runs both)
+//   node --test test/serial-host.test.ts (bun run test:serial-host; bun run test:serial runs both)
 
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";

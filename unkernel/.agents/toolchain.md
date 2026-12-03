@@ -88,4 +88,4 @@ commits, from which `vk/glslc.sh` builds a host glslc (and installs the
 SPIR-V headers) into `vendor/toolchain/glslc` for
 `test/vk/guest/build-llama.sh` (`GLSLC=` names another). wterm (`@wterm/dom`
 0.5.10, Apache-2.0) is an npm dependency of `web/`, pinned exactly and
-locked in `pnpm-lock.yaml` (see web.md).
+locked in `bun-lock.yaml` (see web.md).

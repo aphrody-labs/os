@@ -1785,7 +1785,7 @@ answered at the kernel's next yield.
   web/.wland-local/output/server/index.mjs` runs it. It leaves
   `web/node_modules` (Nitro's `last-build.json` is put back), `web/.output`
   and a running dev server alone: never replace `web/node_modules/wland`,
-  a pnpm store link (a swapped package broke a running dev server's page).
+  a bun run store link (a swapped package broke a running dev server's page).
 - The launcher's foot app (`apps/gl/foot.ts`, Debian: foot,
   fonts-dejavu-core, fontconfig; `needs.wayland`: dimmed without the
   desktop) runs plain `foot` (the session is in every shell, the relay
@@ -2489,7 +2489,7 @@ option.
   says the preview needs the page open, not the app. Its link to `/` is
   `rel="noreferrer"`, so `previewEscape()` does not send it back.
   `/vm-sw.js` is `no-cache`, and the worker registers with
-  `updateViaCache: "none"`. In `pnpm dev`, Vite serves `public/` and Nitro
+  `updateViaCache: "none"`. In `bun run dev`, Vite serves `public/` and Nitro
   the handler; both carry COOP/COEP.
 - Limits: same-origin and trusted content only, since the guest's pages can
   script the unkernel page (`parent.KW`). A sandbox without
@@ -2502,7 +2502,7 @@ option.
   back-pressure beyond the 4 chunks ahead plus one per pull. A long
   stream may be cut when the browser stops a worker whose event runs for
   minutes. Checked by hand only, plus a Node harness of the
-  relay against a fake `vm.fetch`, and `pnpm test:ws` for the WebSocket
+  relay against a fake `vm.fetch`, and `bun run test:ws` for the WebSocket
   client. No browser test.
 - Trying it by hand: the image's busybox has no httpd. In a terminal
   window, run `sudo apk add busybox-extras`, then `mkdir -p /tmp/www && echo hi >
@@ -2711,17 +2711,17 @@ installs come from the data disk on later tours. `KW.showcase` has
 
 ## Running and deploying
 
-- `pnpm dev`: Vite on port 8080, all interfaces (`server.host: true` in
-  `vite.config.ts`; `pnpm -C web dev --host 127.0.0.1 --port 8090` binds
+- `bun run dev`: Vite on port 8080, all interfaces (`server.host: true` in
+  `vite.config.ts`; `bun run --cwd web dev --host 127.0.0.1 --port 8090` binds
   and moves it), with the local build once
   `kernel/build.sh all` (or `base` and `distro`) has run, else the newest
-  release (The page's kernel and distro images). `pnpm build:web` writes
+  release (The page's kernel and distro images). `bun run build:web` writes
   `web/.output/` the same way (a build beside the main outputs:
-  `KW_KERNEL=<dir>/unkernel.wasm KW_DISTROS=<dir> pnpm build:web`), and
-  `pnpm start:web` runs it (port 3000 unless `PORT=`). `pnpm
+  `KW_KERNEL=<dir>/unkernel.wasm KW_DISTROS=<dir> bun run build:web`), and
+  `bun run start:web` runs it (port 3000 unless `PORT=`). `bun run
   typecheck:web` type-checks it.
 - On Vercel, Nitro detects the platform and writes `web/.vercel/output`.
-  Elsewhere, `NITRO_PRESET=vercel pnpm build:web` produces the same for
+  Elsewhere, `NITRO_PRESET=vercel bun run build:web` produces the same for
   `vercel deploy --prebuilt`. Vercel's build sets `VERCEL`, so it takes
   the newest release: deploy only after a release with this layout
   (unkernel.wasm, distros.json, the images) exists. The images are about
@@ -2733,9 +2733,9 @@ installs come from the data disk on later tours. `KW.showcase` has
 ## Browser tests (`web/test/`)
 
 Agents run these only when asked. The page is tested by hand with
-`pnpm dev` on port 8080, so do not start anything on that port.
+`bun run dev` on port 8080, so do not start anything on that port.
 
-`headless.mjs` (`pnpm test:web`: desktop with the JIT compiling and
+`headless.mjs` (`bun run test:web`: desktop with the JIT compiling and
 cross-origin isolation asserted, phone over LAN, nojspi, fetch404, modfail,
 lowmem booting to the shell at 128 MiB), `data.mjs` (data disk, overlay root per distro,
 safe mode, second tab, export/reset/import) and `net.mjs` (needs the internet), both on

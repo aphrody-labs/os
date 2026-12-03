@@ -8,7 +8,7 @@
 #
 #   naga   the SPIR-V -> WGSL translator, $KW_BUILD/vk/kwvk-naga.wasm
 #          (vk/naga/build.sh; needs cargo and the wasm32-unknown-unknown
-#          target), which `pnpm build` copies to dist/kwvk-naga.wasm
+#          target), which `bun run build` copies to dist/kwvk-naga.wasm
 #   icd    the guest's ICD and its test programs for aarch64,
 #          $KW_BUILD/vk/libvulkan_kw.so, kw_icd.json, vk-* (vk/icd/build.sh;
 #          zig and the pinned Vulkan headers, vk/pins.sh), which the base

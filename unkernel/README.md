@@ -1023,7 +1023,7 @@ patched `wasm-ld`, and uses 5 GiB of disk.
 ```sh
 ./setup.sh              # check, then build everything
 node js/cli.ts          # boot your build (Alpine from vendor/build/distro/)
-pnpm install && pnpm dev   # the web page at http://localhost:8080
+bun install && bun run dev# the web page at http://localhost:8080
 zig build test          # emulator tests
 ```
 

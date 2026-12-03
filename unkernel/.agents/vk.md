@@ -133,12 +133,12 @@ app -> Vulkan loader (Debian libvulkan1) -> /usr/lib/kw/libvulkan_kw.so (vk/icd)
   and its test programs, then the translator where cargo has the
   `wasm32-unknown-unknown` target (else a message, and the SDK has no guest
   Vulkan). `setup.sh` checks cargo as optional and runs `vk/build.sh naga`
-  after `kernel/build.sh all`; `pnpm build` copies the translator (a
+  after `kernel/build.sh all`; `bun run build` copies the translator (a
   warning without it); the base build includes the ICD.
 
 ## Testing
 
-- `pnpm test:vk` (no browser, part of `pnpm test`): `VkHost` on a fake
+- `bun run test:vk` (no browser, part of `bun run test`): `VkHost` on a fake
   vsock with a fake renderer and device (lazy load, a renderer connection
   per stream, bytes both ways, close and shutdown, a stream the renderer
   ends closed only after its last frame, a lost device and a new one for
@@ -192,7 +192,7 @@ app -> Vulkan loader (Debian libvulkan1) -> /usr/lib/kw/libvulkan_kw.so (vk/icd)
   without CMD it serves `tcp:127.0.0.1:10210`. It re-imports the
   renderer's sources when they change.
 - `node test/vk/unkernel-check.mjs` (`--worker`; `--source`: the SDK from
-  its sources, no `pnpm build`): Debian in headless Chrome with `vk: true`
+  its sources, no `bun run build`): Debian in headless Chrome with `vk: true`
   and the prepared disk `$KW_BUILD/vk/debian-vk.img` (`test/vk/debian-disk.mjs`:
   libvulkan1, vulkan-tools, libwayland-client0, wayland-utils, weston;
   139 s, 605 MiB); pushes the ICD under test (`--no-push`: the base's;

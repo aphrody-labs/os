@@ -122,7 +122,7 @@
 //
 // --fresh skips the prepared disk: the foot tile installs its packages with
 // apt over the page's network (the internet; minutes) before foot maps; use
-// it with --only. --built runs the built page (web/.output, pnpm build:web) instead of the
+// it with --only. --built runs the built page (web/.output, bun run build:web) instead of the
 // dev server; --output DIR another build's output (web/.wland-local/output: a local wland, KW_WLAND_PKG). --gpu imports the GL disk instead (a superset of the default one). --shots DIR
 // writes the page and each window screenshot there. --verbose shows the server's output. Exit 0 when every check
 // passed, 1 on a failure, 2 when it could not run.

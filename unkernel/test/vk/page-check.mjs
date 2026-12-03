@@ -49,7 +49,7 @@
 //
 // --built: the built Node server (web/.output) instead of the dev server;
 // its kernel is the one the build took (build with KW_KERNEL=FILE
-// pnpm build:web for a base with the ICD), --kernel is not used.
+// bun run build:web for a base with the ICD), --kernel is not used.
 // --disk FILE: another prepared disk (e.g. $KW_BUILD/vk/debian-vk-apps.img,
 // debian-disk.mjs --apps: with vkmark, whose tile step 3 then launches too;
 // skipped where the disk has no vkmark, or with --no-vkmark).

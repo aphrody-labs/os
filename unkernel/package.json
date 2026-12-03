@@ -51,7 +51,7 @@
   "scripts": {
     "build": "obuild",
     "typecheck": "tsc -p .",
-    "test": "pnpm typecheck && pnpm test:block && pnpm test:net && pnpm test:tty && pnpm test:http && pnpm test:ws && pnpm test:9p && pnpm test:distro-fetch && pnpm test:distro && pnpm test:gl-gpu && pnpm test:vk && pnpm test:va && pnpm test:audio && pnpm test:serial-host && pnpm test:bluetooth-host && pnpm test:usb-host",
+    "test": "bun run typecheck && bun run test:block && bun run test:net && bun run test:tty && bun run test:http && bun run test:ws && bun run test:9p && bun run test:distro-fetch && bun run test:distro && bun run test:gl-gpu && bun run test:vk && bun run test:va && bun run test:audio && bun run test:serial-host && bun run test:bluetooth-host && bun run test:usb-host",
     "test:block": "node --test test/block.test.ts test/opfs-disk.test.ts",
     "test:net": "node --test test/net.test.ts test/net-policy.test.ts",
     "test:tty": "node --test test/tty.test.ts",
@@ -76,16 +76,15 @@
     "test:usb-host": "node --test test/usb-host.test.ts",
     "test:usb": "node --test test/usb-host.test.ts test/usb.test.ts",
     "unkernel": "node js/cli.ts",
-    "dev": "pnpm -C web dev",
-    "build:web": "pnpm -C web build",
-    "start:web": "pnpm -C web start",
-    "typecheck:web": "pnpm -C web typecheck",
+    "dev": "bun run --cwd web dev",
+    "build:web": "bun run --cwd web build",
+    "start:web": "bun run --cwd web start",
+    "typecheck:web": "bun run --cwd web typecheck",
     "test:web": "node web/test/headless.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "obuild": "^0.4.45",
     "typescript": "^7.0.2"
-  },
-  "packageManager": "pnpm@12.14.0"
+  }
 }

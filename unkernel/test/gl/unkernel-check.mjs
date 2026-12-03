@@ -120,7 +120,7 @@
 // --gl-delay S serves virgl.mjs S seconds late (a slow network), so the
 // first GL program's capset request waits that long for the renderer.
 //
-// Builds first, each skipped when done: dist (pnpm build, unless
+// Builds first, each skipped when done: dist (bun run build, unless
 // --no-build), the disk ($KW_BUILD/gl/debian-gl.img), kwgl-state for the
 // guest. Exit 0 when every step run passed, 1 on a failure, 2 when it could
 // not run. Writes the steps' output, the frames (PPM), the page's log and
@@ -170,9 +170,9 @@ if (!existsSync(distro)) {
 	console.error(`no ${distro} (kernel/build.sh distro debian)`);
 	process.exit(2);
 }
-if (!has("--no-build")) step("pnpm build", "pnpm", ["build"]);
+if (!has("--no-build")) step("bun run build", "bun", ["run", "build"]);
 if (!existsSync(join(root, "dist/web.mjs")) || !existsSync(join(root, "dist/virgl.wasm"))) {
-	console.error("no dist/web.mjs or dist/virgl.wasm (pnpm build)");
+	console.error("no dist/web.mjs or dist/virgl.wasm (bun run build)");
 	process.exit(2);
 }
 step("the prepared disk", process.execPath, [join(here, "debian-disk.mjs"), "--out", disk]);

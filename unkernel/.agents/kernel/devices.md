@@ -557,7 +557,7 @@ device, on serial-base); it lists all four, with or without a device
   they stay root's (0600).
 - kw_defconfig: SERIAL_KWSERIAL (selects SERIAL_CORE); not SERIAL_8250 or
   a serial console.
-- Check: `pnpm test:serial` (the host's unit tests and
+- Check: `bun run test:serial` (the host's unit tests and
   `test/serial.test.ts`: `test/serial/ttyacm.c` on FakeSerialBackend's
   loopback, on the UP kernel and on 2 CPUs with
   the program on CPU 1: termios, signals, break, data, inputs, errors,
@@ -639,7 +639,7 @@ the parent is the platform device `kwbt`.
   answers advertising commands with Unknown HCI Command). btmon shows no
   other refused command. bluetoothd's "Set Default System Configuration:
   Invalid Parameters" at start is BlueZ's own.
-- Check: `pnpm test:bluetooth` (the host's unit tests and
+- Check: `bun run test:bluetooth` (the host's unit tests and
   `test/bluetooth.test.ts`: `test/bluetooth/kwbt.c` on raw sockets
   (management to power on and discover, L2CAP ATT for GATT) against the
   fake peripheral, on the UP kernel and on 2 CPUs with the program on CPU
@@ -729,7 +729,7 @@ whose parent is not a root hub).
   ttyACM), HID, USB_STORAGE, sound or video class drivers (WebUSB cannot
   claim those classes), USB_NET_DRIVERS or SND_USB (menus with nothing
   on).
-- Check: `pnpm test:usb` (the host's unit tests and `test/usb.test.ts`:
+- Check: `bun run test:usb` (the host's unit tests and `test/usb.test.ts`:
   `test/usb/usbtest.c` on usbfs against FakeUsbBackend, on the UP kernel
   and on 2 CPUs in worker mode with the program on CPU 1: descriptors with
   the HID interface hidden, control, bulk loopback of 4 MiB in one URB and

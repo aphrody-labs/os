@@ -35,7 +35,7 @@ layer has kwwasi and its rc registers it; `node test/wasi-binfmt.ts
 mount and registers it by hand if needed. It passes inline, in
 a worker and with `UNKERNEL_TEST_CPUS=2`, on the shared path and with
 `--messages`, with its file-system, clock, socket and wasi-threads checks (2026-11-27, aarch64;
-the snapshot part with one CPU only, from before SMP kernels had snapshots), and the built CLI (`pnpm build`,
+the snapshot part with one CPU only, from before SMP kernels had snapshots), and the built CLI (`bun run build`,
 `dist/cli.mjs --wasi`, inline and `--cpus 2`) ran programs on the shared
 path (a Ctrl-C through it was tried on the message path only). Preview 0
 modules (`wasi_unstable`) run adapted (js.md): wasienv's Lua 5.4 shell

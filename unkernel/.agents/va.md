@@ -733,7 +733,7 @@ the camera's buffers, and the driver names the frame instead.
 
 ## Testing
 
-- `pnpm test:va` (no browser): `test/va.test.ts`: VP9 headers on libvpx's
+- `bun run test:va` (no browser): `test/va.test.ts`: VP9 headers on libvpx's
   own frame headers (vp90-2-10-show-existing-frame{,2}, checked against the
   frame counts of their `.md5` files) and refused garbage; `frameToNv12`'s
   NV12, odd-size I420 and RGBA paths and a format-null frame's canvas; `VaHost` on a fake vsock and a fake
@@ -792,7 +792,7 @@ the camera's buffers, and the driver names the frame instead.
   VaHost: the hello, an encode context, decoded pictures as inputs (a
   pending one whose surface is decoded into again; on the GPU path a held
   frame cloned, not copied, then read back); every VideoFrame closed once.
-  `pnpm test:vk` checks that the host's vsock ports are distinct.
+  `bun run test:vk` checks that the host's vsock ports are distinct.
 - `node test/va/relay.mjs [--inject WHAT:EVERY] [--dump DIR] [--stub-hevc]
   [--hold-extra N] -- CMD`: the host in headless Chromium (the Playwright
   one; WebCodecs needs no GPU flags) on a tcp port, CMD run with
@@ -890,7 +890,7 @@ the camera's buffers, and the driver names the frame instead.
   pictures for it or 600 s); `--cpus N` (the SMP kernel in worker mode,
   the page cross-origin isolated) and `--mem MIB` for Firefox.
   `--mpv-env`/`--mpv-grep`, `--gst-env`/`--gst-grep` for debugging.
-- Camera to encoder: `test/va-camera.test.ts` (in `pnpm test:va`): the
+- Camera to encoder: `test/va-camera.test.ts` (in `bun run test:va`): the
   store (fresh ids, nothing kept until asked, its own copies, at most 16,
   the camera's VideoFrame of the newest only and closed when it goes, a
   stop forgetting), the frame import writing each frame's id (none without
@@ -1029,7 +1029,7 @@ encode, also in worker mode then) (2026-11-25).
   the relay the host decodes H.264 and VP9 at 175-195 frames/s at 720p, AV1
   (BBB) at about 150.
 
-- Fake decoders (`pnpm test:va`, the report at its end; stalls are
+- Fake decoders (`bun run test:va`, the report at its end; stalls are
   hold-timer fires, a plain app on H.264 B-pyramid of 22 pictures over two
   IDR periods, P-only of 12, VP9 of 10 with 2 hidden):
 

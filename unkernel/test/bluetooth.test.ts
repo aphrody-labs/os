@@ -20,7 +20,7 @@
 // BlueZ itself (bluetoothd, bluetoothctl) in the Debian guest is checked by
 // hand (.agents/kernel/devices.md, kwbt).
 //
-//   node --test test/bluetooth.test.ts (pnpm test:bluetooth runs the host's unit tests too)
+//   node --test test/bluetooth.test.ts (bun run test:bluetooth runs the host's unit tests too)
 //   UNKERNEL_TEST_KERNEL=path ...        another bundle instead of vendor/build/bundle/unkernel.wasm
 //   ZIG=path ...                         zig for the guest program (default: zig on PATH)
 import test, { after, before, describe } from "node:test";

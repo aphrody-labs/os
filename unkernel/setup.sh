@@ -8,7 +8,7 @@
 # and Debian images with distros.json; guest Vulkan's translator where
 # cargo can target wasm32). The browser page (web/)
 # needs its npm dependencies, which this script does not install: run
-# pnpm install, then pnpm dev.
+# bun install, then bun run dev.
 #
 #   ./setup.sh           check, then build (idempotent; re-run to resume)
 #   ./setup.sh --check   only check prerequisites
@@ -95,11 +95,11 @@ check() {
 		note disk "WARNING: ${avail} GiB free; a full setup needs about 5 GiB"
 	fi
 
-	# Optional: pnpm for the SDK build and the browser page (web/).
-	if [ -n "$(real_bin pnpm)" ] || [ -n "$(command -v pnpm || true)" ]; then
-		note pnpm "found (pnpm install, then pnpm dev for the browser page)"
+	# Optional: Bun for the SDK build and the browser page (web/).
+	if [ -n "$(command -v bun || true)" ]; then
+		note bun "found (bun install, then bun run dev for the browser page)"
 	else
-		note pnpm "not found (optional, for the SDK build and the browser page: https://pnpm.io/installation)"
+		note bun "not found (optional, for the SDK build and the browser page: https://bun.sh)"
 	fi
 	# Optional: guest Vulkan's SPIR-V translator (vk/build.sh naga) needs
 	# cargo with the wasm32-unknown-unknown target; without it the SDK has
@@ -156,4 +156,4 @@ echo "  node js/cli.ts                                                       # A
 echo "  node js/cli.ts --distro debian                                       # Debian (--distro none: the base shell)"
 echo '  node js/cli.ts --append "console=hvc0 rdinit=/usr/bin/kwtest"         # smoke test (kwtest as /init)'
 echo "  node js/cli.ts --data /tmp/kwdata.img                                # changes persist on a data disk"
-echo "  pnpm install && pnpm dev                                             # browser: http://localhost:8080/"
+echo "  bun install && bun run dev                                          # browser: http://localhost:8080/"

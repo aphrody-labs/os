@@ -59,7 +59,7 @@ renderbuffers, which cannot be sampled (patch 17).
 | `js/core/gl.ts`, `gl-stream.ts` | the SDK's host side: `createKernel({ gl })`, `GlHost` (`vm.gl`), `StreamHost`; see unkernel |
 | `js/core/gl-gpu.ts` | virtio-gpu 3D: `VirglGpuBackend` (device side), `GpuRenderer` (`vm.gl.gpu`); see The DRM path |
 | `test/gl/drm-page.js`, `drm.html`, `test/gpu/prime.c`, `test/gpu/window-image.c`, `test/gpu/int-attrib.c`, `test/gpu/msaa.c`, `test/gpu/feedback.c` | `unkernel-check.mjs --drm`: the DRM path in headless Chromium |
-| `test/gl-gpu.test.ts` | `VirglGpuBackend` against a fake link: the snapshot blocker, contexts made again after a restore; `GpuRenderer` against fake renderers: a lost context, stale ids, new renderers (`pnpm test:gl-gpu`) |
+| `test/gl-gpu.test.ts` | `VirglGpuBackend` against a fake link: the snapshot blocker, contexts made again after a restore; `GpuRenderer` against fake renderers: a lost context, stale ids, new renderers (`bun run test:gl-gpu`) |
 | `test/gl/debian-disk.mjs` | makes the prepared data disk once (Mesa and the test programs installed in Debian's upper layer) |
 | `test/gl/unkernel-check.mjs`, `unkernel.html`, `unkernel-page.js` | the whole path in unkernel in headless Chromium; see Testing |
 | `test/gl/page-check.mjs` | the page's GL option in headless Chromium (the dev server, the default URL); see The page |
@@ -613,7 +613,7 @@ GPU). One run each, on the shared host:
   connection to vsock port 1019 from the boot on, and the renderer
   (`GlLoader`: the module imported from `new URL("./virgl.mjs",
   import.meta.url)` of the web entry, dist/virgl.mjs and virgl.wasm copied
-  by `pnpm build`, never fetched without `gl`; `Module.virgl.Renderer` on a
+  by `bun run build`, never fetched without `gl`; `Module.virgl.Renderer` on a
   1x1 OffscreenCanvas's WebGL2) is loaded on the guest's first GL use
   (Loading on first use). Node: ignored with a log line (no
   OffscreenCanvas), unless `gl.renderer` gives a renderer object (the
@@ -1181,7 +1181,7 @@ node test/gl/unkernel-check.mjs --drm --skip b,c,d,e --gl-delay 8   # virgl.mjs 
 node test/gl/unkernel-check.mjs --drm --snapshot --skip a,b,c,d,e,g   # step s: a snapshot with an idle 3D context, restored, the context used again
 node test/gl/unkernel-check.mjs --drm --skip a,b,c,d,e,g,h   # step r: a display size change (--resize WxH): the hotplug, kmscube and glmark2-es2-drm at the new mode, the canvas (Display size)
 node test/gl/unkernel-check.mjs --drm --lose --skip a,b,c,d,e,g,h,r   # step l: the WebGL2 context lost four ways, new programs after each (Context loss)
-pnpm test:gl-gpu                             # VirglGpuBackend's snapshot blocker and contexts made again, GpuRenderer's context loss, no browser
+bun run test:gl-gpu                             # VirglGpuBackend's snapshot blocker and contexts made again, GpuRenderer's context loss, no browser
 node test/gl/page-check.mjs                  # the page's option (dev server, port 8091, the default URL), about 1 min; needs the internet
 node test/gl/page-check.mjs --suspend        # plus suspend and resume before GL use, the refusal while kmscube runs, a session saved without GL
 node test/gl/page-check.mjs --lose           # plus the WebGL2 context lost under kmscube: the row's warning, a new kmscube, the row after (Context loss)
@@ -1191,7 +1191,7 @@ node test/gl/page-check.mjs --no-apt         # without Mesa: GL up, the guest's 
 node test/gl/page-check.mjs --no-apt --server http://127.0.0.1:8080   # against a dev server that runs (only read from); --inline for ?worker=0
 ```
 
-`unkernel-check.mjs` builds what it needs and skips what exists: `pnpm
+`unkernel-check.mjs` builds what it needs and skips what exists: `bun run
 build` (the page imports `/dist/web.mjs`; `--no-build` skips it), the
 prepared disk `vendor/build/gl/debian-gl.img` (`debian-disk.mjs`: boots
 Debian on Node with the direct network, apt-installs the packages of

@@ -7,8 +7,8 @@ parts that are easy to get wrong.
 ## Rules
 
 - Node 24 runs the sources directly (`node js/cli.ts`,
-  `node --test test/*.test.ts`). `pnpm install` is needed only for
-  `pnpm typecheck` (`tsc`, TypeScript 7) and `pnpm build` (obuild).
+  `node --test test/*.test.ts`). `bun install` is needed only for
+  `bun run typecheck` (`tsc`, TypeScript 7) and `bun run build` (obuild).
 - `test/api.test.ts` runs its tests concurrently (one per core,
   `UNKERNEL_TEST_CONCURRENCY=1` for one at a time). Boot with
   `boot(t, opts)`, so that each test stops only its own kernels. Tests that
@@ -28,9 +28,9 @@ parts that are easy to get wrong.
   entry imports into a shared chunk, which would break the kernel URL
   below.
 - The page builds from these sources (`web/src/sdk.ts`), so SDK changes
-  reach it without `pnpm build`.
+  reach it without `bun run build`.
 
-## Build (`pnpm build`, `build.config.ts`)
+## Build (`bun run build`, `build.config.ts`)
 
 - Entries `js/node.ts`, `js/web.ts` and `js/cli.ts` become `dist/*.mjs`
   and `.d.mts`, with shared code in `dist/_chunks/`. A copy of
@@ -372,7 +372,7 @@ parts that are easy to get wrong.
   media) at the guest's first capture start only, an AudioContext at the
   stream's rate and a capture worklet (`CAPTURE_WORKLET`, a string) that
   writes the ring, or posts chunks without shared memory; the tracks stop
-  when the guest closes the device or the kernel ends. `test/audio-in.test.ts` (in `pnpm
+  when the guest closes the device or the kernel ends. `test/audio-in.test.ts` (in `bun run
   test:audio`) runs the worklet and the source on stand-ins;
   `node test/mic-check.mjs` records Chromium's fake microphone on the page.
 - Camera (`camera`, a `CameraSource`, camera.ts; kernel/devices.md,
@@ -399,9 +399,9 @@ parts that are easy to get wrong.
   source made, bit for bit (inline in order, one each; in a worker the
   owner's clock may give one twice or skip one), at no more than the
   stream's rate; black frames without a source; and a restore while
-  streaming. `test/camera.test.ts` (`pnpm test:camera`) checks the
+  streaming. `test/camera.test.ts` (`bun run test:camera`) checks the
   conversions, the mailbox, the imports and `createCamera()` on
-  stand-ins; `test/va-camera.test.ts` (in `pnpm test:va`) the store, the
+  stand-ins; `test/va-camera.test.ts` (in `bun run test:va`) the store, the
   ids through the import and the mailbox, and the encoder's input.
 - Compressed camera streams (H.264; camera.ts and camera-chunks.ts,
   described at their tops): a source that encodes says so in
@@ -439,7 +439,7 @@ parts that are easy to get wrong.
   key frames where the GOP control and a forced key frame put them;
   read(); a stall of the guest that drops chunks only up to a key frame;
   and a restore mid-stream that goes on at the new source's key frame
-  (a source without H.264 refused). `test/camera-h264.test.ts` (in `pnpm
+  (a source without H.264 refused). `test/camera-h264.test.ts` (in `bun run
   test:camera`) checks the stream, the Annex B helpers, the queue and the
   ring, CameraHost's compressed import, the encoder driver and
   `createCamera()`'s H.264 on WebCodecs stand-ins.
@@ -504,7 +504,7 @@ parts that are easy to get wrong.
   AudioContext before the page may start sound, and holds what plays until
   then. The worklet is a string (`AUDIO_WORKLET`, a Blob URL module), so it
   needs nothing from a bundler and must not refer to the module around it.
-  `test/audio.test.ts` (`pnpm test:audio`) runs the worklet and the sink on
+  `test/audio.test.ts` (`bun run test:audio`) runs the worklet and the sink on
   stand-ins for Web Audio.
 - `KernelHandle` (instance.ts) is the surface shared by `KernelInstance`
   and `WorkerKernel`; a new device member goes there.
@@ -731,7 +731,7 @@ parts that are easy to get wrong.
   kernel's next task switch or yield), or at once from inside the import
   past 64 KiB or 64 packets.
 - Packaging: from source, `js/node/worker.ts` starts
-  `new URL("./worker-entry.ts", import.meta.url)`. `pnpm build` bundles
+  `new URL("./worker-entry.ts", import.meta.url)`. `bun run build` bundles
   each entry with rolldown, and the `unkernel:inline-worker` plugin
   replaces that expression (it must occur once) with a
   `data:text/javascript` URL of the code, so the dist has no worker file and
@@ -910,7 +910,7 @@ parts that are easy to get wrong.
   `compile` stage ("Deriving the SMP kernel from the bundle failed: ..."),
   and the CLI says it cannot load the kernel and exits 1.
   `withoutSmpPatch()` gives the bundle without the section (the page's
-  split, web.md). `pnpm test:kpatch` (`test/kpatch.test.ts`; with
+  split, web.md). `bun run test:kpatch` (`test/kpatch.test.ts`; with
   `KPATCH_UP` and `KPATCH_SMP` set, also on the real kernels and
   bundle.mjs's checks).
 - Browsers (`js/web/cpu.ts`, `web-cpu-entry.ts`; `webPlatform` and the
@@ -1387,7 +1387,7 @@ parts that are easy to get wrong.
   it exits, the foreground process group gets SIGHUP. A HUP trap in busybox
   ash's own interactive shell does not run once its tty is hung up
   (2026-11-14), so the test sets the trap in a foreground `sh -c`.
-- Test: `pnpm test:tty` (`test/tty.test.ts`, no kernel: the protocol
+- Test: `bun run test:tty` (`test/tty.test.ts`, no kernel: the protocol
   against a fake `Vsock` and a JS stand-in for the server, CONNECT's
   handshake and raw bytes, DETACH and ATTACH's frames and errors included)
   and `test/api.test.ts` (inline and
@@ -1559,7 +1559,7 @@ parts that are easy to get wrong.
 - msize: 128 KiB. 64 KiB to 1 MiB were measured (2026-11-15): no
   consistent gain above 128 KiB inline or in a worker, and each request in
   flight costs the guest two msize buffers.
-- Tests: `pnpm test:9p` (`test/9p.test.ts`, no kernel: the server against
+- Tests: `bun run test:9p` (`test/9p.test.ts`, no kernel: the server against
   a fake Vsock and a 9P2000.L client written in the test) and
   `test/api.test.ts` (inline and worker; skipped when the kernel has no
   kwvsock or no 9p, found by the "9P2000.L" string in the module). Tests
@@ -1665,9 +1665,9 @@ parts that are easy to get wrong.
   injection, unplugging, held writes and a timed record of every open,
   close, setSignals and write. The CLI's `--serial` attaches one to
   ttyACM0. Node has no real serial port.
-- Test: `pnpm test:serial-host` (`test/serial-host.test.ts`, no kernel: the
+- Test: `bun run test:serial-host` (`test/serial-host.test.ts`, no kernel: the
   imports on a memory of their own against the fake, inline and across a
-  MessageChannel; in `pnpm test`), and `pnpm test:serial`, which adds the
+  MessageChannel; in `bun run test`), and `bun run test:serial`, which adds the
   kernel end to end (`test/serial.test.ts` with `test/serial/ttyacm.c`).
 
 ## Bluetooth (`js/core/bluetooth*.ts`, `js/web/bluetooth.ts`)
@@ -1739,10 +1739,10 @@ parts that are easy to get wrong.
   `fakeDemoPeripheral()` is the CLI's `--bluetooth` device: battery, a
   heart rate that ticks while subscribed, a loopback characteristic).
   Node has no real Bluetooth.
-- Test: `pnpm test:bluetooth-host` (`test/bluetooth-host.test.ts`, no
+- Test: `bun run test:bluetooth-host` (`test/bluetooth-host.test.ts`, no
   kernel: the imports on a memory of their own, HCI, L2CAP, ATT and SMP
   bytes against the fake, inline, across a MessageChannel and through
-  H4StreamController; in `pnpm test`), and `pnpm test:bluetooth`, which adds
+  H4StreamController; in `bun run test`), and `bun run test:bluetooth`, which adds
   the kernel end to end (`test/bluetooth.test.ts` with
   `test/bluetooth/kwbt.c`).
 ## USB (`js/core/usb.ts`, `usb-fake.ts`, `js/web/usb.ts`)
@@ -1830,9 +1830,9 @@ parts that are easy to get wrong.
   worker 80-105 MB/s; in worker mode the fake runs on the owner (over
   messages), which a WebUSB device opened in the worker does not; a real
   device's limit is its bus (USB 2.0 bulk, 30-40 MB/s).
-- Test: `pnpm test:usb-host` (`test/usb-host.test.ts`, no kernel: the
+- Test: `bun run test:usb-host` (`test/usb-host.test.ts`, no kernel: the
   imports on a memory of their own against the fake, inline and across a
-  MessageChannel; in `pnpm test`), and `pnpm test:usb`, which adds the
+  MessageChannel; in `bun run test`), and `bun run test:usb`, which adds the
   kernel end to end (`test/usb.test.ts` with `test/usb/usbtest.c`).
 
 ## virtio and virtio-gpu (`js/core/virtio.ts`, `virtio-gpu.ts`)
@@ -2032,7 +2032,7 @@ parts that are easy to get wrong.
   so a 3D context cannot use one (CTX_ATTACH_RESOURCE of a dumb buffer is
   answered without the renderer, which has no such resource). Blobs, UUIDs and host-visible memory are not offered.
 - Test: `node test/gl/unkernel-check.mjs --drm` (gl.md, The DRM path;
-  `--snapshot` for the idle context across a restore), `pnpm test:gl-gpu`.
+  `--snapshot` for the idle context across a restore), `bun run test:gl-gpu`.
 
 ## Disks (`js/core/block.ts`)
 
@@ -2115,7 +2115,7 @@ parts that are easy to get wrong.
   records. `openDistroDisk()` (node.ts, web.ts) opens one ahead, for
   `snapshotDiskMismatch()`. Without an initramfs and `cmdline`,
   `createKernel` refuses a distro. `test/distro.test.ts`
-  (`pnpm test:distro`) boots each built image.
+  (`bun run test:distro`) boots each built image.
 - Distro images by name (`js/node/distro-fetch.ts`, `fetchDistro(name,
   opts)` in node.ts, the CLI's `--distro NAME`): in a source checkout
   (the package root has `kernel/build.sh`) `vendor/build/distro/NAME.erofs`
@@ -2169,7 +2169,7 @@ parts that are easy to get wrong.
 - `fetchOver(connect, input, init)` is an HTTP/1.1 client over any
   `GuestConnect` (`(port, { signal }) => Promise<{ readable, writable }>`);
   `vm.fetch()` is this over `vm.connect()`. It knows nothing about vsock or
-  kwtty, so its tests (`test/http.test.ts`, `pnpm test:http`) need no
+  kwtty, so its tests (`test/http.test.ts`, `bun run test:http`) need no
   kernel.
 - http: only. The connection always goes to the guest's 127.0.0.1 at the
   URL's port (default 80); the hostname goes only into `Host` (`url.host`,

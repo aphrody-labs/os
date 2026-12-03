@@ -478,7 +478,7 @@ the quick loop and never builds SMP.
   `KW_SMP=1` (and `all`) makes a missing or mismatched SMP kernel an error;
   `KW_SMP=0` leaves it out. The patch takes about 15 s to make, so it is
   cached in `vendor/build/kernel-smp/up.kwpatch` while both kernels stay
-  the same. The bundle is copied to `web/kernel/` for `pnpm dev`.
+  the same. The bundle is copied to `web/kernel/` for `bun run dev`.
 - **Build stamps.** Kernels are reproducible: the same tree, kwemu sources
   and toolchain give the same bytes, and so the same patch (checked
   2026-11-17). `kernel_stamps` exports `KBUILD_BUILD_USER` and `_HOST`
@@ -497,7 +497,7 @@ the quick loop and never builds SMP.
   output root, default `vendor/build`: kernels, kwemu-smp and kwemu-stats,
   initramfs, the data disk template, bundle, distro images; the toolchain's
   `vendor/build/lld22` stays; `KW_BASE_OUT` and `KW_DISTRO_OUT` move the base and the distro images, guest/README.md).
-  The CLI, `pnpm build` and the tests read `vendor/build`, so pass them
+  The CLI, `bun run build` and the tests read `vendor/build`, so pass them
   paths (`--kernel`, `--distro`, `UNKERNEL_TEST_KERNEL`,
   `UNKERNEL_TEST_DISTRO_DIR`). `KWEMU=path` takes a prebuilt
   kwemu as is, `KWEMU=none` links a stub. The header of `build.sh` lists

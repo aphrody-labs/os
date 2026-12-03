@@ -66,13 +66,13 @@
 // profile.json in the out dir (symbolizeProfile reads it with a host copy of
 // the guest's files). --kernel boots another bundle than dist's (e.g. one whose base carries
 // the ICD: KW_BASE_OUT=DIR guest/build.sh base, then kernel/tools/bundle.mjs;
-// with --no-push). --source runs the SDK from its sources instead of dist/ (no pnpm build):
+// with --no-push). --source runs the SDK from its sources instead of dist/ (no bun run build):
 // js/ served as JavaScript through Node's module.stripTypeScriptTypes, and
 // /js/kwvk-naga.wasm from $KW_BUILD/vk.
 //
 // and reports the renderer's status (vm.vk.status: idle at boot, the
 // renderer loaded on the guest's first Vulkan instance) and its stats.
-// Builds first, each skipped when done: dist (pnpm build, unless
+// Builds first, each skipped when done: dist (bun run build, unless
 // --no-build or --source), the disk ($KW_BUILD/vk/debian-vk.img). Exit 0 when every
 // step run passed, 1 on a failure, 2 when it could not run. Writes the
 // steps' output, the page's log and the guest's console to --out (default
@@ -132,9 +132,9 @@ if (!existsSync(distro)) {
 	process.exit(2);
 }
 const source = has("--source");
-if (!has("--no-build") && !source) step("pnpm build", "pnpm", ["build"]);
+if (!has("--no-build") && !source) step("bun run build", "bun", ["run", "build"]);
 if (!source && (!existsSync(join(root, "dist/web.mjs")) || !existsSync(join(root, "dist/kwvk-naga.wasm")))) {
-	console.error("no dist/web.mjs or dist/kwvk-naga.wasm (pnpm build; vk/naga)");
+	console.error("no dist/web.mjs or dist/kwvk-naga.wasm (bun run build; vk/naga)");
 	process.exit(2);
 }
 if (!opt("--disk")) step("the prepared disk", process.execPath, [join(here, "debian-disk.mjs"), ...(apps ? ["--apps"] : []), "--out", disk]);

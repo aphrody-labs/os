@@ -10,7 +10,7 @@
 // H4StreamController over an in-memory byte stream. test/bluetooth.test.ts
 // is the end-to-end test with the kernel.
 //
-//   node --test test/bluetooth-host.test.ts (pnpm test:bluetooth-host; pnpm test:bluetooth runs both)
+//   node --test test/bluetooth-host.test.ts (bun run test:bluetooth-host; bun run test:bluetooth runs both)
 
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";

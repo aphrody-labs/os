@@ -8,7 +8,7 @@
 // (UsbRemote on one side, UsbWorkerSide on the other). No kernel is
 // booted; test/usb.test.ts is the end-to-end test with the kernel.
 //
-//   node --test test/usb-host.test.ts (pnpm test:usb-host; pnpm test:usb runs both)
+//   node --test test/usb-host.test.ts (bun run test:usb-host; bun run test:usb runs both)
 
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";

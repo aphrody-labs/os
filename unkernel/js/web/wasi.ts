@@ -8,7 +8,7 @@
 // js/node/wasi.ts.
 //
 // From source (Vite) the worker is `new Worker(new URL(...), { type:
-// "module" })` on the entry file. `pnpm build` (build.config.ts, WORKERS)
+// "module" })` on the entry file. `bun run build` (build.config.ts, WORKERS)
 // replaces the URL below (the expression must appear exactly once in this
 // file) with inlineWasiUrl(code): a Blob URL, revoked once the worker has
 // started.

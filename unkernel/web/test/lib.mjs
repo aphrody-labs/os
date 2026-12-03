@@ -34,7 +34,7 @@ export function findChrome() {
 }
 
 /**
- * Start the page's server on `port`: the built output (web/.output, `pnpm
+ * Start the page's server on `port`: the built output (web/.output, `bun run
  * build:web`, or the `output` directory), or with `dev` the Vite dev
  * server. `env` adds variables. Resolves once it answers; kill() stops it.
  */
@@ -47,7 +47,7 @@ export async function startServer({ port, host, dev = flag("dev"), env = {}, out
 		const vite = path.join(webDir, "node_modules/vite/bin/vite.js");
 		child = spawn(process.execPath, [vite, "--port", String(port), "--strictPort", ...(host ? ["--host", host] : [])], { cwd: webDir, stdio, env: allEnv });
 	} else {
-		if (!existsSync(entry)) throw new Error(`${path.relative(process.cwd(), entry)} is missing: run pnpm build:web first (or pass --dev)`);
+		if (!existsSync(entry)) throw new Error(`${path.relative(process.cwd(), entry)} is missing: run bun run build:web first (or pass --dev)`);
 		child = spawn(process.execPath, [entry], { cwd: webDir, stdio, env: { ...allEnv, PORT: String(port), ...(host ? { NITRO_HOST: host } : {}) } });
 	}
 	const exited = new Promise((r) => child.once("exit", r));

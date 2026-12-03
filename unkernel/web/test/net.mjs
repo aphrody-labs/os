@@ -7,7 +7,7 @@
 //   node web/test/net.mjs [--dev] [--chrome path] [--only wisp,nonet]
 //        [--big URL] [--verbose]
 //
-// Runs against the built output (web/.output, `pnpm build:web` first), or
+// Runs against the built output (web/.output, `bun run build:web` first), or
 // with --dev against the Vite dev server. The page is opened from
 // http://127.0.0.1, an origin the default Wisp server accepts, with
 // ?distro=alpine (apk and wget are Alpine's; the default image is debian).

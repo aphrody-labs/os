@@ -6,7 +6,7 @@
 // gives each worker's CPU time (worker.cpuUsage(), for threaded programs'
 // process clock).
 //
-// From source, Node starts the worker from wasi-entry.ts itself. `pnpm
+// From source, Node starts the worker from wasi-entry.ts itself. `bun run
 // build` (build.config.ts, WORKERS) replaces the URL below (it must appear
 // exactly once in this file) with a data: URL of the bundled entry.
 
