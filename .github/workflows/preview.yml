@@ -43,8 +43,6 @@ on:
 # Escalated per job. The preview jobs need no write scope at all beyond the sticky comment.
 permissions: {}
 
-env:
-
 jobs:
   deploy:
     name: Deploy preview

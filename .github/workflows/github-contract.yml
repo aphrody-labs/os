@@ -23,8 +23,6 @@ concurrency:
   group: github-contract
   cancel-in-progress: false
 
-env:
-
 jobs:
   contract:
     name: GitHub contract checks

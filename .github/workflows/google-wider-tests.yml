@@ -22,8 +22,6 @@ concurrency:
   group: google-wider-tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-
 jobs:
   wider:
     name: Google Docs wider tests
