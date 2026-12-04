@@ -44,8 +44,9 @@ const sanitizerResult = await build({
 const keptNames = await transform(pageResult.outputFiles[0].text, { keepNames: true });
 const pageFunctions: Record<string, unknown> =
     await import(`data:text/javascript,${encodeURIComponent(keptNames.code)}`);
+// Only function exports are checked: Bun 1.4.5 also exposes `default` and `__esModule` on a data: import.
 for (const [name, fn] of Object.entries(pageFunctions)) {
-  if (String(fn).includes("__name(")) {
+  if (typeof fn === "function" && String(fn).includes("__name(")) {
     throw new Error(`browser/browser-export-page.ts: ${name} names a function or class inside ` +
         "itself, which fails in the browser. See the rule at the top of that file.");
   }
