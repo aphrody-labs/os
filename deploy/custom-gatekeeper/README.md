@@ -25,7 +25,7 @@ A real integration must report, on every read, the resources whose access rules 
 ## Check
 
 ```sh
-pnpm run test:run
-pnpm run types:check
-pnpm exec wrangler deploy --dry-run
+bun run test:run
+bun run types:check
+bunx wrangler deploy --dry-run
 ```

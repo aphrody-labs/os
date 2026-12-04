@@ -46,16 +46,16 @@
 
   // Optional upstream Gatekeepers (GitHub, Slack, ...), keyed by slug, each its own Worker:
   //   "github": { "name": "<router-name>-gk-github" }
-  // `pnpm cf-os init` offers them; `pnpm cf-os secrets` sets their OAuth credentials.
+  // `bun run cf-os init` offers them; `bun run cf-os secrets` sets their OAuth credentials.
   // Reference: docs/customization.md#optional-gatekeepers
   "gatekeepers": {
     "invoicing": { "name": "aphrody-os-gk-invoicing" }
   },
 
-  // This starter deploys Cloudflare Access mode. Cloudflare OS also supports built-in password
+  // This deployment uses Cloudflare Access. Cloudflare OS also supports built-in password
   // accounts and auth Gatekeeper sign-in; see the reference below before switching. The audience
-  // comes from the self-hosted Access application protecting the public hostname: `pnpm cf-os init`
-  // sets it all up, or set "admins" and `pnpm cf-os access` finds or creates that application and
+  // comes from the self-hosted Access application protecting the public hostname: `bun run cf-os init`
+  // sets it all up, or set "admins" and `bun run cf-os access` finds or creates that application and
   // fills in issuer and audience.
   // "admins" gates /admin in every sign-in method.
   // Reference: docs/customization.md#sign-in-methods
@@ -140,7 +140,7 @@
 
   // Push notifications to phones and browsers go through the notification service a hosted
   // instance is registered with. Only an instance taken over from the hosted deploy has an identity
-  // there: `pnpm cf-os import` copies it here from the instance's backend, and every deploy sends
+  // there: `bun run cf-os import` copies it here from the instance's backend, and every deploy sends
   // it again:
   //   { "serviceUrl": "https://...", "installId": "...", "keyId": "...", "webPushPublicKey": "..." }
   // The key that signs with it is never in this file. It is a secret on the Workshop Worker, which

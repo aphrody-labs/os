@@ -10,11 +10,11 @@ One command does most of it. It reads the instance in your account, moves this p
 `cloudflare-os` pin forward to the release the instance runs, and fills `deployment.jsonc` in:
 
 ```sh
-npx cf-os@latest init my-os --take-over N --account <account-id>
+bun run cf-os init my-os --take-over N --account <account-id>
 ```
 
 Section 2 has its forms and what each step does. Read the rest anyway, before running
-`pnpm cf-os deploy`. It explains what each value protects, and what to do when the lookup cannot
+`bun run cf-os deploy`. It explains what each value protects, and what to do when the lookup cannot
 find one. Sections 3, 4 and 5 are the ones that lose data if they are wrong.
 
 ## 1. What carries over, and why
@@ -47,7 +47,7 @@ of the instance filled in; copy it from there when you can.
 With no project yet:
 
 ```sh
-npx cf-os@latest init my-os --take-over N --account <account-id> \
+bun run cf-os init my-os --take-over N --account <account-id> \
   --release r004945-6c8d301 --commit <the 40 hex digits of that release's commit>
 ```
 
@@ -59,15 +59,15 @@ the project instead, with the same flags: the form below.
 In a project you already have, `cf` signed in (`init` offers the sign-in if it is not):
 
 ```sh
-pnpm cf-os init --take-over N --account <account-id>     # at a terminal: asks for the rest
+bun run cf-os init --take-over N --account <account-id>     # at a terminal: asks for the rest
 git diff deployment.jsonc
-pnpm cf-os check
+bun run cf-os check
 ```
 
-`pnpm cf-os init` on its own gets to the same place by its questions: choose **Take over a hosted
+`bun run cf-os init` on its own gets to the same place by its questions: choose **Take over a hosted
 instance**, then the instance. Choosing **A new deployment** with the instance's name switches to
 the takeover rather than overwriting it. A project created before `cf-os` 0.3.0 does not have these
-flags in its own copy yet; `npx cf-os@latest update` brings them.
+flags in its own copy yet; `bun run cf-os update` brings them.
 
 | Flag | What it says |
 | --- | --- |
@@ -98,17 +98,17 @@ first that fails:
    It never guesses: anything it did not find stays as it was in the file and is listed as missing.
 
 It ends by listing anything still a placeholder, or, when nothing is, by offering to deploy. Say no
-the first time: a takeover deploys over your data, so review the diff and run `pnpm cf-os check`
-first, then `pnpm cf-os deploy`.
+the first time: a takeover deploys over your data, so review the diff and run `bun run cf-os check`
+first, then `bun run cf-os deploy`.
 
 ### Without a terminal: `import`
 
-`init` asks questions, so it needs a terminal. The lookup on its own is `pnpm cf-os import`, which
+`init` asks questions, so it needs a terminal. The lookup on its own is `bun run cf-os import`, which
 takes the same flags, never prompts outside a terminal, and so scripts:
 
 ```sh
-pnpm cf-os import N --account <account-id>                          # reports; changes nothing
-pnpm cf-os import N --account <account-id> --out deployment.jsonc   # moves the pin, then writes
+bun run cf-os import N --account <account-id>                          # reports; changes nothing
+bun run cf-os import N --account <account-id> --out deployment.jsonc   # moves the pin, then writes
 ```
 
 Without `--out` it is read-only. It prints what the instance's Workers run, the release and its
@@ -133,7 +133,7 @@ Gatekeeper and the Error Reporter, which go back to placeholders. Each is said i
 With no `--account` and no `accountId` in the file, it asks which of the accounts `cf` can reach to
 search, and with no `N`, which instance; outside a terminal, or in CI, it lists them and stops
 instead. Run without a terminal, `init --take-over` stops and prints the `import` command that
-carries the same flags; `npx cf-os@latest init <dir> --take-over` creates the project, prints that
+carries the same flags; `bun run cf-os init <dir> --take-over` creates the project, prints that
 command, and exits 1, as the takeover it was asked for is still to do.
 
 ### What is found, and what is not
@@ -158,7 +158,7 @@ Not found by any lookup, because the hosted flow has no such thing, so always yo
 `access.admins` and `aiGateway.providers` join that list only for a backend that carries no `ADMINS`
 or `CF_AI_GATEWAY_PROVIDERS`; the report says which.
 
-`pnpm cf-os check` then confirms, against the account, the AUD tag, the team domain, and every KV
+`bun run cf-os check` then confirms, against the account, the AUD tag, the team domain, and every KV
 namespace, R2 bucket and AI Gateway the file now names, and that no Worker it would deploy over has
 storage ahead of the pin (section 3). That catches a wrong value before anything deploys.
 
@@ -205,7 +205,7 @@ reporting a higher run number than `--release`, or an id that cannot be ordered 
 an instance updated after the command was printed, and the message says so: `the instance moved to
 <release> since this command was made; get a fresh one from the deploy flow`. Given with no
 `--release`, a `--commit` that is not the commit of the release the instance's Workers report is
-refused too: take the instance over at its own release, then move on with `pnpm cf-os update`.
+refused too: take the instance over at its own release, then move on with `bun run cf-os update`.
 
 Nor are the flags the last word where the Workers themselves say otherwise. A `--release` no Worker
 reports, with a run number above them all, would read as the newest release whatever commit came
@@ -222,7 +222,7 @@ hosted flow, or leave `--release` and `--commit` out to take the instance over a
 Workers report. Where that release's own commit is the one behind (a later build from an older
 revision), no `--commit` gets past it: one that is not that release's commit is refused before any
 history is read. Move the pin forward first instead, to a commit at or past every one the message
-lists, with `pnpm cf-os update --to <commit>`, review and commit it, then run the takeover again
+lists, with `bun run cf-os update --to <commit>`, review and commit it, then run the takeover again
 without `--release` and `--commit`. A pin already past the instance's release stays where it is,
 and is held to those commits there.
 
@@ -241,8 +241,8 @@ The commit has to be on upstream's `main`, as every commit a takeover pins is. A
 another branch stops the takeover the same way (`is not on upstream's main`): update the instance,
 through the hosted flow, to a release built from `main` first.
 
-A pin is never moved back. The move is the one `pnpm cf-os update --to <commit>` makes, of the pin
-alone: the submodule checked out at the commit, the pin **staged and not committed**, `pnpm install`
+A pin is never moved back. The move is the one `bun run cf-os update --to <commit>` makes, of the pin
+alone: the submodule checked out at the commit, the pin **staged and not committed**, `bun install`
 run, and `.cf-os/update.md` written with the commit range and what to check before committing. The
 starter is never merged by a takeover. Review the move and commit it with `deployment.jsonc`.
 
@@ -252,17 +252,17 @@ does, which a project just created is. When it cannot be made (uncommitted chang
 checked out, a declined confirmation), the takeover stops, says the project is not safe to deploy
 over the instance yet, and writes nothing, not even `.cf-os/update.md`. Deal with what it names and
 run the takeover again: that moves the pin alone. Where it is safe to, it also prints the exact
-`pnpm cf-os update --to <sha>`. That is the command-line `update`, which merges the starter's `main`
+`bun run cf-os update --to <sha>`. That is the command-line `update`, which merges the starter's `main`
 as well as moving the pin: at a terminal it asks first, and without one, as an agent runs it, it
 merges unasked.
 
 A run that had already read the project at the old pin stops once the pin has moved, with nothing
 written, and names the command to run again, which reads everything at the new pin. That is
-`pnpm cf-os deploy` on an unconfigured project, which starts `init` itself, and an `init` that
+`bun run cf-os deploy` on an unconfigured project, which starts `init` itself, and an `init` that
 reached the takeover by going back from a new deployment's Gatekeeper question.
 
 Since the pin moved without the starter, the starter's own code in the project is still the one
-written for the old pin. `pnpm cf-os check` says whether it builds and passes at the new one;
+written for the old pin. `bun run cf-os check` says whether it builds and passes at the new one;
 `.cf-os/update.md` has the steps when it does not.
 
 An upgrade is still an upgrade. A pin past the instance's release, or a release newer than the one
@@ -273,12 +273,12 @@ review, migration plan, rollback matrix — is in
 ### The last check: `check` and `deploy`
 
 A project can end up pinned behind the account by other roads: a takeover's stop ignored, a pin
-rolled back, an old checkout. So `pnpm cf-os check` and `pnpm cf-os deploy` look once more, before
+rolled back, an old checkout. So `bun run cf-os check` and `bun run cf-os deploy` look once more, before
 anything is built or deployed. Each Worker about to be deployed over is read, and the run is
 refused when its live Durable Object migration tag is not among the migration tags of this project's
 configuration for it, or, where the account reports no tag, when it stores Durable Objects of a
 class no migration in that configuration creates. The refusal names the Worker and what was found,
-and the fix: `pnpm cf-os update --to <commit>` with the commit those Workers run or a newer one, or
+and the fix: `bun run cf-os update --to <commit>` with the commit those Workers run or a newer one, or
 a fresh takeover command from the hosted flow, which moves the pin forward only. The commit is left
 for you to supply. Where the refused Workers' live versions are the hosted flow's and name one
 release, the refusal names it and its commit beside the command; pass that commit only if the pin
@@ -312,7 +312,7 @@ is not found by name, and is not in the list `init` and `import` offer: nothing 
 names says which two belong together. Name both:
 
 ```sh
-pnpm cf-os init --take-over N --account <account-id> --router <router-worker> --backend <backend-worker>
+bun run cf-os init --take-over N --account <account-id> --router <router-worker> --backend <backend-worker>
 ```
 
 `N` is still the instance's name, because everything else is named after it: the storage, the AI
@@ -403,7 +403,7 @@ The hosted flow names each resource after the instance and the binding:
 ```
 
 KV bindings take the namespace **ID**, not the name. The lookup resolves each title to its ID; by
-hand, list them with `pnpm exec cf kv namespaces list` (or `pnpm exec wrangler kv namespace list`).
+hand, list them with `pnpm exec cf kv namespaces list` (or `bunx wrangler kv namespace list`).
 R2 takes the bucket name as-is (`pnpm exec cf r2 buckets list`).
 
 The Scheduler needs nothing here. Its state is entirely in its own Durable Objects, so section 4's
@@ -439,7 +439,7 @@ exact URL, no trailing slash:
 "publicBaseUrl": "https://N.<subdomain>.workers.dev"
 ```
 
-`pnpm cf-os check` requires that value to be the router's own workers.dev origin —
+`bun run cf-os check` requires that value to be the router's own workers.dev origin —
 `https://<workers.router.name>.<subdomain>.workers.dev` — because on this route there is no custom
 domain to check it against, and a typo would quietly become both `PUBLIC_BASE_URL` and the Context
 boundary.
@@ -468,7 +468,7 @@ freshly migrated instance has none. The result is a deployment that looks health
 models at all.
 
 Point it at the gateway the hosted flow already created for you, `N-ai`. The lookup does this when
-it finds the gateway, and `pnpm cf-os check` fails if the named gateway is not in the account
+it finds the gateway, and `bun run cf-os check` fails if the named gateway is not in the account
 (`pnpm exec cf ai-gateway gateways list`):
 
 ```jsonc
@@ -487,7 +487,7 @@ it finds the gateway, and `pnpm cf-os check` fails if the named gateway is not i
   they survive the migration and keep working. A backend that carries no such variable leaves the
   list to you: add `"anthropic"` or `"openai"` if you stored keys on the gateway.
 - A provider the backend advertises that the starter does not serve is written and noted, and
-  `pnpm cf-os check` refuses the list until it is taken out.
+  `bun run cf-os check` refuses the list until it is taken out.
 - Adding `"google"` does require a token — see
   [AI models](customization.md#ai-models).
 
@@ -514,8 +514,8 @@ keep signing in the same way:
   offers them as the answer to its admin question. On a backend that carries none, the list is yours
   to supply, and `init` offers the email `cf` is signed in as.
 
-`pnpm cf-os check` confirms the application with that AUD exists and covers the router's hostname, and
-that the issuer is this account's team. Do not run `pnpm cf-os access` for a migration: it would find
+`bun run cf-os check` confirms the application with that AUD exists and covers the router's hostname, and
+that the issuer is this account's team. Do not run `bun run cf-os access` for a migration: it would find
 and reuse this same application, so it adds nothing, and the lookup already wrote both values.
 
 The application already covers the hostname the router answers on, so keeping the URL keeps Access
@@ -530,7 +530,7 @@ each optional Gatekeeper's redirect URI from section 4.
 The hosted flow describes its install to the backend in a `CLOUDFLARE_OS_DEPLOYMENT` variable, which
 is what makes `/admin` show an **Updates** tab offering newer releases through the hosted flow. A
 takeover does not carry it over, on purpose: once this project deploys, the Updates tab goes away,
-and updates are `npx cf-os@latest update` and a deploy from here. This is not a regression to work
+and updates are `bun run cf-os update` and a deploy from here. This is not a regression to work
 around. A version you choose and review is the reason to eject, and two things deploying over the
 same Workers would undo each other.
 
@@ -569,7 +569,7 @@ is not written at all: the report marks the row, and a note names the variable, 
 `pushIdentity` has to be set by hand to the identity the hosted flow registered. A block the file
 already holds (a rerun over the instance's own file) is left as it is and deployed as it is, so
 check it against the backend's variables; without one, the deploy sends none and push notifications
-stop. The identity belongs to the one installation: `pnpm cf-os init` setting up **A new
+stop. The identity belongs to the one installation: `bun run cf-os init` setting up **A new
 deployment** over a file that holds one sets the block to `null`, unless the new deployment is the
 same Workshop Worker in the same account and that Worker may still be there to hold the key. A new
 deployment's name is one no Worker in the account has, so that is only where the account's Workers
@@ -604,7 +604,7 @@ lookup lists each with the reason:
 
 Either keeps running unbound, and disappears from the app with its users' connections; so does
 one you leave out at the Gatekeeper question. Delete an orphaned Worker with
-`CLOUDFLARE_ACCOUNT_ID=<account-id> pnpm exec wrangler delete --name <worker>` once nobody needs
+`CLOUDFLARE_ACCOUNT_ID=<account-id> bunx wrangler delete --name <worker>` once nobody needs
 it.
 
 ### The PDF renderer
@@ -639,8 +639,8 @@ Worker, which a deploy with Google would deploy over.
 Beyond the [standard checks](../README.md#4-verify-the-deployment):
 
 1. Sign in as an existing user and confirm the identity is recognised, not re-created.
-   From a terminal, as an administrator, `pnpm cf-os api whoami` signs in through Access as you, and
-   `pnpm cf-os api list-workspaces` should list the workspaces you had before the migration.
+   From a terminal, as an administrator, `bun run cf-os api whoami` signs in through Access as you, and
+   `bun run cf-os api list-workspaces` should list the workspaces you had before the migration.
 2. Open the model picker. It must list models — an empty picker means section 6 was skipped.
 3. Open a gadget that existed before the migration, and confirm its history is intact.
 4. Open the Context library and confirm its collections are still listed.
@@ -656,8 +656,8 @@ Beyond the [standard checks](../README.md#4-verify-the-deployment):
 
 If the model picker is empty or the app looks freshly installed, **stop before writing anything**.
 Both are binding problems, not data loss: compare the deployed Worker names and resource IDs against
-sections 4 and 5 rather than re-provisioning. `pnpm cf-os import N` shows what the account holds
+sections 4 and 5 rather than re-provisioning. `bun run cf-os import N` shows what the account holds
 next to what you deployed. Once this project has deployed, its Workers name no release, so give it
 the commit they were deployed from, which is the commit the submodule is checked out at unless the
 pin has moved since (a pin staged and not yet committed included):
-`pnpm cf-os import N --commit $(git -C cloudflare-os rev-parse HEAD)`.
+`bun run cf-os import N --commit $(git -C cloudflare-os rev-parse HEAD)`.

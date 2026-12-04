@@ -37,7 +37,7 @@ The custom logo appears in the app chrome, sign-in screens, and browser tab on e
 | `errorReporting` | Private explicit-issue destination | Console Reporter enabled state, environment, and release metadata |
 | `resources` | Blueprint/avatar KV and blueprint-content R2 | `null` to provision or explicit IDs/names to reuse |
 | `observability` | Worker telemetry | Structured logs, invocation logs, traces, and sampling; see the [observability guide](observability.md) |
-| `pushIdentity` | The push-notification identity of an instance taken over from the hosted deploy | `null` for none. Otherwise the block `pnpm cf-os import` copies from the instance's backend, which every deploy sends again; its signing key is never in the file. See [Migrating from the hosted deploy](migrate-from-hosted.md#8-what-changes-and-what-you-lose) |
+| `pushIdentity` | The push-notification identity of an instance taken over from the hosted deploy | `null` for none. Otherwise the block `bun run cf-os import` copies from the instance's backend, which every deploy sends again; its signing key is never in the file. See [Migrating from the hosted deploy](migrate-from-hosted.md#8-what-changes-and-what-you-lose) |
 
 Secrets are never valid values in this file. Install them interactively with Wrangler against the Worker that consumes them.
 
@@ -56,7 +56,7 @@ The deployment is up to seven Workers of its own, plus one per [optional Gatekee
 | `errorReporter` | The private explicit-issue destination. |
 | `pdfRenderer` | Upstream's PDF renderer, which draws a scanned PDF's pages for Google's Gatekeeper to transcribe. Deployed only while a selected optional Gatekeeper binds it, before that Gatekeeper, and only then held to the rules for a name. `init` names it `<router name>-pdf-renderer`, as the hosted deploy names an instance's, which is also its name when the entry is absent; a Worker by that name in the account is no reason to rename the deployment. `init` asks for another when a chosen Gatekeeper binds the renderer; without one it writes the first free `<router name>-pdf-renderer-<n>`, so a Gatekeeper added later by hand does not deploy over that Worker. It holds no data, so renaming it only replaces it. Its package is read only then, so a pin from before upstream had it (one rolled back to) deploys everything else. Such a pin's Google Gatekeeper binds no renderer, so selecting it deploys none; only a selected Gatekeeper whose config at the pin binds the renderer makes `check` stop on the missing package. |
 
-Context, Scheduler and Web Search are *ambient*: upstream's release marks all three `PREINSTALL`, so the hosted flow installs them on every instance and this starter deploys them for the same reason. None takes configuration beyond its name. Web Search runs on its own Workers AI binding and searches through the Workshop's gateway, `aiGateway.name`, so its searches share that gateway's provider keys, limits and logs: the deploy sets it as the Worker's `CF_AI_GATEWAY`, as upstream's deploy service does. With `aiGateway.enabled: false`, or a gateway in another account, which the binding cannot reach, it searches through the account's `default` gateway instead, which Cloudflare creates on first use.
+Context, Scheduler and Web Search are *ambient*: upstream's release marks all three `PREINSTALL`, so the hosted flow installs them on every instance and this deployment deploys them for the same reason. None takes configuration beyond its name. Web Search runs on its own Workers AI binding and searches through the Workshop's gateway, `aiGateway.name`, so its searches share that gateway's provider keys, limits and logs: the deploy sets it as the Worker's `CF_AI_GATEWAY`, as upstream's deploy service does. With `aiGateway.enabled: false`, or a gateway in another account, which the binding cannot reach, it searches through the account's `default` gateway instead, which Cloudflare creates on first use.
 
 Web Search does need the account to pay for searches, which the free Workers AI allowance does not cover: chats can work while every search fails. Before enabling it, either load [AI Gateway credits](https://developers.cloudflare.com/web-search/how-to-use/#prerequisites) on the account or store a Ceramic API key on the gateway it searches through, under the alias `default`, since upstream pins Ceramic as the provider and AI Gateway uses no other alias for it. With credits, each search spends them, and there is no per-user limit. With a key, Ceramic bills you instead, and a search no longer falls back to credits: a revoked or empty key fails every search. On a public server, set Web Search to disabled in `/admin` unless that is acceptable: in the default mode, optional, onboarding offers it switched on. See upstream's [Web Search guide](https://github.com/cloudflare/cloudflare-os/blob/main/packages/gatekeeper-websearch/README.md#deployment).
 
@@ -77,11 +77,11 @@ The hostname must belong to an active Cloudflare zone and cannot conflict with a
 
 `publicBaseUrl` is required there, because nothing in `deployment.jsonc` knows your account's `workers.dev` subdomain. If using workers.dev that value must be `https://<router-name>.<subdomain>.workers.dev`. Two things read the origin — `PUBLIC_BASE_URL`, which upstream builds absolute links and OAuth redirect URIs from, and the Context sharing boundary under [Storage](#storage) — so a typo here would deploy successfully and then hide existing Context data and break every redirect.
 
-On a custom domain the hostname is yours and has nothing to do with any Worker name, so `pnpm cf-os check` compares `publicBaseUrl` against `customDomain` instead: leave it `null` and the deploy derives the origin from the domain, or set it to exactly `https://<customDomain>`.
+On a custom domain the hostname is yours and has nothing to do with any Worker name, so `bun run cf-os check` compares `publicBaseUrl` against `customDomain` instead: leave it `null` and the deploy derives the origin from the domain, or set it to exactly `https://<customDomain>`.
 
 ### Optional Gatekeepers
 
-Upstream ships more Gatekeepers than the ones this starter always deploys: GitHub, Google, Slack and others. `pnpm cf-os init` offers the ones the hosted deploy offers, each package once, from a catalog built from the pinned submodule; one the starter cannot deploy from a name alone (Email, or any with KV, R2, service or Artifacts bindings) is never offered, and selecting it fails `pnpm cf-os check` with the reason. The one service binding allowed is to upstream's PDF renderer, which Google's binds: selecting Google deploys the renderer as well (`workers.pdfRenderer`, under [Workers and routing](#workers-and-routing)).
+Upstream ships more Gatekeepers than the ones this deployment always deploys: GitHub, Google, Slack and others. `bun run cf-os init` offers the ones the hosted deploy offers, each package once, from a catalog built from this repository's own packages; one this deployment cannot deploy from a name alone (Email, or any with KV, R2, service or Artifacts bindings) is never offered, and selecting it fails `bun run cf-os check` with the reason. The one service binding allowed is to upstream's PDF renderer, which Google's binds: selecting Google deploys the renderer as well (`workers.pdfRenderer`, under [Workers and routing](#workers-and-routing)).
 
 Each one is an entry under `gatekeepers`, keyed by its slug:
 
@@ -98,20 +98,20 @@ Each one is an entry under `gatekeepers`, keyed by its slug:
 - **The slug** is the hosted install slug (`gatekeeper-mcp-portal` is `mcpportal`). It names the `GATEKEEPER_<SLUG>` binding and the `/gatekeeper/<slug>` route.
 - **`name`** is its Worker's name, a permanent service identity like those under `workers`. `init` suggests `<router name>-gk-<slug>`, as the hosted flow names it.
 - **`vars`** are plain-text vars, merged over the package's own and replacing any set on the Worker another way; the deploy sets `BASE_URL`. One with a Workers AI binding of its own, such as Google's for reading Drive PDFs, also gets `CF_AI_GATEWAY`, set to `aiGateway.name` as for Web Search, unless `aiGateway.enabled` is `false` or the gateway is in another account; without it, those calls go through no gateway. The MCP portal needs `MCP_PORTAL_URL`: `init` asks for it, and `check` warns while it is unset.
-- **Secrets go to the Worker, never into this file.** Register `<public origin>/gatekeeper/<slug>/oauth` as the redirect URI of an OAuth app with the provider, then run `pnpm cf-os secrets <slug>`; `init` offers this when you deploy. By hand, after the first deploy:
+- **Secrets go to the Worker, never into this file.** Register `<public origin>/gatekeeper/<slug>/oauth` as the redirect URI of an OAuth app with the provider, then run `bun run cf-os secrets <slug>`; `init` offers this when you deploy. By hand, after the first deploy:
 
   ```sh
-  CLOUDFLARE_ACCOUNT_ID=your-account-id pnpm exec wrangler secret put CLIENT_ID --name acme-os-gk-github
+  CLOUDFLARE_ACCOUNT_ID=your-account-id bunx wrangler secret put CLIENT_ID --name acme-os-gk-github
   ```
 
   `check` warns while one is missing.
-- **Removing an entry unbinds it.** The next deploy drops its two bindings, so the Workshop stops offering it and users' connections to it disappear. Its Worker, and the Durable Objects holding its state, keep running unbound: the CLI never deletes a Worker. To delete it, `CLOUDFLARE_ACCOUNT_ID=your-account-id pnpm exec wrangler delete --name <its Worker name>`.
+- **Removing an entry unbinds it.** The next deploy drops its two bindings, so the Workshop stops offering it and users' connections to it disappear. Its Worker, and the Durable Objects holding its state, keep running unbound: the CLI never deletes a Worker. To delete it, `CLOUDFLARE_ACCOUNT_ID=your-account-id bunx wrangler delete --name <its Worker name>`.
 
 ### Sign-in methods
 
-Cloudflare OS supports three ways to sign users in. This starter deploys Cloudflare Access.
+Cloudflare OS supports three ways to sign users in. This deployment deploys Cloudflare Access.
 
-| Method | How it works | In this starter |
+| Method | How it works | In this deployment |
 | --- | --- | --- |
 | Cloudflare Access | Access verifies identity before the request reaches the Worker, and the Workshop trusts the signed Access JWT. The password login and signup pages are disabled. | Deployed by default |
 | Built-in password accounts | Cloudflare OS serves its own username and password login plus signup. This is the upstream default. | Requires deploy script changes |
@@ -202,14 +202,14 @@ The binding stays bound whatever you configure here: as well as carrying gateway
 | `accountId` set to another account | Needs `CF_AI_GATEWAY_API_TOKEN`. The binding only reaches gateways in the Worker's own account, so the generated config sets `CF_AI_GATEWAY_USE_BINDING: "false"` and the HTTPS transport takes over. |
 | `enabled: false` | No deployment-managed catalog. Each user supplies their own model API keys — and a Workshop [migrated from the hosted deploy](migrate-from-hosted.md) will show an empty model picker. |
 
-`pnpm cf-os check` reports which of the last two applies before it deploys anything.
+`bun run cf-os check` reports which of the last two applies before it deploys anything.
 
 #### When a token is required
 
 Only the two rows above need one. Create a narrowly scoped [API token](https://dash.cloudflare.com/profile/api-tokens) following the current [AI Gateway authentication guidance](https://developers.cloudflare.com/ai-gateway/configuration/authentication/) — a Run + Read token; current guidance calls for Account permissions `AI Gateway - Read`, `AI Gateway - Edit`, and `Workers AI - Read`. Install it without putting the value on the command line:
 
 ```sh
-CLOUDFLARE_ACCOUNT_ID=your-account-id pnpm exec wrangler secret put CF_AI_GATEWAY_API_TOKEN --name your-workshop-worker
+CLOUDFLARE_ACCOUNT_ID=your-account-id bunx wrangler secret put CF_AI_GATEWAY_API_TOKEN --name your-workshop-worker
 ```
 
 Note: Use the `accountId` from your own `deployment.jsonc`, i.e the account the Workshop deploys to.
@@ -218,11 +218,11 @@ In exactly those cases the generated Wrangler config [declares the secret as req
 
 ### Observability
 
-The starter enables structured custom logs and a private console-backed Error Reporter, while invocation logs, traces, and browser reporting remain separate controls. See [Observability and error reporting](observability.md) for signal selection, sampling, triage, privacy, source maps, frontend reporting, and external destinations.
+This deployment enables structured custom logs and a private console-backed Error Reporter, while invocation logs, traces, and browser reporting remain separate controls. See [Observability and error reporting](observability.md) for signal selection, sampling, triage, privacy, source maps, frontend reporting, and external destinations.
 
 ## Custom Gatekeepers
 
-Keep deployment-owned Gatekeepers under `packages/`, outside the `cloudflare-os` submodule. `packages/cf-os/src/core/deployment.ts` binds this repository's example as `GATEKEEPER_CUSTOM` and Context as `GATEKEEPER_CONTEXT`, twice each: on the Workshop with the `GatekeeperVendor` entrypoint for RPC, and on the router with no entrypoint, where the binding name is what routes `/gatekeeper/custom` and `/gatekeeper/context` to it. A Gatekeeper that serves HTTP — an OAuth redirect, for instance — needs both.
+Keep deployment-owned Gatekeepers under `packages/`, apart from upstream's own. `packages/cf-os/src/core/deployment.ts` binds this repository's example as `GATEKEEPER_CUSTOM` and Context as `GATEKEEPER_CONTEXT`, twice each: on the Workshop with the `GatekeeperVendor` entrypoint for RPC, and on the router with no entrypoint, where the binding name is what routes `/gatekeeper/custom` and `/gatekeeper/context` to it. A Gatekeeper that serves HTTP — an OAuth redirect, for instance — needs both.
 
 The minimal example flow is:
 
@@ -237,20 +237,16 @@ Read the [package guide](../deploy/custom-gatekeeper/README.md) and upstream [`w
 
 ## Code extensions
 
-Prefer wrapper-owned Workers and [service bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) over patches inside the submodule. Modify upstream only when a Worker boundary cannot express the behavior, and keep the change as a reviewable upstream commit or fork rather than a generated overlay.
+This repository is Cloudflare OS itself, so change its packages directly and keep each change reviewable. For deployment-only behavior, prefer wrapper-owned Workers and [service bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) over edits to shared packages.
 
 ## Upgrade
 
-`npx cf-os@latest update` brings the project up to date with the starter: it merges the starter's `main` (fetched from its URL, so no remote is needed), checks the submodule out at the pin that merge brings, runs `pnpm install`, and writes `.cf-os/update.md`. The brief lists both commit ranges and any conflicts, which git leaves in place, and gives a coding agent the steps to finish and summarise the update, starting from [the operator skill's updating guide](../.agents/skills/cloudflare-os-operator/references/updating.md). The starter's pin has already been reviewed against the starter, so for that path the list below is a check on your own customisations. `--dry-run` lists what would be merged, and `git reset --keep <old HEAD>` (the brief names it) undoes it.
+`bun run cf-os update` merges upstream's `main` (`cloudflare/cloudflare-os`, or `--to <commit>` on it) into this checkout, runs `bun install`, and writes `.cf-os/update.md` listing what came in. Conflicts are left for git to finish, and `--dry-run` reports what would be merged without changing anything. Then:
 
-Moving the submodule past the starter's pin is a review of its own. `npx cf-os@latest update --upstream` picks upstream's `main` as the target and stages it without committing; or check out the commit by hand. It first merges the starter's `main`, committed, as plain `update` does, so run that and commit it first to leave the staged change a gitlink-only review. Then:
+1. Review the Wrangler config changes for the Workshop, the router and the three ambient Gatekeepers (Context, Scheduler, Web Search), and the Gatekeeper contracts. `bun run lint` catches a changed key in `packages/cf-os/src/core/deployment-config.ts` as a type error.
+2. A new upstream Gatekeeper arrives as [optional](#optional-gatekeepers). To deploy it everywhere, as the hosted topology does, it needs a Worker and bindings in `packages/cf-os/src/core/deployment.ts` and a row in the naming table in `core/naming.ts`.
+3. Run `bun run lint`, then `bun run cf-os check`. `bun run cf-os api` commands come from the merged code, so a method removed or renamed upstream breaks whatever calls it.
+4. Deploy, then verify Access, administrator access, storage, configured AI, Context, Scheduler, Web Search, custom observations, a connection through each optional Gatekeeper, and the Error Reporter. `bun run cf-os api whoami` and `bun run cf-os api list-workspaces` check the live API from the terminal, signed in through Access as an administrator.
+5. Rollback: revert the merge and redeploy, or use [Workers rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) when bindings remain compatible. Neither works across a Durable Object migration: once a `migrations` tag in a Worker's config has deployed, that Worker can only be repaired forward. The same goes for the Workshop's storage schema, which no tag reveals: its Overseer migrates each workspace on first open, and the previous code misreads the new shape. Each step is a `version.put(` in `packages/workshop-backend/src/storage-schema/overseer-migrations.ts`. Check for new tags and schema versions in step 1 before deploying.
 
-1. Record the current `cloudflare-os` gitlink for rollback.
-2. Update the submodule to the intended upstream commit.
-3. Review the Wrangler base-config changes for the Workshop, router and the three ambient Gatekeepers (Context, Scheduler, Web Search), along with the Gatekeeper contracts. `pnpm lint` catches one class of drift for you: `packages/cf-os/src/core/deployment-config.ts` reuses upstream's `WranglerConfig`, so a changed key there is a type error, not a silently dropped one. A new upstream Gatekeeper arrives as [optional](#optional-gatekeepers); to deploy it everywhere, as the hosted topology does, it needs a Worker and bindings in `packages/cf-os/src/core/deployment.ts` and a row in the naming table in `core/naming.ts`.
-4. Compare three entries of `cloudflare-os/pnpm-workspace.yaml`'s `catalog:` with this repository's: `capnweb`, `typescript` and `@cloudflare/workers-types`. Only those three have to match. The packages here `link:` to the submodule's rather than sharing a workspace with them. So the submodule's dependencies come from its own lockfile, and this catalog does not govern them. Types still cross the link, though. Each install has its own `capnweb` copy whatever the version, and today only its types cross. Keeping the ranges in step keeps those types compatible, and keeps the two copies from diverging if runtime code ever crosses too.
-5. Run `pnpm install`, then `pnpm lint` and `pnpm cf-os check`. [`cf-os api`](../packages/cf-os/README.md#driving-an-instance-cf-os-api) runs the pin's own CLI, so its commands move with the gitlink and nothing here is regenerated: the pin generates them the first time `cf-os api` runs after the move. A method removed or renamed upstream (`git -C cloudflare-os diff --stat <old> <new> -- packages/workshop-shared/src/api.ts`) breaks whatever calls its command. The root `postinstall` (`cf-os install`) reinstalls the submodule's workspace from its lockfile. `optimisticRepeatInstall: false` makes it run even when this repository's own lockfile has not changed, which is what a gitlink bump looks like from here. If the hook was skipped (`--ignore-scripts`), `pnpm cf-os install --check` and every build, test and deploy entry point stop and tell you to run `pnpm cf-os install`.
-6. Deploy and verify Access, administrator access, storage, configured AI, Context, Scheduler, Web Search, custom observations, a connection through each optional Gatekeeper, and the Error Reporter query surface. `pnpm cf-os api whoami` and `pnpm cf-os api list-workspaces` check the live API from the terminal, signed in through Access as an administrator (on a deployment the CLI is for administrators only).
-7. If needed, restore the previous gitlink and redeploy, or use [Workers rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) when bindings remain compatible. Neither works across a Durable Object migration: once a pin that adds a `migrations` tag to a Worker's `wrangler.jsonc` has deployed, that Worker can only be repaired forward. The same goes for the Workshop's own storage schema, which no tag reveals: its Overseer migrates each workspace on first open, and the previous code misreads the new shape. Each step is a `version.put(` in `cloudflare-os/packages/workshop-backend/src/storage-schema/overseer-migrations.ts`. Check for new tags and schema versions in step 3, the Workshop's especially, before deploying.
-
-Do not update the submodule blindly. The deploy derives from upstream configs so incompatible base changes remain visible during review and checks.
+Do not deploy a merge blindly. The deploy derives from upstream configs, so incompatible base changes stay visible during review and checks.

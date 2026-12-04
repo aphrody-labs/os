@@ -1,4 +1,4 @@
-# os recipes (`just --list`): the contract the epoch root calls, over the Bun scripts of package.json.
+# os recipes (`just --list`) over the Bun scripts of package.json.
 
 default:
     @just --list
