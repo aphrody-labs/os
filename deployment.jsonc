@@ -118,7 +118,8 @@
   "errorReporting": {
     "enabled": true,
     "environment": "production",
-    "release": null
+    // The root package.json version: bump it with a release, and error reports name it.
+    "release": "cloudflare-os@1.0.0"
   },
 
   // null values use Wrangler automatic provisioning. Set IDs/names to reuse owned resources.
@@ -135,7 +136,7 @@
     "enabled": true,
     "headSamplingRate": 1,
     "logs": { "invocationLogs": false },
-    "traces": { "enabled": false, "headSamplingRate": 0.1 }
+    "traces": { "enabled": true, "headSamplingRate": 0.1 }
   },
 
   // Push notifications to phones and browsers go through the notification service a hosted

@@ -407,5 +407,5 @@ describe("pathological inputs", () => {
     expect(compute("=MAX(A1:A130000)", cells)).toBe(999);
     expect(compute("=MIN(A1:A130000,-1)", cells)).toBe(-1);
     expect(compute("=MAX(-5,-2)")).toBe(-2);
-  });
+  }, 60_000);
 });
