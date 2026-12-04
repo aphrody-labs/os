@@ -850,7 +850,7 @@ test("locates and names every Worker by its id", () => {
   const ids: WorkerId[] = ["router", "customGatekeeper", "gatekeepers.github", "gatekeepers.mcpportal"];
   assert.deepEqual(ids.map((id) => workerDir(id, catalog)), [
     "packages/router",
-    "packages/custom-gatekeeper",
+    "deploy/custom-gatekeeper",
     "packages/gatekeeper-github",
     "packages/gatekeeper-mcp-portal",
   ]);

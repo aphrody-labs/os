@@ -1,4 +1,4 @@
-// Vite+ per-package settings. See packages/custom-gatekeeper/vite.config.ts for why `build` and
+// Vite+ per-package settings. See deploy/custom-gatekeeper/vite.config.ts for why `build` and
 // `test` are tasks rather than package.json scripts, and what each exclusion buys.
 import { withVitestTask } from '@gadgets/scripts/vitest-task'
 

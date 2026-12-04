@@ -1657,7 +1657,8 @@ export async function execute(
   };
   /** `promise`, unless the run is stopped first. */
   const race = <T>(promise: Promise<T>): Promise<T> => Promise.race([
-    promise.then((value) => { inTime(); return value; }, (error: unknown) => { if (!(error instanceof TimedOut)) inTime(); throw error; }),
+    // A failed step keeps its own error (cloudflared's timeout names the Access token lookup); a late success times out.
+    promise.then((value) => { inTime(); return value; }),
     stop.then((reason) => {
       throw reason === "timeout" ? new TimedOut(`timed out after ${invocation.flags.timeout}s.`)
         : reason === "closed" ? new Closed() : reason === "unanswered" ? new Unanswered() : new Interrupted();

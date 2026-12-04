@@ -45,9 +45,9 @@ The annotated [`deployment.jsonc`](../deployment.jsonc) enables the backend Repo
 }
 ```
 
-Deployment creates a private [`packages/error-reporter`](../packages/error-reporter/README.md) Worker and binds the Workshop to its `ErrorReporter` RPC entrypoint. No route, public hostname, credential, or vendor account is required.
+Deployment creates a private [`deploy/error-reporter`](../deploy/error-reporter/README.md) Worker and binds the Workshop to its `ErrorReporter` RPC entrypoint. No route, public hostname, credential, or vendor account is required.
 
-The bundled implementation writes each event as one structured `console.error()` object. That demonstrates the collection path and gives you a queryable destination on the first deploy. Send the events somewhere richer when you want grouping, release tracking, and alerting; see [Replace the destination](../packages/error-reporter/README.md#replace-the-destination).
+The bundled implementation writes each event as one structured `console.error()` object. That demonstrates the collection path and gives you a queryable destination on the first deploy. Send the events somewhere richer when you want grouping, release tracking, and alerting; see [Replace the destination](../deploy/error-reporter/README.md#replace-the-destination).
 
 To read what the bundled implementation collects:
 
@@ -127,7 +127,7 @@ Workers Observability exports on its own. Reach for the Error Reporter only when
 | Logs and traces in an external observability system | [OpenTelemetry export](https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data/) from the Cloudflare dashboard |
 | An existing log pipeline | [Workers Logpush](https://developers.cloudflare.com/workers/observability/logs/logpush/) |
 | Processing events in code before they leave the account | A [Tail Worker](https://developers.cloudflare.com/workers/observability/logs/tail-workers/) |
-| Exception grouping, release tracking, and alerting | [Replace the transport](../packages/error-reporter/README.md#replace-the-destination) inside `packages/error-reporter` |
+| Exception grouping, release tracking, and alerting | [Replace the transport](../deploy/error-reporter/README.md#replace-the-destination) inside `deploy/error-reporter` |
 
 The first three need no code in this repository, and Sentry, Honeycomb, and Grafana all accept OTLP. Replacing the Reporter transport is worth it when exception events need destination-specific grouping, release handling, or alerting.
 

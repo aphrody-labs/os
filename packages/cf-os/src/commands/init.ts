@@ -737,7 +737,7 @@ async function askGatekeepers(session: Session, catalog: GatekeeperCatalog, init
     session.ctx.out.log(`The Gatekeeper catalog could not be read, so only the example custom Gatekeeper is offered: ${catalog.unavailable}`);
   }
   const choices = [
-    { value: CUSTOM_GATEKEEPER_CHOICE, label: CUSTOM_GATEKEEPER_CHOICE, hint: "the example in packages/custom-gatekeeper" },
+    { value: CUSTOM_GATEKEEPER_CHOICE, label: CUSTOM_GATEKEEPER_CHOICE, hint: "the example in deploy/custom-gatekeeper" },
     ...catalog.offered.map((entry) => ({ value: entry.slug, label: entry.slug, hint: gatekeeperHint(entry) })),
   ];
   const chosen = await session.prompter.multiselect(

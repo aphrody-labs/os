@@ -54,6 +54,10 @@ interface ExpectedArea {
 }
 
 const EXPECTED: Record<string, ExpectedArea> = {
+  // cf-os tests spawn a stub CLI and set these on that child only.
+  "packages/cf-os": {
+    injected: ["STUB_EXIT", "STUB_GENERATE_EXIT", "STUB_WAIT"],
+  },
   "packages/gatekeeper-context": {
     forwarded: ["VITE_FRONTEND_ERROR_REPORTING"],
     injected: ["GATEKEEPER_APP_UNMINIFIED"],

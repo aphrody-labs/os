@@ -11,10 +11,7 @@
 // value nor `cf`'s per-directory account cache can point it at another account.
 
 import { spawn as spawnChild, type ChildProcessByStdio } from "node:child_process";
-import { dirname, resolve } from "node:path";
 import type { Readable } from "node:stream";
-import { fileURLToPath } from "node:url";
-import { resolveBinEntry } from "@gadgets/scripts/bin-entry";
 import { bunCommand } from "./bun-command.ts";
 import {
   CfAuthError,
@@ -39,7 +36,6 @@ import {
 } from "./core/client.ts";
 
 /** This package's directory, whose own `node_modules` holds the `cf` it depends on. */
-const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** What to do about a `cf` that is not signed in, or whose token lacks a permission. */
 export const CF_AUTH_HINT =
@@ -160,9 +156,9 @@ function errorText(stderr: string): string {
     .join(" ");
 }
 
+// cf runs through its own shebang (bunx): it refuses to load cloudflare.config.ts under the Bun runtime.
 function spawnArgs(args: string[]): [string, string[]] {
-  const entry = resolveBinEntry(packageDir, "cf");
-  return entry ? [process.execPath, [entry, ...args]] : bunCommand(["exec", "cf", ...args]);
+  return bunCommand(["exec", "cf", ...args]);
 }
 
 /**

@@ -28,8 +28,8 @@ export const PACKAGE_DIRS = {
   context: "packages/gatekeeper-context",
   scheduler: "packages/gatekeeper-scheduler",
   websearch: "packages/gatekeeper-websearch",
-  customGatekeeper: "packages/custom-gatekeeper",
-  errorReporter: "packages/error-reporter",
+  customGatekeeper: "deploy/custom-gatekeeper",
+  errorReporter: "deploy/error-reporter",
   pdfRenderer: "packages/pdf-renderer",
 } as const;
 
