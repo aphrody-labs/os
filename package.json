@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.4.6",
   "scripts": {
     "build": "bun scripts/vp/run.ts --filter=!cloudflare-os --cache build",
     "run-local": "bun scripts/run-local.ts",
