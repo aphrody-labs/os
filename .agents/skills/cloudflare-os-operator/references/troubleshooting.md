@@ -1,4 +1,4 @@
-# Cloudflare OS Starter Troubleshooting
+# Cloudflare OS Deployment Troubleshooting
 
 Use this reference only after reading the current checkout. Commands, validation, and deployment order may have changed.
 
@@ -9,7 +9,7 @@ Collect the smallest useful, sanitized evidence:
 - Exact failing command and first error.
 - Root commit, submodule gitlink, and checked-out submodule commit.
 - Whether the worktree changed before or during the failure.
-- Node, pnpm, project-pinned Wrangler versions.
+- Node, bun, project-pinned Wrangler versions.
 - Boolean presence of `CLOUDFLARE_API_TOKEN`, never its value.
 - Sanitized `wrangler whoami` identity and target account ID.
 - Which deploy stages completed and their deployment/version IDs.
@@ -52,10 +52,10 @@ Never use `git submodule update --remote` for setup or recovery.
 
 | Symptom | Check | Safe response |
 | --- | --- | --- |
-| Unsupported engine or syntax | Node major and repository `packageManager` | Install the documented Node/pnpm versions. Do not regenerate the lockfile with another manager. |
-| `pnpm` lockfile changes on install | pnpm version, checkout cleanliness, dependency provenance | Stop and review. A setup operation should not silently become a dependency update. |
-| Package missing under submodule, or `cf-os install:` says the workspace is not installed or stale | Whether the root `postinstall` ran: `--ignore-scripts`, or a gitlink bump since the last install | Run `pnpm cf-os install`, which installs `cloudflare-os/` from its own lockfile, frozen. The packages here `link:` into the submodule, so the root install alone never installs its dependencies. `pnpm cf-os install --check` confirms it. |
-| `pnpm install` reports a `@cloudflare/*` 401/404 | A global npmrc routing the `@cloudflare` scope to a private registry | The repository `.npmrc` pins the scope to the public registry. Check that it is present and that no environment variable overrides it. |
+| Unsupported engine or syntax | Node major and repository `packageManager` | Install the documented Node/bun versions. Do not regenerate the lockfile with another manager. |
+| `bun.lock` changes on install | bun version, checkout cleanliness, dependency provenance | Stop and review. A setup operation should not silently become a dependency update. |
+| Package missing under submodule, or `cf-os install:` says the workspace is not installed or stale | Whether the root `postinstall` ran: `--ignore-scripts`, or a gitlink bump since the last install | Run `bun run cf-os install`, which installs `cloudflare-os/` from its own lockfile, frozen. The packages here `link:` into the submodule, so the root install alone never installs its dependencies. `bun run cf-os install --check` confirms it. |
+| `bun install` reports a `@cloudflare/*` 401/404 | A global npmrc routing the `@cloudflare` scope to a private registry | The repository `.npmrc` pins the scope to the public registry. Check that it is present and that no environment variable overrides it. |
 | Build fails after submodule move | Parent wrapper compatibility, base configs, APIs, dependencies | Treat it as an incomplete upgrade, not an ordinary build issue. |
 | `wrangler.prod.jsonc` remains | Active check/deploy process and original failure | Preserve the error, prove no active process, then remove only stale generated files. Never edit/deploy them. |
 | Concurrent writes to generated config | Multiple operations in one checkout | Stop both safely and use separate worktrees. |
@@ -132,23 +132,23 @@ Use an incognito session after config correction. Do not bypass Access to prove 
 
 If a Worker other than the Router is publicly reachable, that is an Access bypass, not a routing nicety: the derived config gives every other Worker, optional Gatekeepers included, `workers_dev: false` and no routes, so an unexpected route means something outside this deploy created it.
 
-### `pnpm cf-os check` says `deployment.jsonc` does not match the account
+### `bun run cf-os check` says `deployment.jsonc` does not match the account
 
-The checks ran through `cf` and found something the file names that the account lacks: no Access application with that audience, an application that does not cover the Router's hostname, an issuer from another team, or a KV namespace, R2 bucket or AI Gateway that is not there. Each line names the config path. Correct the value from the account (`pnpm cf-os import <instance>` for a hosted instance, `pnpm cf-os access --dry-run` for Access) rather than creating a resource to match a typo.
+The checks ran through `cf` and found something the file names that the account lacks: no Access application with that audience, an application that does not cover the Router's hostname, an issuer from another team, or a KV namespace, R2 bucket or AI Gateway that is not there. Each line names the config path. Correct the value from the account (`bun run cf-os import <instance>` for a hosted instance, `bun run cf-os access --dry-run` for Access) rather than creating a resource to match a typo.
 
-If `pnpm cf-os check` printed `Skipped Cloudflare-side checks`, none of that was verified. `cf` was not signed in, or its token lacks a permission the line names. Treat the run as offline-only.
+If `bun run cf-os check` printed `Skipped Cloudflare-side checks`, none of that was verified. `cf` was not signed in, or its token lacks a permission the line names. Treat the run as offline-only.
 
 ### `check` or `deploy` refuses: storage ahead of the pinned `cloudflare-os`
 
 `This project's pinned cloudflare-os is behind the Durable Object storage of Workers it would deploy over` means a Worker in the account was last deployed from a newer `cloudflare-os` than this checkout pins: its live migration tag is none of the generated configuration's, or it stores Durable Objects of a class no migration there creates. Nothing was built or deployed. Deploying anyway would run older code over storage a newer release migrated, and no later deploy takes that back, so never work around it: not by editing a migration tag, not by deploying one Worker with Wrangler, not by renaming the Worker.
 
-Find out why the checkout is behind before moving anything: a hosted instance taken over without its pin move, a pin rolled back across a migration, an old branch or checkout, or a Worker name that belongs to another deployment. Then move the pin to what those Workers run or past it. The refusal names `pnpm cf-os update --to <commit>` and leaves the commit to you. When the refused Workers' live versions are the hosted flow's and all name one release, it names that release and its commit beside the command: pass that commit only after confirming the checkout's pin is behind it (`git -C cloudflare-os merge-base --is-ancestor HEAD <commit>` exits 0), because `update --to` an older commit rolls the pin back, and a Worker refused for another reason (a wrong Worker name, a class added by hand) can name a release older than the pin. For an instance of the hosted deploy, a fresh takeover command from the deploy flow carries the commit. A rollback that meets this refusal has crossed a migration: repair forward ([upgrade-and-rollback.md](upgrade-and-rollback.md)).
+Find out why the checkout is behind before moving anything: a hosted instance taken over without its pin move, a pin rolled back across a migration, an old branch or checkout, or a Worker name that belongs to another deployment. Then move the pin to what those Workers run or past it. The refusal names `bun run cf-os update --to <commit>` and leaves the commit to you. When the refused Workers' live versions are the hosted flow's and all name one release, it names that release and its commit beside the command: pass that commit only after confirming the checkout's pin is behind it (`git -C cloudflare-os merge-base --is-ancestor HEAD <commit>` exits 0), because `update --to` an older commit rolls the pin back, and a Worker refused for another reason (a wrong Worker name, a class added by hand) can name a release older than the pin. For an instance of the hosted deploy, a fresh takeover command from the deploy flow carries the commit. A rollback that meets this refusal has crossed a migration: repair forward ([upgrade-and-rollback.md](upgrade-and-rollback.md)).
 
-`Whether the Durable Object storage ... could not be checked` from `deploy`, or `Skipped the Durable Object migration check` from `check`, means `cf` had no credentials to read the Workers with. `deploy` refuses on that, since Wrangler uploads over newer storage with only a warning; `check` carries on, having verified nothing of it. Sign `cf` in (`pnpm exec cf auth login`), or set `CLOUDFLARE_API_TOKEN` to a token with Workers Scripts Read, and run it again. A read that fails for any other reason is a refusal in both.
+`Whether the Durable Object storage ... could not be checked` from `deploy`, or `Skipped the Durable Object migration check` from `check`, means `cf` had no credentials to read the Workers with. `deploy` refuses on that, since Wrangler uploads over newer storage with only a warning; `check` carries on, having verified nothing of it. Sign `cf` in (`cf auth login`), or set `CLOUDFLARE_API_TOKEN` to a token with Workers Scripts Read, and run it again. A read that fails for any other reason is a refusal in both.
 
 ### A takeover of a hosted instance stops
 
-`pnpm cf-os import` and `pnpm cf-os init --take-over` stop with nothing written whenever what they read does not settle which Workers the instance is, or which commit it runs. Each message says what was found; `docs/migrate-from-hosted.md` explains each rule.
+`bun run cf-os import` and `bun run cf-os init --take-over` stop with nothing written whenever what they read does not settle which Workers the instance is, or which commit it runs. Each message says what was found; `docs/migrate-from-hosted.md` explains each rule.
 
 | Message | Meaning | Fix |
 | --- | --- | --- |
@@ -158,11 +158,11 @@ Find out why the checkout is behind before moving anything: a hosted instance ta
 | `the instance moved to ... since this command was made` | The instance was updated after the command was printed | A fresh command from the deploy flow |
 | `could not determine the commit` | No release id on the Workers names a commit, or the ids cannot be ordered | The deploy flow's command, which carries `--commit`. For Workers this checkout already deployed, the commit is its own pin |
 | `The project is not safe to deploy over the instance yet` | The pin is behind the instance's release and could not be moved | Deal with what it names (uncommitted changes, a submodule not checked out), then run it again |
-| `The instance's Workers themselves report ... is not shown to be at or past` | A commit some live Worker names through its release id, whatever its run number, is one the pin would be left behind, or that cannot be compared | A fresh command from the deploy flow, or the same command without `--release` and `--commit`; where it still stops (a later build from an older revision), `pnpm cf-os update --to <commit>`, a commit at or past every one it lists, then the takeover again without the two flags |
+| `The instance's Workers themselves report ... is not shown to be at or past` | A commit some live Worker names through its release id, whatever its run number, is one the pin would be left behind, or that cannot be compared | A fresh command from the deploy flow, or the same command without `--release` and `--commit`; where it still stops (a later build from an older revision), `bun run cf-os update --to <commit>`, a commit at or past every one it lists, then the takeover again without the two flags |
 | `nothing shows it is this deployment's PDF renderer` | A Worker stands under the renderer's name without this installation's tag, and `import --out` asks nothing | The operator's answer: `--pdf-renderer <that name>` to deploy over it, or `--pdf-renderer <a free name>` |
 | `is not on upstream's main, and only commits on main are pinned` | The instance's release was built from a branch, and a takeover pins commits of `main` alone | Update the instance to a release built from `main` through the hosted flow, then run it again |
 | `Whether "<name>" is the name of the instance ... cannot be told` | What the backend carries names more than one instance, or only its gateway names this one while the account has Workers `<name>` and `<name>-backend` too | The instance's own name, and `--router` and `--backend` only for an instance deployed under names of its own; an Access application named the hosted flow's way, whose AUD is the backend's `CF_ACCESS_AUD`, settles it |
-| `<dir> is already a project, so nothing was created` | The deploy flow's command was run again where the project already is | The `pnpm cf-os init --take-over ...` it prints, run inside the project |
+| `<dir> is already a project, so nothing was created` | The deploy flow's command was run again where the project already is | The `bun run cf-os init --take-over ...` it prints, run inside the project |
 
 After a takeover, push notifications that stopped point at the `pushIdentity` block or the Workshop's `CFOS_INSTALL_PRIVATE_KEY` secret: confirm the block is the one `import` wrote, and that a secret of that name is still listed on the Worker, without reading it. A Workshop deployed under a new name has neither the secret nor the data. Only the hosted flow can set that key. The `/admin` Updates tab disappearing after a takeover is expected.
 
@@ -254,7 +254,7 @@ When deployment stops:
    - **Complete:** fix the blocker and deploy the remaining/full compatible stack.
    - **Roll back changed Workers:** only when current bindings, migrations, and data remain compatible.
    - **Contain:** restrict Access or disable an affected Gatekeeper while a safe plan is prepared.
-6. Re-run `pnpm cf-os check`, re-enter approval, and perform full verification.
+6. Re-run `bun run cf-os check`, re-enter approval, and perform full verification.
 
 For breaking contracts, do not alternate old/new code under the same service names. Use parallel service identities and a controlled binding switch.
 
