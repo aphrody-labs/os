@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Cloudflare OS",
-  "short_name": "Cloudflare OS",
+  "name": "Auto",
+  "short_name": "Auto",
   "description": "Your workspaces, AI agents, and personal apps.",
   "start_url": "/",
   "scope": "/",

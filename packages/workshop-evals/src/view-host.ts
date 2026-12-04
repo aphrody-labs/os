@@ -599,7 +599,12 @@ let browser: Promise<Browser> | undefined;
 
 function launchBrowser(): Promise<Browser> {
   // CI's ubuntu-latest blocks the user namespaces Chromium's sandbox needs (actions/runner-images#10443).
-  browser ??= chromium.launch({ chromiumSandbox: !process.env.CI }).then(launched => {
+  // Under `vp run` the file-access spy (fspy_preload) is injected into every child through LD_PRELOAD,
+  // and inside Chromium it aborts on ESRCH (vite-task fspy_preload_unix/src/client.rs:24). The browser
+  // needs no tracing, so it is launched without the preload.
+  // shortcut: LD_PRELOAD is cleared for the browser only, the rest of the tree stays traced; upgrade when vite-task's spy tolerates pids it does not track.
+  const { LD_PRELOAD: _spy, ...env } = process.env;
+  browser ??= chromium.launch({ chromiumSandbox: !process.env.CI, env }).then(launched => {
     launched.on("disconnected", () => { browser = undefined; });
     return launched;
   }, (error: unknown) => {
