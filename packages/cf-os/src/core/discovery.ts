@@ -104,7 +104,7 @@ function quietly<T>(promise: Promise<T>): Promise<T> {
 }
 
 /** One line of the report. */
-export interface ReportRow {
+interface ReportRow {
   label: string;
   /** The value found, or null when nothing matched. */
   found: string | null;
@@ -127,7 +127,7 @@ export interface FoundGatekeeper {
 }
 
 /** A Gatekeeper Worker of the instance the starter cannot deploy, and why. */
-export interface OrphanedGatekeeper {
+interface OrphanedGatekeeper {
   name: string;
   kind: "repeat" | "unknown";
   reason: string;

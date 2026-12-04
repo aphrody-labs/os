@@ -90,7 +90,7 @@ export function waitOn<T>(prompter: Prompter | null | undefined, message: string
 }
 
 /** Whether to prompt at all: both ends a terminal, and not CI. */
-export function isInteractive(
+function isInteractive(
   env: NodeJS.ProcessEnv = process.env,
   stdin: { isTTY?: boolean } = process.stdin,
   stdout: { isTTY?: boolean } = process.stdout,

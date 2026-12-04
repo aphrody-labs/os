@@ -23,7 +23,7 @@ import { isPlaceholder, valueAtPath, type DeploymentEdit } from "./edits.ts";
 const accountIdPattern = /^[a-f\d]{32}$/i;
 
 /** Where to create a Zero Trust organization. */
-export const ZERO_TRUST_SETUP = "https://developers.cloudflare.com/cloudflare-one/setup/";
+const ZERO_TRUST_SETUP = "https://developers.cloudflare.com/cloudflare-one/setup/";
 
 /** What Access setup needs to know about a deployment. */
 export interface AccessTarget {

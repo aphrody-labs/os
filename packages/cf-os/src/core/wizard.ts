@@ -72,7 +72,7 @@ export function adminsProblem(text: string): string | undefined {
 }
 
 /** The gateway Cloudflare creates for an account on first use. */
-export const DEFAULT_GATEWAY = "default";
+const DEFAULT_GATEWAY = "default";
 
 /** Gateway names to offer: `default` first, whether or not it exists yet, then the account's own. */
 export function gatewayChoices(gateways: CfAiGateway[]): string[] {
@@ -110,7 +110,7 @@ export function gatekeeperHint(entry: CatalogGatekeeper): string {
 }
 
 /** The optional Gatekeepers chosen, and the ones the file lists that were not. */
-export interface GatekeeperAnswers {
+interface GatekeeperAnswers {
   /** Worker name by slug. */
   gatekeepers: Record<string, string>;
   /** Slugs whose `gatekeepers` entries the file holds, to remove. */

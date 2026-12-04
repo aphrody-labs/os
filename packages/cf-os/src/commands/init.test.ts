@@ -1640,7 +1640,7 @@ test("on a takeover, clears the spinner once the inventory fails, though reads a
   ]);
   // How many spinner waits are still showing.
   let showing = 0;
-  const busy: NonNullable<Prompter["busy"]> = async (message, work) => {
+  const busy: NonNullable<Prompter["busy"]> = async (_message, work) => {
     showing++;
     try {
       return await work();

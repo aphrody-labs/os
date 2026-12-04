@@ -1,9 +1,7 @@
-// Type-checks the CLI. Nothing here is compiled for the repository's own use: the `cf-os` bin is
-// `src/main.ts`, which `node` runs directly, stripping the types. `erasableSyntaxOnly` is what keeps
-// that a guarantee rather than a hope. `tsconfig.build.json` is the compile, for the packed tarball
-// only.
+// Type-checks the CLI. Nothing here is compiled: the `cf-os` bin is `src/main.ts`, which Bun runs
+// directly, stripping the types. `erasableSyntaxOnly` is what keeps that a guarantee rather than a hope.
 //
-// Checked by this package's `build` task, which `pnpm lint` and `pnpm build` run.
+// Checked by this package's `build` task, which `bun run lint` and `bun run build` run.
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
@@ -15,8 +13,6 @@
     "types": ["node"],
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    // The root sets allowJs; nothing here is JS, and checking the submodule's is not this config's
-    // job.
     "checkJs": false
   },
   "include": ["src/**/*.ts", "vite.config.ts"]

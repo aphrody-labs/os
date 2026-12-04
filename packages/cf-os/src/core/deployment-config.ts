@@ -36,7 +36,7 @@ export interface RouterRoute {
 }
 
 /** Cloudflare Access trust boundary and the `/admin` allowlist. */
-export interface AccessConfig {
+interface AccessConfig {
   /** Access team origin, HTTPS with no path. */
   issuer: string;
   /** The self-hosted Access application's AUD tag. */
@@ -54,7 +54,7 @@ export interface AccessConfig {
  * `AiGatewayConfig` in packages/workshop-backend/src/ai-gateway.ts, whose constructor
  * throws `validateConfig` mirrors.
  */
-export interface AiGatewayConfigInput {
+interface AiGatewayConfigInput {
   /** Whether the Workshop advertises a deployment-managed catalog at all. */
   enabled: boolean;
   /** Gateway name. `"default"` is the one Cloudflare creates for an account on first use. */
@@ -72,7 +72,7 @@ export interface AiGatewayConfigInput {
 }
 
 /** Context Gatekeeper storage and the sharing boundary its data is scoped to. */
-export interface ContextConfig {
+interface ContextConfig {
   /**
    * Stable label isolating Context data belonging to this deployment. `null` scopes it to the
    * deployment's public origin, which is what the hosted deploy does.
@@ -85,7 +85,7 @@ export interface ContextConfig {
 }
 
 /** Worker telemetry. Maps onto wrangler's `observability` block. */
-export interface DeploymentObservabilityConfig {
+interface DeploymentObservabilityConfig {
   enabled: boolean;
   headSamplingRate: number;
   logs: { invocationLogs: boolean };
@@ -229,7 +229,7 @@ export function validatePushIdentity(block: unknown): void {
 }
 
 /** One optional Gatekeeper in `deployment.jsonc`'s `gatekeepers` block. */
-export interface GatekeeperEntry {
+interface GatekeeperEntry {
   /** Its Worker name. A permanent service identity, like every name in `workers`. */
   name: string;
   /**
@@ -243,7 +243,7 @@ export interface GatekeeperEntry {
  * `ObservabilityConfig` plus the traces block. Upstream's type does not declare it, though the
  * backend's own `wrangler.jsonc` sets it and `generateConfigs` writes it for every Worker.
  */
-export interface ProdObservabilityConfig extends ObservabilityConfig {
+interface ProdObservabilityConfig extends ObservabilityConfig {
   traces?: { enabled?: boolean; head_sampling_rate?: number };
 }
 

@@ -18,7 +18,7 @@ export interface ResolvedAccount {
 }
 
 /** Accounts as an aligned `id  name` list. */
-export function formatAccounts(accounts: CfAccount[]): string {
+function formatAccounts(accounts: CfAccount[]): string {
   return accounts.map((account) => `  ${account.id}  ${account.name}`).join("\n");
 }
 

@@ -1,35 +1,25 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { takeoverArgs, takeoverFlags, takeOverInstance, UsageError } from "./context.ts";
 import { cli, finish, invocationDir, parseCommandLine, type CliDeps } from "./main.ts";
-import { DELEGATION_SENTINEL, type SpawnDelegate } from "./project.ts";
 import { apiCliProject, scratchProject, TEMPLATE } from "./test-support.ts";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const MAIN = join(SRC, "main.ts");
 
-/** Runs `cf-os <argv>` in-process, capturing stderr lines, stdout writes and any delegation. */
+/** Runs `cf-os <argv>` in-process, capturing stderr lines and stdout writes. */
 async function run(
   t: { mock: { method: typeof test.mock.method } },
   argv: string[],
-  { cwd, env = {}, self = MAIN, status = 0 }: { cwd: string; env?: NodeJS.ProcessEnv; self?: string; status?: number },
+  { cwd, env = {} }: { cwd: string; env?: NodeJS.ProcessEnv },
 ) {
   const log: string[] = [];
   const stdout: string[] = [];
-  const spawned: { args: string[]; env: NodeJS.ProcessEnv; cwd: string }[] = [];
-  const spawn: SpawnDelegate = (_command, args, options) => {
-    spawned.push({ args, env: options.env, cwd: options.cwd });
-    const child = Object.assign(new EventEmitter(), { kill: () => true });
-    setImmediate(() => child.emit("exit", status, null));
-    // `once` on a ChildProcess returns the ChildProcess, which a stand-in is not.
-    return child as unknown as ReturnType<SpawnDelegate>;
-  };
   // Only text is the command's: the test runner reports on stdout in bytes, and may while a command
   // awaits, so those pass through.
   const original = process.stdout.write.bind(process.stdout) as (chunk: Uint8Array) => boolean;
@@ -39,11 +29,11 @@ async function run(
     return true;
   });
   const deps: CliDeps = {
-    cwd, env, self, spawn, prompter: null,
+    cwd, env, prompter: null,
     out: { json: (data) => stdout.push(JSON.stringify(data)), log: (text) => log.push(text) },
   };
   try {
-    return { code: await cli(argv, deps), log: log.join("\n"), stdout: stdout.join(""), spawned };
+    return { code: await cli(argv, deps), log: log.join("\n"), stdout: stdout.join("") };
   } finally {
     write.mock.restore();
   }
@@ -53,19 +43,6 @@ function tempDir(t: { after: (fn: () => void) => void }): string {
   const dir = mkdtempSync(join(tmpdir(), "cf-os-main-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
-}
-
-/** A scratch project with its own copy of the CLI (an empty stand-in), installed. */
-function projectWithLocalCopy(
-  t: Parameters<typeof scratchProject>[0],
-  dir = "cf-os",
-): { root: string; local: string } {
-  const root = scratchProject(t, TEMPLATE);
-  const local = join(root, "packages", dir, "src", "main.ts");
-  mkdirSync(dirname(local), { recursive: true });
-  mkdirSync(join(root, "packages", dir, "node_modules"));
-  writeFileSync(local, "");
-  return { root, local };
 }
 
 test("prints usage and fails on no command or an unknown one", async (t) => {
@@ -152,8 +129,8 @@ test("init and import list the take-over flags in their help", async (t) => {
     assert.doesNotMatch(stdout, /Stops if the account shows the instance past it/, name);
   }
   // A value of the wrong form is refused with the command's usage, before any account is read.
-  const { root } = projectWithLocalCopy(t);
-  const bad = await run(t, ["import", "acme", "--commit", "6c8d301"], { cwd: root, self: join(root, "packages", "cf-os", "src", "main.ts") });
+  const root = scratchProject(t, TEMPLATE);
+  const bad = await run(t, ["import", "acme", "--commit", "6c8d301"], { cwd: root });
   assert.equal(bad.code, 1);
   assert.match(bad.log, /--commit "6c8d301" is not a full commit SHA: all 40 hex digits\.\n\nUsage: cf-os import/);
 });
@@ -169,33 +146,6 @@ test("outside the repository, every command refuses", async (t) => {
   }
 });
 
-test("hands every command to the project's own copy, from any subdirectory", async (t) => {
-  const { root, local } = projectWithLocalCopy(t);
-  mkdirSync(join(root, "docs"));
-  const { code, spawned } = await run(t, ["check", "--account", "x"], { cwd: join(root, "docs"), status: 7 });
-  assert.equal(code, 7, "the child's exit code passes through");
-  assert.deepEqual(spawned.map((entry) => entry.args), [[local, "check", "--account", "x"]]);
-  assert.equal(spawned[0].env[DELEGATION_SENTINEL], "1");
-  assert.equal(spawned[0].cwd, join(root, "docs"));
-});
-
-test("hands off to a copy at packages/cfos, where projects from before the rename keep it", async (t) => {
-  const { root, local: legacy } = projectWithLocalCopy(t, "cfos");
-  const { spawned } = await run(t, ["check"], { cwd: root });
-  assert.deepEqual(spawned.map((entry) => entry.args), [[legacy, "check"]]);
-});
-
-test("hands off what only the project's copy may know: other commands, options and help", async (t) => {
-  const { root, local } = projectWithLocalCopy(t);
-  for (const argv of [["frobnicate"], ["check", "--newer-option"], ["deploy", "--help"],
-    ["api", "open-workspace", "g1", "--profile", "p", "get-chat-history", "7", "--help"]]) {
-    const { code, spawned, log } = await run(t, argv, { cwd: root });
-    assert.equal(code, 0, argv.join(" "));
-    assert.deepEqual(spawned.map((entry) => entry.args), [[local, ...argv]]);
-    assert.equal(log, "");
-  }
-});
-
 test("api takes its tokens verbatim, with the global options read and taken out wherever they are", async (t) => {
   const { root, report } = apiCliProject(t);
   writeFileSync(join(root, "other.jsonc"),
@@ -203,7 +153,7 @@ test("api takes its tokens verbatim, with the global options read and taken out 
   const { code, log } = await run(t, [
     "--profile", "p", "api", "--config", "other.jsonc", "open-workspace", "g1", "get-chat-history", "7",
     "--before-sequence=3", "--account=acc", "--auth", "access", "--dry-run",
-  ], { cwd: root, env: { [DELEGATION_SENTINEL]: "1" } });
+  ], { cwd: root });
   assert.equal(code, 0, log);
   // The origin is other.jsonc's: --config reached the command, and none of the three reached the CLI.
   const seen = JSON.parse(readFileSync(report, "utf8"));
@@ -213,9 +163,9 @@ test("api takes its tokens verbatim, with the global options read and taken out 
 
 test("api: a global option missing its value is a usage error; after `--`, one is the CLI's", async (t) => {
   const { root, report } = apiCliProject(t);
-  const env = { [DELEGATION_SENTINEL]: "1" };
+
   // Exit 2, not 1: nothing was sent, so the command needs fixing rather than retrying.
-  const missing = await run(t, ["api", "whoami", "--config"], { cwd: root, env });
+  const missing = await run(t, ["api", "whoami", "--config"], { cwd: root });
   assert.equal(missing.code, 2);
   assert.equal(missing.log, "Option '--config <value>' argument missing. Run `cf-os api --help` for its commands and options.");
   assert.ok(!existsSync(report), "the CLI ran");
@@ -223,32 +173,23 @@ test("api: a global option missing its value is a usage error; after `--`, one i
   // One left without its value does not take the CLI's next option for it: the call that
   // --dry-run or --help guarded would run.
   for (const guard of ["--dry-run", "--help", "--"]) {
-    const swallowed = await run(t, ["api", "open-workspace", "g1", "delete-chat", "7", "--profile", guard], { cwd: root, env });
+    const swallowed = await run(t, ["api", "open-workspace", "g1", "delete-chat", "7", "--profile", guard], { cwd: root });
     assert.equal(swallowed.code, 2, guard);
     assert.equal(swallowed.log, `Option '--profile <value>' argument is ambiguous: ${guard} reads as an option. ` +
       "For a value that starts with a dash, write --profile=<value>. Run `cf-os api --help` for its commands and options.");
     assert.ok(!existsSync(report), `the CLI ran without ${guard}`);
   }
   // Written with `=`, a value may start with a dash, and a lone `-` is no option.
-  const dashed = await run(t, ["api", "whoami", "--profile=-p", "--account", "-", "--dry-run"], { cwd: root, env });
+  const dashed = await run(t, ["api", "whoami", "--profile=-p", "--account", "-", "--dry-run"], { cwd: root });
   assert.equal(dashed.code, 0, dashed.log);
   assert.deepEqual(JSON.parse(readFileSync(report, "utf8")).argv, ["api", "whoami", "--dry-run"]);
   rmSync(report);
 
-  const escaped = await run(t, ["api", "--dry-run", "--", "--config", "x"], { cwd: root, env });
+  const escaped = await run(t, ["api", "--dry-run", "--", "--config", "x"], { cwd: root });
   assert.equal(escaped.code, 0, escaped.log);
   const seen = JSON.parse(readFileSync(report, "utf8"));
   assert.deepEqual(seen.argv, ["api", "--dry-run", "--", "--config", "x"]);
   assert.equal(seen.CFOS_API_URL, "https://os.example.com");
-});
-
-test("says to install a project whose dependencies are not, rather than crash in its copy", async (t) => {
-  const { root } = projectWithLocalCopy(t);
-  rmSync(join(root, "packages", "cf-os", "node_modules"), { recursive: true });
-  const { code, log, spawned } = await run(t, ["check"], { cwd: root });
-  assert.equal(code, 1);
-  assert.match(log, /is not installed yet: run `bun install` there/);
-  assert.deepEqual(spawned, []);
 });
 
 test("resolves paths from where a package-manager script was started, when that is below it", () => {
@@ -258,31 +199,6 @@ test("resolves paths from where a package-manager script was started, when that 
   assert.equal(invocationDir(root, { INIT_CWD: docs }), root, "not started by a script");
   assert.equal(invocationDir(root, { npm_lifecycle_event: "cf-os", INIT_CWD: tmpdir() }), root, "above it");
   assert.equal(invocationDir(root, { npm_lifecycle_event: "cf-os", INIT_CWD: root }), root);
-});
-
-test("runs update in the copy that was started, even with the project's own present", async (t) => {
-  const { root } = projectWithLocalCopy(t);
-  // A scratch project is no git checkout, so the update itself stops at once -- here, not in a child.
-  const { code, log, spawned } = await run(t, ["update", "--dry-run"], { cwd: root });
-  assert.deepEqual(spawned, []);
-  assert.equal(code, 1);
-  assert.match(log, /^Could not fetch https:\/\/github\.com\/cloudflare\/cloudflare-os main: .*not a git repository/);
-});
-
-test("does not delegate to itself, or from a delegated child", async (t) => {
-  const { root, local } = projectWithLocalCopy(t);
-  const itself = await run(t, ["access", "--dry-run"], { cwd: root, self: local });
-  assert.deepEqual(itself.spawned, []);
-  const child = await run(t, ["access", "--dry-run"], { cwd: root, env: { [DELEGATION_SENTINEL]: "1" } });
-  assert.deepEqual(child.spawned, []);
-});
-
-test("refuses a project that predates the CLI rather than run commands for it", async (t) => {
-  const root = scratchProject(t, TEMPLATE);
-  const { code, log, spawned } = await run(t, ["check"], { cwd: root });
-  assert.equal(code, 1);
-  assert.match(log, /has no packages\/cf-os to hand off to: it is not the Cloudflare OS repository/);
-  assert.deepEqual(spawned, []);
 });
 
 test("a cancelled or failed run exits once its output has flushed; a successful one leaves the exit to the event loop", async (t) => {
@@ -349,7 +265,7 @@ test("a failed run exits without waiting on the cf reads still running beside it
   assert.ok(existsSync(marker), "the read was ended with the process");
 });
 
-/** Starts `delegate` on a child that drains for 300 ms on SIGINT or SIGTERM, then exits 130. */
+/** Starts a child that drains for 300 ms on SIGINT or SIGTERM, then exits 130, under `exitCodeOf`. */
 async function handOff(t: { after: (fn: () => void) => void }) {
   const child = `
     const drain = () => setTimeout(() => { process.stdout.write("drained\\n"); process.exit(130); }, 300);
@@ -362,8 +278,8 @@ async function handOff(t: { after: (fn: () => void) => void }) {
   writeFileSync(entry, child);
   const script = `
     import { spawn } from "node:child_process";
-    import { delegate } from ${JSON.stringify(join(SRC, "project.ts"))};
-    const code = await delegate(process.argv[1], [], { cwd: process.cwd(), env: process.env, spawn });
+    import { exitCodeOf } from ${JSON.stringify(join(SRC, "project.ts"))};
+    const code = await exitCodeOf(spawn(process.execPath, [process.argv[1]], { stdio: "inherit", cwd: process.cwd(), env: process.env }));
     process.stdout.write("exit " + code + "\\n");
     process.exitCode = code;
   `;

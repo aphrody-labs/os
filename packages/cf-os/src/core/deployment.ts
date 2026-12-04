@@ -76,7 +76,7 @@ export function workerName(config: DeploymentConfig, id: WorkerId): string {
  * The PDF renderer's Worker name: `workers.pdfRenderer.name`, else `<router name>-pdf-renderer`,
  * which is what the hosted deploy calls an instance's (`N-<package>`, never overridden there).
  */
-export function pdfRendererName(config: DeploymentConfig): string {
+function pdfRendererName(config: DeploymentConfig): string {
   return config.workers.pdfRenderer?.name ?? `${config.workers.router.name}-${PDF_RENDERER_SERVICE}`;
 }
 
@@ -111,7 +111,7 @@ export function generatedOutputs(generated: GeneratedConfigs): [WorkerId, ProdWr
 }
 
 /** Whether the example custom Gatekeeper is deployed. Absent `customGatekeeper.enabled` means it is. */
-export function customGatekeeperEnabled(config: DeploymentConfig): boolean {
+function customGatekeeperEnabled(config: DeploymentConfig): boolean {
   return config.customGatekeeper?.enabled !== false;
 }
 

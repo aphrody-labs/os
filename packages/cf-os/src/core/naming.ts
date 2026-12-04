@@ -190,7 +190,7 @@ export const CUSTOM_NAMES_HINT =
   "--router <name> and --backend <name>, the router and backend Workers it was deployed under.";
 
 /** The `N-gk-*` suffixes of the Gatekeepers the starter always deploys: the source of BUILT_IN_GATEKEEPER_SLUGS. */
-export function deployedGatekeeperSuffixes(n: string): Set<string> {
+function deployedGatekeeperSuffixes(n: string): Set<string> {
   const prefix = `${n}-gk-`;
   return new Set(Object.values(workerNames(n))
     .filter((name) => name.startsWith(prefix))

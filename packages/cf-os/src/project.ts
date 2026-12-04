@@ -1,5 +1,4 @@
-// Finding the project a command acts on, from wherever it was run, and handing a command to that
-// project's own copy of the CLI.
+// Finding the project a command acts on, from wherever it was run, and waiting on a child process.
 
 import type { ChildProcess } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
@@ -26,43 +25,6 @@ function isDirectory(path: string): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * The project's own copy of this CLI, which every command but scaffolding and `update` hands off
- * to. A project scaffolded before the package was renamed has it at `packages/cfos`.
- */
-export function localEntry(root: string): string {
-  const entry = join(root, "packages", "cf-os", "src", "main.ts");
-  const legacy = join(root, "packages", "cfos", "src", "main.ts");
-  return !existsSync(entry) && existsSync(legacy) ? legacy : entry;
-}
-
-/** Set on a delegated child, so it never delegates again. */
-export const DELEGATION_SENTINEL = "CFOS_DELEGATED";
-
-/** The slice of `spawn` delegation uses. */
-export type SpawnDelegate = (
-  command: string,
-  args: string[],
-  options: { stdio: "inherit"; env: NodeJS.ProcessEnv; cwd: string },
-) => Pick<ChildProcess, "once" | "kill">;
-
-/**
- * Runs `node <entry> <argv>` in `cwd` with the terminal handed over, resolving to its exit code.
- * The dispatcher uses it to reach the project's own copy; scaffolding, to start the new project's
- * `cf-os init`.
- */
-export async function delegate(
-  entry: string,
-  argv: string[],
-  { cwd, env, spawn }: { cwd: string; env: NodeJS.ProcessEnv; spawn: SpawnDelegate },
-): Promise<number> {
-  return exitCodeOf(spawn(process.execPath, [entry, ...argv], {
-    stdio: "inherit",
-    cwd,
-    env: { ...env, [DELEGATION_SENTINEL]: "1" },
-  }));
 }
 
 /**

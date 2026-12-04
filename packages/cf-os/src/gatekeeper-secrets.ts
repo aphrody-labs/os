@@ -71,7 +71,7 @@ export interface SecretsOutcome {
  * An upload that failed or did not take: what {@link putWorkerSecrets} and {@link uploadSecrets}
  * throw, so a caller can tell it from a failed prompt or a bug.
  */
-export class SecretUploadError extends Error {}
+class SecretUploadError extends Error {}
 
 /**
  * ` --config <path>` when `ctx`'s deployment file is not the project's deployment.jsonc, else empty:

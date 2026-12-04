@@ -4,7 +4,6 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { DELEGATION_SENTINEL } from "../project.ts";
 import { apiCliProject as stubProject, scratchProject, testContext } from "../test-support.ts";
 import { API_CLI_ENTRY, childEnv, defaultInstance, run } from "./api.ts";
 
@@ -140,7 +139,7 @@ test("stays alive while the CLI runs, passing a SIGTERM on and exiting with its 
   const { root } = stubProject(t);
   const ready = join(root, "ready");
   const parent = spawn(process.execPath, [MAIN, "api", "whoami"], {
-    cwd: root, stdio: "ignore", env: { ...process.env, [DELEGATION_SENTINEL]: "1", STUB_WAIT: "1" },
+    cwd: root, stdio: "ignore", env: { ...process.env, STUB_WAIT: "1" },
   });
   const exited = new Promise<number | null>((done) => parent.once("exit", (code) => done(code)));
   for (let waited = 0; !existsSync(ready) && waited < 15000; waited += 50) await new Promise((done) => setTimeout(done, 50));
@@ -156,7 +155,7 @@ const flat = (text: string) => text.replace(/\s+/g, " ");
 function realApi(argv: string[], env: NodeJS.ProcessEnv = {}) {
   return spawnSync(process.execPath, [MAIN, "api", ...argv], {
     cwd: REPOSITORY, encoding: "utf8", timeout: 60000,
-    env: { ...process.env, [DELEGATION_SENTINEL]: "1", CFOS_API_URL: "https://shell.example.com", ...env },
+    env: { ...process.env, CFOS_API_URL: "https://shell.example.com", ...env },
   });
 }
 

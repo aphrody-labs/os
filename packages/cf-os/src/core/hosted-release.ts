@@ -43,7 +43,7 @@ export const RELEASE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 export const FULL_COMMIT = /^[0-9a-f]{40}$/i;
 
 /** The plain variable every Worker of a hosted instance carries its release id in. */
-export const RELEASE_ID_VAR = "CLOUDFLARE_OS_RELEASE_ID";
+const RELEASE_ID_VAR = "CLOUDFLARE_OS_RELEASE_ID";
 
 /**
  * The JSON variable describing the install to the backend, which makes the Workshop offer updates
@@ -65,7 +65,7 @@ const GATEKEEPER_SLUG = /^[a-z][a-z0-9]*$/;
  * this project generates. A Worker is the router of the backend this binding points at, and of no
  * other.
  */
-export const ROUTER_BACKEND_BINDING = "WORKSHOP_BACKEND";
+const ROUTER_BACKEND_BINDING = "WORKSHOP_BACKEND";
 
 /**
  * The backend's plain variables that make up its push identity, by the field of
@@ -89,7 +89,7 @@ export const PUSH_IDENTITY_SECRET = "CFOS_INSTALL_PRIVATE_KEY";
 const MESSAGE_LIMIT = 100;
 
 /** How many Workers are read at once: a handful of `cf` processes, never one per Worker. */
-export const WORKER_READS_AT_ONCE = 4;
+const WORKER_READS_AT_ONCE = 4;
 
 /** A release id, taken apart. */
 export interface Release {
@@ -115,7 +115,7 @@ function runNumber(digits: string | undefined): number | null {
 }
 
 /** Where a Worker's release was read, in the order the sources are tried. */
-export type ReleaseSource = "annotations" | "release-var" | "deployment-var" | "tag";
+type ReleaseSource = "annotations" | "release-var" | "deployment-var" | "tag";
 
 /** How each {@link ReleaseSource} is named in a report. */
 const SOURCE_LABELS: Record<ReleaseSource, string> = {
@@ -126,7 +126,7 @@ const SOURCE_LABELS: Record<ReleaseSource, string> = {
 };
 
 /** A release, as far as some evidence names it. */
-export interface NamedRelease {
+interface NamedRelease {
   /** The release id; null when only its run number is known, from a version's tag. */
   id: string | null;
   /** The run number that orders it; null for an id that carries none. */
@@ -491,7 +491,7 @@ export function migrationGap(live: LiveMigrations, steps: readonly MigrationStep
 }
 
 /** A Gatekeeper Worker the backend is bound to. */
-export interface BoundGatekeeper {
+interface BoundGatekeeper {
   /** The install slug: the binding's name after {@link GATEKEEPER_BINDING_PREFIX}, lowercased. */
   slug: string;
   /** The binding's name on the backend. */
@@ -504,7 +504,7 @@ export interface BoundGatekeeper {
  * A service binding of the backend named like a Gatekeeper's that gives no slug the hosted flow
  * accepts, or a slug another binding already gave: one made by hand. It maps to no Gatekeeper.
  */
-export interface UnmappedBinding {
+interface UnmappedBinding {
   /** The binding's name on the backend. */
   binding: string;
   /** The Worker it points at. */
@@ -643,7 +643,7 @@ export function instanceRelease(reports: readonly ReleaseReport[]): InstanceRele
 }
 
 /** Why {@link decideCommit} stopped. */
-export type CommitStop =
+type CommitStop =
   /** `--commit` or `--release` is not of the form the flag takes. */
   | "invalid"
   /** `--commit` is not the commit of the release it was given with, or of the one the instance runs. */
@@ -970,7 +970,7 @@ function printedAs<T extends object>(value: T, summary: () => unknown): T {
 }
 
 /** What is printed of one Worker of an instance: everything but its reading. */
-export interface WorkerSummary {
+interface WorkerSummary {
   name: string;
   role: WorkerRole;
   slug?: string;
@@ -980,7 +980,7 @@ export interface WorkerSummary {
 }
 
 /** `worker` without its reading: what a result on stdout may carry of it. */
-export function workerSummary({ name, role, slug, releases, handEdited: edited, fingerprint }: InstanceWorker): WorkerSummary {
+function workerSummary({ name, role, slug, releases, handEdited: edited, fingerprint }: InstanceWorker): WorkerSummary {
   return { name, role, ...(slug === undefined ? {} : { slug }), releases, handEdited: edited, fingerprint };
 }
 

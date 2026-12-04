@@ -4,13 +4,13 @@
 import type { SpawnCf } from "./cf-client.ts";
 
 /** A failure: exits non-zero with `fail` on stderr, the way `cf` reports an API error. */
-export interface FakeFailure {
+interface FakeFailure {
   fail: string;
   status?: number;
 }
 
 /** Data to print as JSON. */
-export type FakeData = object | string | number | boolean | null;
+type FakeData = object | string | number | boolean | null;
 
 /** A canned reply, or a function of the full argument list producing one. */
 export type FakeReply = FakeData | FakeFailure | ((args: string[]) => FakeData | FakeFailure);

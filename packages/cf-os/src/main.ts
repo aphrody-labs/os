@@ -3,14 +3,12 @@
 // cf-os: configure and deploy this Cloudflare OS fork, merge upstream into it, and call a running
 // instance's API.
 //
-// This file is the dispatcher. Run from anywhere inside the repository, it hands every command but
-// `update` to the repository's own copy (`packages/cf-os`), so the deploy logic always matches the
-// code it deploys. Commands load lazily; `api` runs the repository's own CLI as a child process
-// (`commands/api.ts`), importing nothing of it.
+// This file is the dispatcher. Run from anywhere inside the repository, it finds the project root and
+// runs the command against it. Commands load lazily; `api` runs the repository's own CLI as a child
+// process (`commands/api.ts`), importing nothing of it.
 
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, isAbsolute, join, relative } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import {
@@ -23,7 +21,7 @@ import {
   type Output,
   type TAKEOVER_FLAGS,
 } from "./context.ts";
-import { delegate, DELEGATION_SENTINEL, findProjectRoot, localEntry, type SpawnDelegate } from "./project.ts";
+import { findProjectRoot } from "./project.ts";
 import { Cancelled, terminalPrompter, type Prompter } from "./prompt.ts";
 
 const GLOBAL_OPTIONS = {
@@ -52,13 +50,6 @@ interface CommandSpec {
   /** Printed before a failure's message. */
   failure: string;
   /**
-   * False when the command runs in the copy that was started rather than being handed to the
-   * project's own: `update`, which replaces that copy, and is missing from projects older than it.
-   */
-  delegates?: false;
-  /** True when the command also runs outside a Cloudflare OS project. */
-  anywhere?: true;
-  /**
    * True when the command parses its own arguments, `--help` included: `api`, whose commands and
    * flags are the pinned cloudflare-os CLI's. Only the global `--config`, `--account` and `--profile`
    * are taken out; every other token after the command's name reaches it as a positional, verbatim.
@@ -66,8 +57,7 @@ interface CommandSpec {
    * command" from a failure of the call itself.
    */
   rawArgs?: true;
-  /** The module to run. `inProject` is false only for `init`, which then scaffolds. */
-  load(inProject: boolean): Promise<CommandModule>;
+  load(): Promise<CommandModule>;
 }
 
 /** The exit code of a {@link CommandSpec.rawArgs} command's usage error; others' are 1. */
@@ -178,7 +168,6 @@ const COMMANDS: Record<string, CommandSpec> = {
     options: { to: { type: "string" }, "dry-run": { type: "boolean" } },
     positionals: 0,
     failure: "Update failed.",
-    delegates: false,
     load: () => import("./commands/update.ts"),
   },
   api: {
@@ -316,11 +305,8 @@ export function parseCommandLine(argv: string[]): ParsedCommandLine {
 export interface CliDeps {
   cwd: string;
   env: NodeJS.ProcessEnv;
-  /** The running entry point, compared against the project's own to decide whether to delegate. */
-  self: string;
   out: Output;
   prompter: Prompter | null;
-  spawn: SpawnDelegate;
   /** The Cloudflare client factory. Defaults to `cf-client.ts`, loaded on first use. */
   client?: Context["client"];
 }
@@ -355,26 +341,7 @@ export async function cli(argv: string[], deps: CliDeps): Promise<number> {
     else deps.out.log(usage());
     return wantsHelp ? 0 : 1;
   }
-  // Handed off before anything here reads the arguments: the project's copy may be another version,
-  // with commands, options or help this one does not have.
   const root = findProjectRoot(deps.cwd);
-  if (root && COMMANDS[name]?.delegates !== false && !deps.env[DELEGATION_SENTINEL]) {
-    const local = localEntry(root);
-    if (!existsSync(local)) {
-      deps.out.log(
-        `${root} has no packages/cf-os to hand off to: it is not the Cloudflare OS repository.`);
-      return 1;
-    }
-    if (!samePath(local, deps.self)) {
-      // Its dependencies come from the project's install, which a fresh clone has not had yet.
-      if (!existsSync(join(dirname(dirname(local)), "node_modules"))) {
-        deps.out.log(`${root} is not installed yet: run \`bun install\` there, then this again.`);
-        return 1;
-      }
-      return delegate(local, argv, deps);
-    }
-  }
-
   const spec = COMMANDS[name];
   if (!spec) {
     deps.out.log(`Unknown command "${name}".\n\n${usage()}`);
@@ -401,7 +368,7 @@ export async function cli(argv: string[], deps: CliDeps): Promise<number> {
     return 0;
   }
 
-  if (!root && !spec.anywhere) {
+  if (!root) {
     deps.out.log(
       "Not in a Cloudflare OS project: no directory here or above holds deployment.jsonc beside " +
       "packages/workshop-backend/: run it from inside the Cloudflare OS repository.");
@@ -425,7 +392,7 @@ export async function cli(argv: string[], deps: CliDeps): Promise<number> {
     }),
   };
   try {
-    const module = await spec.load(root !== null);
+    const module = await spec.load();
     return await module.run({ command: name, values, positionals: parsed.positionals }, ctx);
   } catch (error) {
     if (error instanceof Cancelled) return 130;
@@ -470,10 +437,8 @@ if (process.argv[1] && samePath(process.argv[1], self)) {
     await finish(await cli(argv, {
       cwd: invocationDir(process.cwd(), process.env),
       env: process.env,
-      self,
       out: consoleOutput(),
       prompter: terminalPrompter(),
-      spawn,
     }));
   }
 }
