@@ -7,11 +7,11 @@ The following files are commonly important to reference:
 
 ## Deployment (os.aphrody.com)
 
-This fork deploys itself: `deployment.jsonc` (root) configures the Workers, `packages/cf-os` is the deploy CLI (`bun run cf-os <command>`: `check` dry-runs every deploy, `deploy` deploys for real, `access`, `secrets`, `import`), `deploy/custom-gatekeeper` and `deploy/error-reporter` are this deployment's own Workers. Load `.agents/skills/cloudflare-os-operator` for anything touching a deployment; `docs/deploy/` documents customization, observability and takeover. Upstream changes arrive by merging `cloudflare/cloudflare-os` main into this fork (`git pull https://github.com/cloudflare/cloudflare-os main`), never by a pin. `just check|test|build|deploy` are its gates.
+This fork deploys itself: `deployment.jsonc` (root) configures the Workers, `packages/cf-os` is the deploy CLI (`bun run cf-os <command>`: `check` dry-runs every deploy, `deploy` deploys for real, and `init`, `access`, `secrets`, `import`, `update`, `api` do the rest), `deploy/custom-gatekeeper` and `deploy/error-reporter` are this deployment's own Workers. Load `.agents/skills/cloudflare-os-operator` for anything touching a deployment; `docs/deploy/` documents customization, observability and migration from the hosted deploy. Upstream changes arrive by merging `cloudflare/cloudflare-os` main into this fork (`git pull https://github.com/cloudflare/cloudflare-os main`), never by a pin. `just check|test|build|deploy` are its gates.
 
 ## unkernel
 
-`unkernel/` is pithings/unkernel imported with its history (git subtree): Linux compiled to one wasm module (C kernel, Zig CPU emulator, TS SDK in `js/` run from source by Bun), GPL-2.0 for the kernel and MIT for the rest (its LICENSE files). `unkernel` is a Bun workspace member (tests on `bun test`); read `unkernel/AGENTS.md` and its `.agents/` before changing it. The kernel toolchain (Zig 0.16, patched wasm-ld) builds through `unkernel/setup.sh`; nothing in the platform consumes it yet.
+`unkernel/` is pithings/unkernel imported as first-party code, history kept: Linux compiled to one wasm module (C kernel, Zig CPU emulator, TS SDK in `js/` run from source by Bun), GPL-2.0 for the kernel and MIT for the rest (its LICENSE files). `unkernel` is a Bun workspace member (tests on `bun test`); read `unkernel/AGENTS.md` and its `.agents/` before changing it. The kernel toolchain (Zig and patched wasm-ld, checked by `unkernel/setup.sh`) builds through that script; nothing in the platform consumes it yet.
 
 ## Package guides
 
