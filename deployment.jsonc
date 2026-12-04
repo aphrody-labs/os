@@ -109,7 +109,7 @@
   "customGatekeeper": {
     "enabled": true,
     "name": "Aphrody",
-    "message": "Aphrody workspace: Auto (invoices, Factur-X, documents, spreadsheets), Drive, Craft and the knowledge base are introduced as Gatekeepers."
+    "message": "Aphrody workspace: Auto invoicing (EN 16931 quotes and invoices, Factur-X, PDF) is available to agents as INVOICING."
   },
 
   // Explicit backend issue reports go to a private Worker that emits structured console errors.

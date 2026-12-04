@@ -35,7 +35,7 @@ type ObservationQueue = Pick<ApprovalQueue, "authorizeObservation"> &
 
 export function describeCustomVendor(): VendorDescription {
   return {
-    displayName: "Custom Gatekeeper",
+    displayName: "Deployment Information",
     url: "https://github.com/cloudflare/cloudflare-os-starter",
     logo: CUSTOM_ICON,
     color: "#e8f2ff",
@@ -49,7 +49,7 @@ export function describeCustomVendor(): VendorDescription {
 
 export function describeCustomAccount(): AccountDescription {
   return {
-    displayName: "Custom Gatekeeper",
+    displayName: "Deployment Information",
     avatar: CUSTOM_ICON,
     singleton: { tsType: "CustomSession" },
   };
@@ -136,13 +136,13 @@ export class CustomGatekeeper extends DurableObject<Cloudflare.Env> implements G
   async removeObserver(_id: string): Promise<void> {}
 
   async applyAction(action: number): Promise<void> {
-    throw new Error(`Custom Gatekeeper has no actions (${action}).`);
+    throw new Error(`Deployment Information has no actions (${action}).`);
   }
 
   async rejectAction(_action: number): Promise<void> {}
 
   async revertAction(_action: number): Promise<void> {
-    throw new Error("Custom Gatekeeper has no actions to revert.");
+    throw new Error("Deployment Information has no actions to revert.");
   }
 }
 
@@ -161,11 +161,11 @@ export class CustomAccount extends WorkerEntrypoint<Cloudflare.Env> implements G
   }
 
   getGatekeeperClassFor(_url: string): never {
-    throw new Error("Custom Gatekeeper has no URL-addressed resources.");
+    throw new Error("Deployment Information has no URL-addressed resources.");
   }
 
   startResourceConfigurator(_resourceUrlPattern: string): Promise<ResourceConfiguratorFrame> {
-    throw new Error("Custom Gatekeeper has no URL-addressed resources.");
+    throw new Error("Deployment Information has no URL-addressed resources.");
   }
 
   async ensureResources(_resourceTypeIds: string[]): Promise<{ url?: string }> {
@@ -175,11 +175,11 @@ export class CustomAccount extends WorkerEntrypoint<Cloudflare.Env> implements G
   async revoke(): Promise<void> {}
 
   reconnect(): Promise<{ url: string }> {
-    throw new Error("Custom Gatekeeper has no credentials to reconnect.");
+    throw new Error("Deployment Information has no credentials to reconnect.");
   }
 
   commitReconnect(_stageId: string): Promise<void> {
-    throw new Error("Custom Gatekeeper is auto-provisioned and has no connect flow.");
+    throw new Error("Deployment Information is auto-provisioned and has no connect flow.");
   }
 
   async getAuthenticatedEmail(): Promise<string | null> {
@@ -212,7 +212,7 @@ export class GatekeeperVendor extends WorkerEntrypoint<Cloudflare.Env> {
     _callback: Fetcher<GatekeeperConnectCallback>,
     _options?: GatekeeperConnectOptions,
   ): Promise<{ url: string }> {
-    throw new Error("Custom Gatekeeper is auto-provisioned and has no connect flow.");
+    throw new Error("Deployment Information is auto-provisioned and has no connect flow.");
   }
 
   async getSupportedResources(_options?: { userId?: string }): Promise<SupportedResource[]> {

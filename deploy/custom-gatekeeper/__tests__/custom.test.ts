@@ -8,12 +8,12 @@ import {
 describe("custom-gatekeeper", () => {
   it("describes an auto-provisioned singleton", () => {
     expect(describeCustomVendor()).toMatchObject({
-      displayName: "Custom Gatekeeper",
+      displayName: "Deployment Information",
       autoProvisionsAccount: true,
       providesAuth: false,
     });
     expect(describeCustomAccount()).toMatchObject({
-      displayName: "Custom Gatekeeper",
+      displayName: "Deployment Information",
       singleton: { tsType: "CustomSession" },
     });
   });
