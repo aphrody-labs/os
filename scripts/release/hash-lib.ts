@@ -65,7 +65,7 @@ const MODULE_TYPE_BY_EXTENSION = {
 } as const satisfies Record<string, string>;
 
 /** Module type recorded in the manifest, as understood by the script-upload API. */
-export type ModuleType = (typeof MODULE_TYPE_BY_EXTENSION)[keyof typeof MODULE_TYPE_BY_EXTENSION];
+type ModuleType = (typeof MODULE_TYPE_BY_EXTENSION)[keyof typeof MODULE_TYPE_BY_EXTENSION];
 
 // Files `wrangler deploy --dry-run --outdir` writes that are not uploadable modules.
 function isNonModuleFile(name: string): boolean {

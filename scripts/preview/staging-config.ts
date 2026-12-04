@@ -39,7 +39,7 @@ import {
  * A service binding in a preview config. `preview_id` is what points a binding at a *sibling*
  * preview rather than at the baseline worker; preview.ts patches it in between deployment tiers.
  */
-export interface PreviewService extends ServiceBinding {
+interface PreviewService extends ServiceBinding {
   /** The sibling preview to bind to, instead of the baseline worker of the same name. */
   preview_id?: string;
 }
@@ -285,7 +285,7 @@ export function previewPullRequestNumber(previewName: string): number | undefine
  * PREVIEW_ADMINS. These are Cloudflare Access identities — an email each, since that is what
  * {@link resolveAccess} makes the account name — so an entry that is not an email matches nobody.
  */
-export function resolveAdmins(
+function resolveAdmins(
   { list = process.env.PREVIEW_ADMINS }: { list?: string } = {},
 ): string[] {
   const admins = (list ?? "").split(",").map((s) => s.trim()).filter(Boolean);

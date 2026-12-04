@@ -122,7 +122,7 @@ export function defaultConcurrencyLimit(cpus: number, totalMemBytes: number): nu
 }
 
 /** The fewest workers the budget gives a vitest run, where the CPUs allow it; see the header. */
-export const VITEST_MIN_WORKERS = 2;
+const VITEST_MIN_WORKERS = 2;
 
 /** `min(cpus - 1, max(2, floor(cpus / concurrentTasks)))` -- see the header. */
 export function vitestWorkerBudget(cpus: number, concurrentTasks: number): number {
@@ -322,7 +322,7 @@ export function effectiveMemoryBytes(hostBytes: number, cgroupLimitBytes: number
 }
 
 /** The machine facts, measured. */
-export function measureMachine(): Machine {
+function measureMachine(): Machine {
   const hostBytes = totalmem();
   const memoryBytes = effectiveMemoryBytes(hostBytes, cgroupMemoryLimitBytes());
   return { cpus: availableParallelism(), memoryBytes, cgroupLimited: memoryBytes < hostBytes };
