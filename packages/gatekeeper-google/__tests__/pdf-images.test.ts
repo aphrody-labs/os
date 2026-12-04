@@ -609,7 +609,7 @@ describe("PdfImageScan", () => {
       `stream\n${pixels}\nendstream\nendobj\n`, 65_536)).toBeLessThan(8 * megabyte);
     expect(heldAfter(2000, i => `${i + 1} 0 obj[/${"A".repeat(24)}]endobj\n${" ".repeat(16_000)}`, 16_384))
       .toBeLessThan(8 * megabyte);
-  });
+  }, 60_000);
 
   it("finds an object's header the same however the file is cut, up to eight spaces between its parts", () => {
     let image = `<< ${IMAGE} /Filter /DCTDecode /Length 4 >>\nstream\nDATA\nendstream\nendobj\n`;

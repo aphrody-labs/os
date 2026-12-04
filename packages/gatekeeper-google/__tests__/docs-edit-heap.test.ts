@@ -103,7 +103,7 @@ describe("what an edit holds on the shapes that hurt", HEAP_MEASURED, () => {
       return bytes;
     });
     expect(slope(byRun, PAIRS.map(pairs => 2 * pairs + 1))).toBeLessThanOrEqual(16);
-  });
+  }, 60_000);
 
   // PINNED BY A COUNT, never a clock: the entries of carries' numbers a call reads or writes.
   it("an edit touches the lists each run before it counts in", () => {

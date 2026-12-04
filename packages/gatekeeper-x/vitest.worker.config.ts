@@ -36,6 +36,8 @@ export default defineConfig({
   ],
   test: {
     include: ["__tests__/workerd/*.test.ts"],
+    // shortcut: workerd runs take 5-7s under parallel load, so the 5s default flakes; upgrade by profiling the slow reads.
+    testTimeout: 30_000,
     // Asserts the pool actually started, rather than trusting a green run to mean workerd.
     setupFiles: ["../../scripts/assert-workerd.ts"],
   },

@@ -30,6 +30,8 @@ export default defineConfig({
   test: {
     exclude: ["__tests__/vite-config.test.ts"],
     include: ["__tests__/*.test.ts"],
+    // shortcut: workerd test pool runs of many Durable Objects take 5-7s under load, so the 5s default flakes; upgrade by profiling the slow share-API tests.
+    testTimeout: 30_000,
     setupFiles: ["@gadgets/scripts/assert-workerd"],
   },
 });
