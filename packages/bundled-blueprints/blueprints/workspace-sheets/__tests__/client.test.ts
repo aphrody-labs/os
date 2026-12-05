@@ -1349,7 +1349,7 @@ describe("pivot tables", () => {
       { sheetId: "s1", ref: "A1", cell: cell("Region") }, { sheetId: "s1", ref: "B1", cell: cell("Amount") },
       { sheetId: "s1", ref: "A2", cell: cell("North") }, { sheetId: "s1", ref: "B2", cell: cell("10") }, { sheetId: "s1", ref: "A3", cell: cell("North") },
     ] });
-    await settle(); await settle();
+    await vi.waitFor(() => expect(h.gadget.applyOperation.mock.calls.flatMap(([op]) => (op as Operation).sheetReplacements ?? []).some((r) => r.sheetId === "p1")).toBe(true));
     const replaced = h.gadget.applyOperation.mock.calls.flatMap(([op]) => (op as Operation).sheetReplacements ?? []).find((r) => r.sheetId === "p1");
     const values = Object.values((replaced as { cells: CellMap }).cells).map((c) => c.value);
     expect(values).toContain("10");
@@ -1383,7 +1383,7 @@ describe("pivot tables", () => {
       { sheetId: "s1", ref: "A1", cell: cell("Region") }, { sheetId: "s1", ref: "B1", cell: cell("Amount") },
       { sheetId: "s1", ref: "A2", cell: cell("North") }, { sheetId: "s1", ref: "B2", cell: cell("0.0000001") },
     ] });
-    await settle(); await settle();
+    await vi.waitFor(() => expect(h.gadget.applyOperation.mock.calls.flatMap(([op]) => (op as Operation).sheetReplacements ?? []).some((r) => r.sheetId === "p1")).toBe(true));
     const replaced = h.gadget.applyOperation.mock.calls.flatMap(([op]) => (op as Operation).sheetReplacements ?? []).find((r) => r.sheetId === "p1");
     expect(Object.values((replaced as { cells: CellMap }).cells).map((c) => c.value)).toContain("0.0000001");
   });
