@@ -46,7 +46,8 @@ export default {
        * does write: `tmp/` (per-boot bundles) and `state/` (local DO/KV storage).
        */
       test: {
-        ...vitestTaskWithExclusions('vitest run', [
+        // Workerd suites go silent for over a minute under load; 180 s idle matches bundled-blueprints.
+        ...vitestTaskWithExclusions({ command: 'vitest run', idleSeconds: 180 }, [
           ...VITEST_TOOL_SCRATCH_EXCLUSIONS,
           ...WRANGLER_RUNTIME_SCRATCH_EXCLUSIONS,
         ]),
