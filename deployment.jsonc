@@ -49,7 +49,10 @@
   // `bun run cf-os init` offers them; `bun run cf-os secrets` sets their OAuth credentials.
   // Reference: docs/customization.md#optional-gatekeepers
   "gatekeepers": {
-    "invoicing": { "name": "aphrody-os-gk-invoicing" }
+    "invoicing": { "name": "aphrody-os-gk-invoicing" },
+    // Each person links their own Craft and Auto accounts in Connections; the account's page runs there.
+    "craft": { "name": "aphrody-os-gk-craft" },
+    "auto": { "name": "aphrody-os-gk-auto" }
   },
 
   // This deployment uses Cloudflare Access. Cloudflare OS also supports built-in password
