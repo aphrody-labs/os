@@ -4,6 +4,7 @@ import {
   connectFormHtml,
   connectHandoffPageHtml,
   connectMutationError,
+  devicePageHtml,
   errorPageHtml,
   escapeHtml,
   formPageResponse,
@@ -308,4 +309,34 @@ describe("connect forms", () => {
     await expect(readConnectForm(submission("", {}, "GET"), { origin: ORIGIN, maxBytes: 0 })).rejects.toThrow("maxBytes");
   });
 
+});
+
+describe("device sign-in page", () => {
+  it("names the service, shows the code, links the sign-in page and reloads the next poll", () => {
+    const html = devicePageHtml({
+      vendor: "Craft",
+      verifyUrl: "https://craft.example.test/device?code=BCDF-GHJK",
+      userCode: "BCDF-GHJK",
+      nextUrl: "https://os.example.test/gatekeeper/craft/a/b",
+      intervalSeconds: 5,
+    });
+    expect(html).toContain("Approve the connection in Craft");
+    expect(html).toContain("<strong>BCDF-GHJK</strong>");
+    expect(html).toContain('href="https://craft.example.test/device?code=BCDF-GHJK"');
+    expect(html).toContain('<meta http-equiv="refresh" content="5;url=https://os.example.test/gatekeeper/craft/a/b">');
+    expect(html).not.toContain("<script");
+  });
+
+  it("escapes the vendor and the URLs it is given", () => {
+    const html = devicePageHtml({
+      vendor: "<b>x</b>",
+      verifyUrl: 'https://x.example.test/"><script>',
+      userCode: "A",
+      nextUrl: "https://x.example.test/n",
+      intervalSeconds: 0.2,
+    });
+    expect(html).not.toContain("<b>x</b>");
+    expect(html).not.toContain("<script>");
+    expect(html).toContain('content="1;url=');
+  });
 });

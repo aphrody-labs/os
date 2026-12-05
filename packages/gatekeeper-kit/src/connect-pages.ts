@@ -409,3 +409,34 @@ export function errorPageHtml(title: string, detail: string): string {
 <body><main><h1>${escapedTitle}</h1>
 <p class="sub">${escapeHtml(detail)}</p></main></body></html>`;
 }
+
+/**
+ * Renders the page a device sign-in shows while the person has not yet approved it: where to
+ * approve, the code to enter, and a reload of `nextUrl` every `intervalSeconds`, which is the next
+ * poll. It runs no script, so each reload is one poll and the approval's own reply is the connect
+ * handoff page.
+ * @param options.vendor Service name for the heading.
+ * @param options.verifyUrl Address of the service's sign-in page, linked from the page.
+ * @param options.userCode Short code the person enters on that page.
+ * @param options.nextUrl The poll address the page reloads.
+ * @param options.intervalSeconds Seconds between reloads.
+ * @returns Escaped HTML.
+ */
+export function devicePageHtml(options: {
+  vendor: string;
+  verifyUrl: string;
+  userCode: string;
+  nextUrl: string;
+  intervalSeconds: number;
+}): string {
+  const vendor = escapeHtml(options.vendor);
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="${Math.max(1, Math.ceil(options.intervalSeconds))};url=${escapeHtml(options.nextUrl)}">
+<title>Connect ${vendor}</title><style>${PAGE_STYLE}</style></head>
+<body><main><h1>Approve the connection in ${vendor}</h1>
+<p class="sub">Open <a href="${escapeHtml(options.verifyUrl)}" target="_blank" rel="noopener noreferrer">the ${vendor} sign-in page</a>
+and enter the code <strong>${escapeHtml(options.userCode)}</strong>. This page checks again every few seconds.</p>
+</main></body></html>`;
+}
