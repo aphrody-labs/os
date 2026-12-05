@@ -111,15 +111,15 @@ async function spawnWrapper(
   const grandchildProgram =
       `${grandchildBody};require("node:fs").writeFileSync(${JSON.stringify(readyFile)}, "")`;
 
-  // The child prints its grandchild's pid; the wrapper forwards that line on and adds its own pid,
-  // so one stdout stream carries all three.
+  // Run `childBody` before spawning `grandchild` and printing its pid, so any signal handler the
+  // case installs is in place before the readiness handshake can finish.
   const child = join(dir, "child.mjs");
   writeFileSync(child, `
     import { spawn } from "node:child_process";
+    ${childBody}
     const grandchild = spawn(process.execPath, ["-e", ${JSON.stringify(grandchildProgram)}],
         { stdio: "ignore" });
     process.stdout.write("grandchild " + grandchild.pid + "\\n");
-    ${childBody}
   `);
 
   const wrapper = join(dir, "wrapper.mjs");
@@ -128,8 +128,8 @@ async function spawnWrapper(
     import { relayTermination } from ${JSON.stringify(RELAY.href)};
     const child = spawn(process.execPath, [${JSON.stringify(child)}],
         { stdio: ["ignore", "inherit", "ignore"] });
-    process.stdout.write("child " + child.pid + "\\n");
     relayTermination(child${graceMs === undefined ? "" : `, { graceMs: ${graceMs} }`});
+    process.stdout.write("child " + child.pid + "\\n");
   `);
 
   const proc = spawn(process.execPath, [wrapper], { stdio: ["ignore", "pipe", "inherit"], detached });
@@ -171,7 +171,8 @@ async function spawnWrapper(
   };
 
   try {
-    assert.ok(await waitForOutput(/^grandchild \d+$/m), "the wrapper never reported both pids");
+    assert.ok(await waitForOutput(/^child \d+$/m) && await waitForOutput(/^grandchild \d+$/m),
+        "the wrapper never reported both pids");
     childPid = Number(/^child (\d+)$/m.exec(text)?.[1] ?? 0);
     grandchildPid = Number(/^grandchild (\d+)$/m.exec(text)?.[1] ?? 0);
     assert.ok(childPid && grandchildPid, "the wrapper never reported both pids");
@@ -294,7 +295,7 @@ describe("relayTermination", {
   });
 
   it("forwards the child's own exit code when nothing signalled us", async () => {
-    const { exit, cleanUp } = await spawnWrapper({ childBody: "process.exit(37)" });
+    const { exit, cleanUp } = await spawnWrapper({ childBody: "setImmediate(() => process.exit(37))" });
     try {
       assert.deepEqual(await exit, { code: 37, signal: null });
     } finally {
