@@ -52,7 +52,9 @@ test("agent-types.ts holds the agent declarations, whole, per service and per ga
 test("the gatekeeper app UIs are the gatekeepers with a src/app-api.ts, by vendor id", () => {
   const apps = findGatekeeperApps();
   assert.deepEqual(apps.map(({ vendor, file, source }) => ({ vendor, file, entryName: source.entryName })), [
+    { vendor: "auto", file: "packages/gatekeeper-auto/src/app-api.ts", entryName: "AppApi" },
     { vendor: "context", file: "packages/gatekeeper-context/src/app-api.ts", entryName: "AppApi" },
+    { vendor: "craft", file: "packages/gatekeeper-craft/src/app-api.ts", entryName: "AppApi" },
     { vendor: "scheduler", file: "packages/gatekeeper-scheduler/src/app-api.ts", entryName: "AppApi" },
   ]);
   for (const { vendor, source } of apps) assert.equal(source.tsconfig, join(ROOT, "packages", `gatekeeper-${vendor}`, "tsconfig.json"));

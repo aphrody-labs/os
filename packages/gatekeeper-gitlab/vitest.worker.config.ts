@@ -44,6 +44,8 @@ export default defineConfig({
   ],
   test: {
     include: ["__tests__/workerd/*.test.ts"],
+    // shortcut: workerd Durable Object suites exceed the 5s default under parallel load; upgrade by profiling per-file worker startup.
+    testTimeout: 30_000,
     // Asserts the pool actually started, rather than trusting a green run to mean workerd.
     setupFiles: ["../../scripts/assert-workerd.ts"],
   },

@@ -51,8 +51,11 @@ export function buildUpgradeBase(): void {
     const gatekeeper = join(tree, "packages/gatekeeper-google");
     run("bunx", ["gadgets-build-configurator", "."], gatekeeper);
     rmSync(UPGRADE_BASE_DIR, { recursive: true, force: true });
+    // The base's wrangler.jsonc predates Bun and runs `pnpm exec`; rewrite to `bunx` in the temporary worktree.
+    const wranglerConfig = join(gatekeeper, "wrangler.jsonc");
+    writeFileSync(wranglerConfig, readFileSync(wranglerConfig, "utf8").replaceAll('"pnpm exec ', '"bunx '));
     run("bunx", ["wrangler", "deploy", "--dry-run", "--outdir", join(UPGRADE_BASE_DIR, "bundle")], gatekeeper);
-    copyFileSync(join(gatekeeper, "wrangler.jsonc"), join(UPGRADE_BASE_DIR, "wrangler.jsonc"));
+    copyFileSync(wranglerConfig, join(UPGRADE_BASE_DIR, "wrangler.jsonc"));
     writeFileSync(marker, builtBy);
   } finally {
     run("git", ["worktree", "remove", "--force", tree], WORKSPACE_DIR);
