@@ -1,4 +1,5 @@
 import { defineConfig } from "vite-plus";
+import gatekeeperConfiguratorConfig from "@gadgets/scripts/gatekeeper-configurator";
 import { vitestTask } from "@gadgets/scripts/vitest-task";
 
 /**
@@ -8,9 +9,16 @@ import { vitestTask } from "@gadgets/scripts/vitest-task";
 export default defineConfig({
   run: {
     tasks: {
+      // The account configurator frame (src/configurator), built with the app.
+      ...gatekeeperConfiguratorConfig.run.tasks,
       // Shared by every package whose tests run under vitest; see the module for why the two
       // vitest scratch paths have to be excluded for this to cache at all.
-      test: vitestTask("vitest run"),
+      // The tests import the generated app and configurator modules, so they are built first.
+      test: { ...vitestTask("vitest run"), dependsOn: ["build:app", "build:configurator"] },
+      build: {
+        command: ["tsc -p tsconfig.app.json", "tsc -p tsconfig.vite.json", "tsc"],
+        dependsOn: ["build:app", "build:configurator"],
+      },
       // Uncached: a cache hit restores archived outputs but never deletes files, so the sourcemap
       // artifacts of an enabled-reporting build (dist-app/gatekeeper-craft.js + .js.map) would
       // survive a later disabled-reporting cache hit and could be collected as if they matched the

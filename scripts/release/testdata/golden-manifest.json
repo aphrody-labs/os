@@ -18,6 +18,48 @@
   "manifestVersion": 1,
   "releaseId": "r000000-fixture",
   "workers": {
+    "gatekeeper-auto": {
+      "bindings": [],
+      "compatibilityDate": "2026-09-04",
+      "compatibilityFlags": [
+        "allow_irrevocable_stub_storage"
+      ],
+      "inputs": [],
+      "installable": true,
+      "kind": "gatekeeper",
+      "mainModule": "auto.js",
+      "migrations": [
+        {
+          "new_sqlite_classes": [
+            "AutoAccount"
+          ],
+          "tag": "v1"
+        }
+      ],
+      "modules": [
+        {
+          "name": "auto.js",
+          "r2Key": "blobs/modules/30ff1054beb7b566ae4bcbc01f32a6f67fabf7731c0c91e5e4475b702702372c",
+          "sha256": "30ff1054beb7b566ae4bcbc01f32a6f67fabf7731c0c91e5e4475b702702372c",
+          "size": 57,
+          "type": "esm"
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "logs": {
+          "invocation_logs": false
+        }
+      },
+      "shortName": "auto",
+      "singleton": true,
+      "vars": {
+        "AUTO_CLIENT_ID": "aphrody-os",
+        "AUTO_URL": "https://auto.aphrody.com",
+        "BASE_URL": "$PUBLIC_BASE_URL/gatekeeper/auto"
+      }
+    },
     "gatekeeper-cloudflare": {
       "bindings": [
         {
@@ -199,6 +241,47 @@
       "singleton": true,
       "vars": {
         "BASE_URL": "$PUBLIC_BASE_URL/gatekeeper/context"
+      }
+    },
+    "gatekeeper-craft": {
+      "bindings": [],
+      "compatibilityDate": "2026-09-04",
+      "compatibilityFlags": [
+        "allow_irrevocable_stub_storage"
+      ],
+      "inputs": [],
+      "installable": true,
+      "kind": "gatekeeper",
+      "mainModule": "craft.js",
+      "migrations": [
+        {
+          "new_sqlite_classes": [
+            "CraftAccount"
+          ],
+          "tag": "v1"
+        }
+      ],
+      "modules": [
+        {
+          "name": "craft.js",
+          "r2Key": "blobs/modules/4ddb2e5f5d2d92d1b438f118167bd40a042bb5346fa6a1dc95f7ed958b76882d",
+          "sha256": "4ddb2e5f5d2d92d1b438f118167bd40a042bb5346fa6a1dc95f7ed958b76882d",
+          "size": 58,
+          "type": "esm"
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "logs": {
+          "invocation_logs": false
+        }
+      },
+      "shortName": "craft",
+      "singleton": true,
+      "vars": {
+        "BASE_URL": "$PUBLIC_BASE_URL/gatekeeper/craft",
+        "CRAFT_CLOUD_URL": "https://craft.aphrody.app"
       }
     },
     "gatekeeper-email": {

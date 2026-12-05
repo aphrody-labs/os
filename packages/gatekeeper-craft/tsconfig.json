@@ -5,8 +5,15 @@
     "lib": ["ESNext"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["./worker-configuration.d.ts"]
+    "jsx": "react",
+    "jsxFactory": "h",
+    "types": ["./worker-configuration.d.ts"],
+    "paths": {
+      "@gadgets/configurator-ui": ["../configurator-ui/src/index.ts"],
+      "@gadgets/gatekeeper-kit/*": ["../gatekeeper-kit/src/*"],
+      "@gadgets/workshop-shared/*": ["../workshop-shared/src/*"]
+    }
   },
   "include": ["src", "__tests__"],
-  "exclude": ["node_modules", ".wrangler"]
+  "exclude": ["dist", "node_modules", ".wrangler"]
 }

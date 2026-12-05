@@ -310,6 +310,8 @@ const NO_DEFAULT_CRED_INPUTS = new Set([
   "gatekeeper-invoicing",     // auto-provisioned; engines run in the Worker, no third-party service
   "gatekeeper-mcp",           // MCP OAuth uses dynamic client registration, not a static app
   "gatekeeper-mcp-portal",    // same MCP OAuth chain as gatekeeper-mcp
+  "gatekeeper-craft",         // each person links their account by Craft's device sign-in; no OAuth app
+  "gatekeeper-auto",          // each person links their account by Auto's device sign-in; no OAuth app
 ]);
 
 // Not installable on customer instances: Email Routing needs a zone, which workers.dev-hosted
@@ -349,6 +351,8 @@ const SINGLETON = new Set([
   "gatekeeper-homeassistant", // (2) no inputs; users connect their own URL + token in-app
   "gatekeeper-mcp",           // (2) no inputs; users paste their own endpoints in-app
   "gatekeeper-mcp-portal",    // (2) no inputs; the one portal comes from the deployment's vars
+  "gatekeeper-craft",         // (2) no inputs; users link their own Craft accounts in-app
+  "gatekeeper-auto",          // (2) no inputs; users link their own Auto accounts in-app
 ]);
 
 /** Default wizard inputs for an installable gatekeeper that fronts a third-party OAuth app. */

@@ -58,7 +58,15 @@ const EXPECTED: Record<string, ExpectedArea> = {
   "packages/cf-os": {
     injected: ["STUB_EXIT", "STUB_GENERATE_EXIT", "STUB_WAIT"],
   },
+  "packages/gatekeeper-auto": {
+    forwarded: ["VITE_FRONTEND_ERROR_REPORTING"],
+    injected: ["GATEKEEPER_APP_UNMINIFIED"],
+  },
   "packages/gatekeeper-context": {
+    forwarded: ["VITE_FRONTEND_ERROR_REPORTING"],
+    injected: ["GATEKEEPER_APP_UNMINIFIED"],
+  },
+  "packages/gatekeeper-craft": {
     forwarded: ["VITE_FRONTEND_ERROR_REPORTING"],
     injected: ["GATEKEEPER_APP_UNMINIFIED"],
   },
@@ -121,7 +129,7 @@ const EXPECTED: Record<string, ExpectedArea> = {
   // `src/view-host.ts` runs Chromium without its sandbox where `CI` is set, since ubuntu-latest
   // blocks the user namespaces the sandbox needs. The sandbox changes no test's result.
   "packages/workshop-evals": {
-    untracked: ["CI"],
+    untracked: ["CI", "LD_PRELOAD"],
   },
   // `build-gatekeeper-configurator.ts` is covered in detail by
   // build-gatekeeper-configurator.test.ts, which pins its reads against the shared task's `env`.

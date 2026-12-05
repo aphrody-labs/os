@@ -1,8 +1,8 @@
-// Auto: a per-person link to the Auto cloud (auto.aphrody.com). Connecting runs Auto's device sign-in
-// in the browser; afterwards the account's management page lists Auto's MCP tools and runs one at the
-// person's own request. No agent reads or writes through it.
+// Auto: a per-person link to Auto (auto.aphrody.com). Connecting runs Auto's device sign-in in the
+// browser; afterwards the account's management page lists Auto's MCP tools and runs one at the person's
+// own request. No agent reads or writes through it.
 
-import { WorkerEntrypoint, RpcStub as NativeRpcStub } from "cloudflare:workers";
+import { RpcTarget, WorkerEntrypoint, RpcStub as NativeRpcStub } from "cloudflare:workers";
 import { validateRpc } from "capnweb-validate";
 import type {
   AccountDescription,
@@ -12,6 +12,7 @@ import type {
   GatekeeperUiFrame,
   GatekeeperUser,
   GatekeeperUserVerifier,
+  ResourceConfiguratorFrame,
   SupportedResource,
   VendorDescription,
 } from "@gadgets/workshop-shared/gatekeeper";
@@ -20,6 +21,8 @@ import { INVALID_LINK_HTML, connectHandoffPageHtml, devicePageHtml, errorPageHtm
 import { NONCE_BYTES, generateNonce } from "@gadgets/gatekeeper-kit/connect-nonce";
 import { AutoAppApiImpl } from "./auto-app-api";
 import APP_HTML from "./generated/app.txt";
+import ACCOUNT_CONFIGURATOR_HTML from "./generated/account-configurator-ui.txt";
+import type { AutoAccountConfiguratorRpc } from "./configurator/account-configurator-types";
 import type { AutoAccount as AutoAccountDo, LinkStep } from "./auto-account";
 
 export { AutoAccount } from "./auto-account";
@@ -45,6 +48,17 @@ const AUTO_ICON = {
 /** The Worker's own public address, `<origin>/gatekeeper/auto`, which the deploy sets. */
 function baseUrl(env: Cloudflare.Env): string {
   return env.BASE_URL.replace(/\/+$/, "");
+}
+
+/** The one resource an Auto connection is: the whole account, under the Auto address. */
+function accountResource(env: Cloudflare.Env): SupportedResource {
+  return {
+    id: "account",
+    urlPattern: `${env.AUTO_URL.replace(/\/+$/, "")}/*`,
+    title: "Auto account",
+    description: "Auto's MCP tools, run from the Auto page.",
+    icon: AUTO_ICON,
+  };
 }
 
 const ID_PATTERN = /^[0-9a-f]{64}$/;
@@ -91,6 +105,21 @@ export default {
   },
 };
 
+/** The configurator frame's `ui`: the account's resource URL, the Auto address with a trailing slash. */
+@validateRpc()
+class AutoAccountConfiguratorUI extends RpcTarget implements AutoAccountConfiguratorRpc {
+  readonly #url: string;
+
+  constructor(cloudUrl: string) {
+    super();
+    this.#url = `${cloudUrl.replace(/\/+$/, "")}/`;
+  }
+
+  resourceUrl(): Promise<string> {
+    return Promise.resolve(this.#url);
+  }
+}
+
 @validateRpc()
 export class GatekeeperVendor extends WorkerEntrypoint<Cloudflare.Env> {
   describe(): Promise<VendorDescription> {
@@ -118,9 +147,9 @@ export class GatekeeperVendor extends WorkerEntrypoint<Cloudflare.Env> {
     return { url: `${baseUrl(this.env)}/${accountId.toString()}/${nonce}` };
   }
 
-  /** Auto has no URL-addressed resources, so nothing is granted through it. */
+  /** The whole account is the one resource a connection to Auto offers. */
   getSupportedResources(): Promise<SupportedResource[]> {
-    return Promise.resolve([]);
+    return Promise.resolve([accountResource(this.env)]);
   }
 
   /** Auto offers no agent-facing types: the account is a management page only. */
@@ -144,15 +173,20 @@ export class AutoUser extends WorkerEntrypoint<Cloudflare.Env, { userObjectId: s
   }
 
   getSupportedResources(): Promise<SupportedResource[]> {
-    return Promise.resolve([]);
+    return Promise.resolve([accountResource(this.env)]);
   }
 
   getGatekeeperClassFor(_url: string): never {
-    throw new Error("Auto has no URL-addressed resources.");
+    throw new Error("Auto is not offered to agents: its files are used from the Auto page in Connections.");
   }
 
-  startResourceConfigurator(_resourceTypeId: string): never {
-    throw new Error("Auto has no URL-addressed resources.");
+  /** Confirms the whole-account connection: its one resource URL is the Auto address. */
+  startResourceConfigurator(resourceTypeId: string): Promise<ResourceConfiguratorFrame> {
+    if (resourceTypeId !== "account") throw new Error(`Auto has no resource type ${resourceTypeId}.`);
+    return Promise.resolve({
+      iframeHtml: ACCOUNT_CONFIGURATOR_HTML,
+      ui: new NativeRpcStub(new AutoAccountConfiguratorUI(this.env.AUTO_URL)),
+    });
   }
 
   /** The management page: the apps and files of this account, opened by the person in Connections. */

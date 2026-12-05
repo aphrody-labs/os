@@ -1,8 +1,8 @@
 // Craft: a per-person link to the Craft cloud (craft.aphrody.app). Connecting runs Craft's device
-// sign-in in the browser; afterwards the account's management app lists the apps and files of the
+// sign-in in the browser; afterwards the account's management page lists the apps and files of the
 // person and reads and writes their files at their own request. No agent reads or writes through it.
 
-import { WorkerEntrypoint, RpcStub as NativeRpcStub } from "cloudflare:workers";
+import { RpcTarget, WorkerEntrypoint, RpcStub as NativeRpcStub } from "cloudflare:workers";
 import { validateRpc } from "capnweb-validate";
 import type {
   AccountDescription,
@@ -12,6 +12,7 @@ import type {
   GatekeeperUiFrame,
   GatekeeperUser,
   GatekeeperUserVerifier,
+  ResourceConfiguratorFrame,
   SupportedResource,
   VendorDescription,
 } from "@gadgets/workshop-shared/gatekeeper";
@@ -20,6 +21,8 @@ import { INVALID_LINK_HTML, connectHandoffPageHtml, devicePageHtml, errorPageHtm
 import { NONCE_BYTES, generateNonce } from "@gadgets/gatekeeper-kit/connect-nonce";
 import { CraftAppApiImpl } from "./craft-app-api";
 import APP_HTML from "./generated/app.txt";
+import ACCOUNT_CONFIGURATOR_HTML from "./generated/account-configurator-ui.txt";
+import type { CraftAccountConfiguratorRpc } from "./configurator/account-configurator-types";
 import type { CraftAccount as CraftAccountDo, LinkStep } from "./craft-account";
 
 export { CraftAccount } from "./craft-account";
@@ -45,6 +48,17 @@ const CRAFT_ICON = {
 /** The Worker's own public address, `<origin>/gatekeeper/craft`, which the deploy sets. */
 function baseUrl(env: Cloudflare.Env): string {
   return env.BASE_URL.replace(/\/+$/, "");
+}
+
+/** The one resource a Craft connection is: the whole account, under the Craft cloud's address. */
+function accountResource(env: Cloudflare.Env): SupportedResource {
+  return {
+    id: "account",
+    urlPattern: `${env.CRAFT_CLOUD_URL.replace(/\/+$/, "")}/*`,
+    title: "Craft account",
+    description: "Your Craft apps and files, opened from the Craft page.",
+    icon: CRAFT_ICON,
+  };
 }
 
 const ID_PATTERN = /^[0-9a-f]{64}$/;
@@ -91,6 +105,21 @@ export default {
   },
 };
 
+/** The configurator frame's `ui`: the account's resource URL, the Craft cloud's address with a trailing slash. */
+@validateRpc()
+class CraftAccountConfiguratorUI extends RpcTarget implements CraftAccountConfiguratorRpc {
+  readonly #url: string;
+
+  constructor(cloudUrl: string) {
+    super();
+    this.#url = `${cloudUrl.replace(/\/+$/, "")}/`;
+  }
+
+  resourceUrl(): Promise<string> {
+    return Promise.resolve(this.#url);
+  }
+}
+
 @validateRpc()
 export class GatekeeperVendor extends WorkerEntrypoint<Cloudflare.Env> {
   describe(): Promise<VendorDescription> {
@@ -118,9 +147,9 @@ export class GatekeeperVendor extends WorkerEntrypoint<Cloudflare.Env> {
     return { url: `${baseUrl(this.env)}/${accountId.toString()}/${nonce}` };
   }
 
-  /** Craft has no URL-addressed resources, so nothing is granted through it. */
+  /** The whole account is the one resource a connection to Craft offers. */
   getSupportedResources(): Promise<SupportedResource[]> {
-    return Promise.resolve([]);
+    return Promise.resolve([accountResource(this.env)]);
   }
 
   /** Craft offers no agent-facing types: the account is a management page only. */
@@ -144,15 +173,20 @@ export class CraftUser extends WorkerEntrypoint<Cloudflare.Env, { userObjectId: 
   }
 
   getSupportedResources(): Promise<SupportedResource[]> {
-    return Promise.resolve([]);
+    return Promise.resolve([accountResource(this.env)]);
   }
 
   getGatekeeperClassFor(_url: string): never {
-    throw new Error("Craft has no URL-addressed resources.");
+    throw new Error("Craft is not offered to agents: its files are used from the Craft page in Connections.");
   }
 
-  startResourceConfigurator(_resourceTypeId: string): never {
-    throw new Error("Craft has no URL-addressed resources.");
+  /** Confirms the whole-account connection: its one resource URL is the Craft cloud's address. */
+  startResourceConfigurator(resourceTypeId: string): Promise<ResourceConfiguratorFrame> {
+    if (resourceTypeId !== "account") throw new Error(`Craft has no resource type ${resourceTypeId}.`);
+    return Promise.resolve({
+      iframeHtml: ACCOUNT_CONFIGURATOR_HTML,
+      ui: new NativeRpcStub(new CraftAccountConfiguratorUI(this.env.CRAFT_CLOUD_URL)),
+    });
   }
 
   /** The management page: the apps and files of this account, opened by the person in Connections. */

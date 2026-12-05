@@ -156,6 +156,7 @@
       "name": "@gadgets/gatekeeper-auto",
       "version": "1.0.0",
       "dependencies": {
+        "@gadgets/configurator-ui": "workspace:*",
         "@gadgets/error-reporting": "workspace:*",
         "@gadgets/gatekeeper-kit": "workspace:*",
         "@gadgets/observability": "workspace:*",
@@ -173,7 +174,6 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^5.2.0",
-        "jsdom": "^31.0.1",
         "miniflare": "catalog:",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -282,6 +282,7 @@
       "name": "@gadgets/gatekeeper-craft",
       "version": "1.0.0",
       "dependencies": {
+        "@gadgets/configurator-ui": "workspace:*",
         "@gadgets/error-reporting": "workspace:*",
         "@gadgets/gatekeeper-kit": "workspace:*",
         "@gadgets/observability": "workspace:*",
@@ -299,7 +300,6 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^5.2.0",
-        "jsdom": "^31.0.1",
         "miniflare": "catalog:",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
