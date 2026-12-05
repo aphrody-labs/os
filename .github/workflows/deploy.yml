@@ -41,6 +41,7 @@ jobs:
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       # configurator-ui and frontend browser suites launch Chromium via Playwright.
-      - run: bun --filter @gadgets/workshop-frontend exec playwright install --with-deps chromium
+      - run: bunx playwright install --with-deps chromium
+        working-directory: packages/workshop-frontend
       - run: bun run cf-os check
       - run: bun run cf-os deploy
