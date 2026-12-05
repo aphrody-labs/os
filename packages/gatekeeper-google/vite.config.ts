@@ -2,7 +2,8 @@ import gatekeeperConfiguratorConfig from "@gadgets/scripts/gatekeeper-configurat
 import { TESTS_WITH_TIMEOUT_ENV, vitestTask, withTestTimeout } from "@gadgets/scripts/vitest-task";
 
 const tests = vitestTask([
-  "vitest run",
+  // Heavy Node suites (docs-edit-heap, pdf-images) can run silently past 60s under parallel CI load, as in widerTests.
+  { command: "vitest run", idleSeconds: 180 },
   "vitest run -c vitest.worker.config.ts",
   "vitest run -c vitest.docs-worker.config.ts",
 ]);
